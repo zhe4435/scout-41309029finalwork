@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世界童軍大露營</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    :root {
+      /* 參考 color.png 的主配色 */
+      --blue-light: #DCE5F5;
+      --blue-mid:   #AEC2E6;
+      --blue-deep:  #82A3D9;
+      --slate-light:#D8E0E8;
+      --slate-mid:  #A8B7C9;
+      --slate-deep: #7E91AB;
+      --gray-light: #D5D4D2;
+      --gray-mid:   #ACA9A6;
+      --gray-deep:  #76706E;
+      --pixel-ink:  #1F2D4A;
+
+      /* 低飽和度配色（天空使用 color.png 的淺藍，草叢與小徑降飽和） */
+      --sky-color:   var(--blue-light);
+      --bush-light:  #8AB870;
+      --bush-dark:   #679458;
+      --path-top:    #C9B49C;
+      --path-mid:    #9C826E;
+      --path-dark:   #7A6454;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--sky-color);
+      color: var(--pixel-ink);
+      image-rendering: pixelated;
+    }
+
+    /* 1. 徹底消除垂直與水平滾輪 */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100% !important;
+      overflow: hidden !important;
+      background-color: var(--sky-color);
+      color: var(--pixel-ink);
+      image-rendering: pixelated;
+    }
+
+    #site-navbar {
+      position: relative;
+      z-index: 9990;
+    }
+
+    /* 2. 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 滿版側面視角視窗（縮小為 90% 並精準填滿導覽列下方高度） */
+    .worldcamp-viewport {
+      position: relative;
+      width: 100%;
+      zoom: 0.9;
+      height: calc((100vh - 45px) / 0.9) !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      background-color: var(--sky-color);
+    }
+
+    /* 橫向捲動的世界容器（配合 7 個加寬告示牌平均分佈） */
+    .worldcamp-world {
+      position: relative;
+      width: 3800px;
+      height: 100%;
+    }
+
+    /* 固定在整個網頁（3800px）正中央上空的飄浮名牌 */
+    .floating-title-plate {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 12px 28px;
+      background-color: var(--slate-light);
+      border: 4px solid var(--pixel-ink);
+      box-shadow: 0 6px 0 var(--pixel-ink);
+      color: var(--pixel-ink);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: plate-float 3s ease-in-out infinite;
+    }
+
+    @keyframes plate-float {
+      0%, 100% { transform: translate(-50%, 0); }
+      50%      { transform: translate(-50%, -8px); }
+    }
+
+    /* 背景草叢圖層 */
+    .bush-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 84px; /* 貼齊小徑上方 */
+      height: 120px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .pixel-bush {
+      position: absolute;
+      bottom: 0;
+      image-rendering: pixelated;
+    }
+
+    /* 高速公路雙柱大型廣告牌圖層 */
+    .signpost-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 84px; /* 貼齊小徑上方 */
+      height: 300px;
+      overflow: hidden; /* 讓未升起的廣告牌藏在地板線下方 */
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .signpost {
+      position: absolute;
+      bottom: 0;
+      width: 420px;
+      transform: translate(-50%, 280px);
+      transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .signpost.is-raised {
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* 3D 翻面容器 */
+    .signpost-card {
+      width: 420px;
+      height: 185px;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .signpost-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .signpost-card.is-flipped .signpost-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .signpost-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--gray-light);
+      border: 5px solid var(--pixel-ink);
+      box-shadow:
+        inset 0 -6px 0 var(--gray-mid),
+        0 4px 0 rgba(31, 45, 74, 0.25);
+      color: var(--pixel-ink);
+    }
+
+    /* 正面：文字內容（標題與底線完整切齊，內文靠左對齊） */
+    .signpost-front {
+      padding: 18px 24px 28px;
+      font-size: 15px;
+      line-height: 1.6;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .signpost-title {
+      width: 100%;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      padding: 0 0 8px 0;
+      margin: 0 0 2px 0;
+      border-bottom: 3px solid var(--slate-deep);
+      color: var(--pixel-ink);
+    }
+
+    .signpost-text {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    /* 背面：照片區 */
+    .signpost-back {
+      transform: rotateY(180deg);
+      padding: 8px;
+      background-color: var(--slate-light);
+      overflow: hidden;
+    }
+
+    .signpost-photo {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border: 3px solid var(--pixel-ink);
+      display: block;
+		
+    }
+
+	  /* 指定 wsj04 與 wsj05 縮小完整放入，不裁切 */
+    .signpost-photo[src*="wsj04"],
+    .signpost-photo[src*="wsj05"] {
+      object-fit: contain;
+      background-color: var(--slate-light);
+    }
+	  
+    .signpost-photo-fallback {
+      width: 100%;
+      height: 100%;
+      border: 3px dashed var(--slate-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate-deep);
+      padding: 12px;
+    }
+
+    /* 右下角翻面小箭頭（→） */
+    .flip-arrow {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      color: var(--pixel-ink);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      transition: transform 0.2s ease;
+    }
+
+    .signpost-card:hover .flip-arrow {
+      transform: translateX(3px);
+    }
+
+    /* 左右兩根較短的支撐竿子 */
+    .signpost-poles {
+      width: 300px;
+      height: 54px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .signpost-pole {
+      width: 18px;
+      height: 100%;
+      background-color: var(--gray-deep);
+      border-left: 4px solid var(--pixel-ink);
+      border-right: 4px solid var(--pixel-ink);
+      box-shadow: inset -4px 0 0 rgba(31, 45, 74, 0.28);
+    }
+
+    /* 底部像素小徑（地板） */
+    .pixel-path {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 84px;
+      background-color: var(--path-mid);
+      border-top: 6px solid var(--pixel-ink);
+      background-image:
+        linear-gradient(to bottom, var(--path-top) 0px, var(--path-top) 10px, transparent 10px),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 44px,
+          var(--pixel-ink) 44px,
+          var(--pixel-ink) 48px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 28px,
+          var(--path-dark) 28px,
+          var(--path-dark) 32px
+        );
+      box-shadow: inset 0 -8px 0 var(--path-dark);
+      z-index: 3;
+    }
+
+    /* 像素小童軍（站在小徑上，從最左側出發） */
+    .scout-actor {
+      position: absolute;
+      left: 72px;
+      bottom: 84px; /* 剛好踩在小徑表面 */
+      width: 64px;
+      height: 80px;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .scout-actor.face-left svg {
+      transform: scaleX(-1);
+    }
+
+    .scout-actor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scout-actor .arm-left,
+    .scout-actor .arm-right,
+    .scout-actor .leg-left,
+    .scout-actor .leg-right {
+      transform-box: fill-box;
+      transform-origin: center top;
+    }
+
+    /* 步行擺動動畫 */
+    .scout-actor.is-walking .arm-left {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .arm-right {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .leg-left {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .leg-right {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+
+    /* 按住 Shift 加速 */
+    .scout-actor.is-walking.is-running .arm-left,
+    .scout-actor.is-walking.is-running .arm-right,
+    .scout-actor.is-walking.is-running .leg-left,
+    .scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s;
+    }
+
+    @keyframes walk-swing-a {
+      0%   { transform: translateX(-1px); }
+      50%  { transform: translateX(1px); }
+      100% { transform: translateX(-1px); }
+    }
+
+    @keyframes walk-swing-b {
+      0%   { transform: translateX(1px); }
+      50%  { transform: translateX(-1px); }
+      100% { transform: translateX(1px); }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 滿版側面視角舞台 -->
+  <main id="worldcamp-viewport" class="worldcamp-viewport">
+    <div id="worldcamp-world" class="worldcamp-world">
+      <!-- 固定在整個網頁正中央上空的飄浮名牌 -->
+      <div class="floating-title-plate">世界童軍大露營</div>
+
+      <!-- 背景草叢裝飾 -->
+      <div id="bush-layer" class="bush-layer" aria-hidden="true"></div>
+
+      <!-- 7 個可翻面大型告示牌 -->
+      <div id="signpost-layer" class="signpost-layer"></div>
+
+      <!-- 底部像素小徑 -->
+      <div id="pixel-path" class="pixel-path" aria-hidden="true"></div>
+
+      <!-- 像素小童軍（含胸前小隊徽章） -->
+      <div id="scout-actor" class="scout-actor" aria-label="像素小童軍">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 別在胸口的五瓣小花徽章 -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      var viewport = document.getElementById("worldcamp-viewport");
+      var world = document.getElementById("worldcamp-world");
+      var bushLayer = document.getElementById("bush-layer");
+      var signpostLayer = document.getElementById("signpost-layer");
+      var scout = document.getElementById("scout-actor");
+      if (!viewport || !world || !bushLayer || !signpostLayer || !scout) return;
+
+      // ===== 繪製低飽和度背景草叢 =====
+      function buildBushes() {
+        bushLayer.innerHTML = "";
+        var BUSH_SVG =
+          '<svg viewBox="0 0 32 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+            '<path fill="#1F2D4A" d="M12,2h8v1h-8z M9,3h3v1h-3z M20,3h3v1h-3z M7,4h2v1h-2z M23,4h2v1h-2z M5,5h2v2h-2z M25,5h2v2h-2z M3,7h2v2h-2z M27,7h2v2h-2z M2,9h1v3h-1z M29,9h1v3h-1z M1,12h1v4h-1z M30,12h1v4h-1z"/>' +
+            '<path fill="#679458" d="M12,3h8v1h-8z M9,4h14v1h-14z M7,5h18v2h-18z M5,7h22v2h-22z M3,9h26v3h-26z M2,12h28v4h-28z"/>' +
+            '<path fill="#8AB870" d="M13,4h4v1h-4z M11,5h5v2h-5z M8,7h4v2h-4z M19,7h4v1h-4z M5,9h4v2h-4z M14,9h5v2h-5z M24,10h3v2h-3z"/>' +
+          '</svg>';
+
+        var placements = [
+          { x: 180,  w: 128, h: 64 },
+          { x: 640,  w: 160, h: 80 },
+          { x: 1120, w: 112, h: 56 },
+          { x: 1620, w: 176, h: 88 },
+          { x: 2120, w: 128, h: 64 },
+          { x: 2620, w: 160, h: 80 },
+          { x: 3120, w: 128, h: 64 },
+          { x: 3560, w: 144, h: 72 }
+        ];
+
+        placements.forEach(function (b) {
+          var el = document.createElement("div");
+          el.className = "pixel-bush";
+          el.style.left = b.x + "px";
+          el.style.width = b.w + "px";
+          el.style.height = b.h + "px";
+          el.innerHTML = BUSH_SVG;
+          bushLayer.appendChild(el);
+        });
+      }
+
+      // ===== 7 個平均擺放的可翻面告示牌（背面可放各自的照片路徑） =====
+      var SIGNPOST_DATA = [
+        {
+          x: 420,
+          title: "1. 什麼是世界大露營？",
+          lines: [
+            "每四年舉辦一次的全球童軍大聚會。",
+            "世界各地的青少年齊聚搭營、交朋友、體驗不同文化。"
+          ],
+          photo: "images/wsj01.jpg",
+          alt: "告示牌 1 照片"
+        },
+        {
+          x: 910,
+          title: "2. 誰可以參加？",
+          lines: [
+            "參與者為 14–17 歲童軍，一生只有一次機會。",
+            "18 歲以上成年夥伴可擔任隨團服務員或國際服務隊（IST）。"
+          ],
+          photo: "images/wsj02.jpg",
+          alt: "告示牌 2 照片"
+        },
+        {
+          x: 1400,
+          title: "3. 百年歷史的起點",
+          lines: [
+            "1920 年在英國倫敦舉辦第一屆世界童軍大露營。",
+            "從早期室內集會，發展成跨越各大洲的大型戶外營地。"
+          ],
+          photo: "images/wsj03.jpg",
+          alt: "告示牌 3 照片"
+        },
+        {
+          x: 1890,
+          title: "4. 歷屆里程碑",
+          lines: [
+            "1959 年菲律賓首度在亞洲舉辦",
+			  "1979 年曾因故未舉辦",
+            "2023 年在韓國舉行，2027 年第 26 屆輪到波蘭接棒。"
+          ],
+          photo: "images/wsj04.jpg",
+          alt: "告示牌 4 照片"
+        },
+        {
+          x: 2380,
+          title: "5. 2027 波蘭大露營",
+          lines: [
+            "時間：2027 年 7 月 30 日至 8 月 8 日。",
+            "地點：波蘭格但斯克",
+			  "預計 170 多國、4 萬多名童軍參加。"
+          ],
+          photo: "images/wsj05.jpg",
+          alt: "告示牌 5 照片"
+        },
+        {
+          x: 2870,
+          title: "6. 主題「勇敢」與理念",
+          lines: [
+            "鼓勵年輕人為了人類與地球的未來勇敢行動。",
+            "三大核心：你與你自己、你與他人、你與世界。"
+          ],
+          photo: "images/wsj06.jpg",
+          alt: "告示牌 6 照片"
+        },
+        {
+          x: 3360,
+          title: "7. 活動內容與營區",
+          lines: [
+            "活動包含主題課程、分站教學、廣場活動等。",
+            "營區設有手洗洗衣站、便利商店、郵局與失物招領。"
+          ],
+          photo: "images/wsj07.jpg",
+          alt: "告示牌 7 照片"
+        }
+      ];
+
+      var signposts = [];
+      var SIGN_TRIGGER_DIST = 200;
+
+      function buildSignposts() {
+        signpostLayer.innerHTML = "";
+        signposts = [];
+
+        SIGNPOST_DATA.forEach(function (data) {
+          var el = document.createElement("div");
+          el.className = "signpost";
+          el.style.left = data.x + "px";
+
+          var linesHtml = data.lines.map(function (line) {
+            return '<p class="signpost-text">' + line + '</p>';
+          }).join("");
+
+          el.innerHTML =
+            '<div class="signpost-card" role="button" tabindex="0" aria-label="點擊翻面：' + data.title + '">' +
+              '<div class="signpost-card-inner">' +
+                '<div class="signpost-face signpost-front">' +
+                  '<div class="signpost-title">' + data.title + '</div>' +
+                  linesHtml +
+                  '<span class="flip-arrow" aria-hidden="true">→</span>' +
+                '</div>' +
+                '<div class="signpost-face signpost-back">' +
+                  '<img class="signpost-photo" src="' + data.photo + '" alt="' + data.alt + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+                  '<div class="signpost-photo-fallback" style="display:none;">背面照片預留區<br>' + data.photo + '</div>' +
+                  '<span class="flip-arrow" aria-hidden="true">→</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="signpost-poles">' +
+              '<div class="signpost-pole"></div>' +
+              '<div class="signpost-pole"></div>' +
+            '</div>';
+
+          var card = el.querySelector(".signpost-card");
+          function toggleFlip() {
+            card.classList.toggle("is-flipped");
+          }
+          card.addEventListener("click", toggleFlip);
+          card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleFlip();
+            }
+          });
+
+          signpostLayer.appendChild(el);
+          signposts.push({ x: data.x, el: el });
+        });
+      }
+
+      function updateSignposts() {
+        signposts.forEach(function (s) {
+          // 往右走過前方觸發線即升起並保持；往左退回該線以左才會落回去
+          var shouldRaise = currentX >= s.x - SIGN_TRIGGER_DIST;
+          s.el.classList.toggle("is-raised", shouldRaise);
+        });
+      }
+
+      // ===== 讀取並套用白浪島選擇的小隊徽章 =====
+      var PATROL_COLORS = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {}
+
+        var p = savedKey && PATROL_COLORS[savedKey];
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      // ===== 橫向移動與攝影機跟隨 =====
+      var SPEED = 240;
+      var SPRINT_MULTIPLIER = 1.75;
+      var ACTOR_HALF_W = 32;
+      var WORLD_W = world.offsetWidth || 3800;
+
+      // 偵測是否從右側頁面返回，是則定位到最右側並面向左方
+      var urlParams = new URLSearchParams(window.location.search);
+      var fromRight = urlParams.get("from") === "right";
+
+      var currentX = fromRight ? (WORLD_W - ACTOR_HALF_W - 40) : 72;
+      if (fromRight) {
+        scout.classList.add("face-left");
+      }
+
+      var keys = { left: false, right: false, shift: false };
+      var rafId = null;
+      var lastTime = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function render() {
+        scout.style.left = currentX + "px";
+
+        // 攝影機水平跟隨
+        var viewW = viewport.clientWidth || window.innerWidth;
+        var maxCamera = Math.max(0, WORLD_W - viewW);
+        var cameraX = clamp(currentX - viewW * 0.35, 0, maxCamera);
+        world.style.transform = "translate3d(" + (-Math.round(cameraX)) + "px, 0, 0)";
+
+        updateSignposts();
+      }
+
+      var hasNavigated = false; // 避免連續觸發跳轉
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        var dirX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+        if (dirX !== 0) {
+          var nextX = currentX + dirX * activeSpeed * dt;
+
+          // 主動往右碰到網頁最右側時，跳轉到 highschoolcamp.html
+          if (dirX > 0 && nextX >= WORLD_W - ACTOR_HALF_W && !hasNavigated) {
+            hasNavigated = true;
+            window.location.href = "highschoolcamp.html";
+            return;
+          }
+
+          currentX = clamp(nextX, ACTOR_HALF_W, WORLD_W - ACTOR_HALF_W);
+          if (dirX < 0) scout.classList.add("face-left");
+          else scout.classList.remove("face-left");
+          scout.classList.add("is-walking");
+          scout.classList.toggle("is-running", keys.shift);
+          render();
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        scout.classList.remove("is-walking", "is-running");
+        rafId = null;
+      }
+
+      function ensureLoop() {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function getMoveKey(e) {
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "arrowleft" || k === "left" || k === "a") return "left";
+        if (k === "arrowright" || k === "right" || k === "d") return "right";
+        return null;
+      }
+
+      window.addEventListener("keydown", function (e) {
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+        var dir = getMoveKey(e);
+        if (!dir) return;
+        e.preventDefault();
+        keys[dir] = true;
+        ensureLoop();
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var dir = getMoveKey(e);
+        if (dir) keys[dir] = false;
+      });
+
+      window.addEventListener("blur", function () {
+        keys.left = false;
+        keys.right = false;
+        keys.shift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      window.addEventListener("resize", render);
+
+      buildBushes();
+      buildSignposts();
+      render();
+      applySavedPatrolBadge();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1930 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>發展壯大</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 僅作用於 strong.html（使用 st- 前綴避免影響其他頁面與 #site-navbar） */
+	  /* 導覽列尺寸縮小成與 ROC / whitewave 相同的 80% 視覺比例 */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 內容區等比例縮小為 90%，讓瀏覽器 100% 時呈現原本 90% 的視覺大小 */
+    .st-main {
+      zoom: 0.9;
+    }
+    body.st-body {
+      margin: 0;
+      padding: 0;
+      height: auto !important;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto !important;
+      background-color: #DCE5F5;
+      color: #1F2D4A;
+    }
+
+    .st-main {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .st-main *,
+    .st-main *::before,
+    .st-main *::after {
+      box-sizing: border-box;
+    }
+
+    .st-pixel-svg {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .st-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* ===== 第一部分：發展壯大（沿用首頁 .scout-stage 淺霧藍格紋色系） ===== */
+    .st-timeline-section {
+      position: relative;
+      padding: 30px 20px 44px;
+      background-color: #D8E0E8;
+      background-image:
+        linear-gradient(to bottom, #DCE5F5 0%, #DCE5F5 210px, #AEC2E6 210px, #AEC2E6 216px, transparent 216px),
+        linear-gradient(to right, rgba(126, 145, 171, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(126, 145, 171, 0.16) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      border-bottom: 4px solid #1F2D4A;
+    }
+
+    .st-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .st-title {
+      display: inline-block;
+      margin: 0 0 12px;
+      padding: 7px 22px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #1F2D4A;
+      background-color: #FAF8F2;
+      border: 4px solid #1F2D4A;
+      box-shadow: inset 0 0 0 3px #AEC2E6, 5px 5px 0 #76706E;
+    }
+
+    /* 操作提示框（對齊 style.css 的 .stage-hint） */
+    .st-hint-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .st-hint {
+      display: inline-block;
+      padding: 6px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1F2D4A;
+      background-color: #D5D4D2;
+      border: 2px solid #1F2D4A;
+      box-shadow: 4px 4px 0 #76706E;
+    }
+
+    /* 事件卡片（對齊 style.css 的 .gallery-modal-card 與 .gallery-plaque） */
+    .st-card {
+      background-color: #FAF8F2;
+      color: #1F2D4A;
+      border: 4px solid #1F2D4A;
+      box-shadow: inset 0 0 0 3px #AEC2E6, 6px 6px 0 #76706E;
+      margin-bottom: 22px;
+      min-height: 292px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .st-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 18px;
+      background-color: #AEC2E6;
+      border-bottom: 3px solid #1F2D4A;
+    }
+
+    .st-card-head-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .st-year-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #1F2D4A;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+      box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.35);
+    }
+
+    .st-cat-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1F2D4A;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-step-count {
+      padding: 2px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+      background-color: #7E91AB;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-card-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      flex: 1;
+      transition: opacity 0.14s ease;
+    }
+
+    .st-card-body.is-switching {
+      opacity: 0.3;
+    }
+
+    .st-icon-box {
+      flex: 0 0 88px;
+      width: 88px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #DCE5F5;
+      border: 2px solid #1F2D4A;
+      box-shadow: 3px 3px 0 #A8B7C9;
+    }
+
+    .st-icon-box svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .st-content-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .st-event-title {
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #1F2D4A;
+      border-bottom: 2px dashed #A8B7C9;
+    }
+
+    .st-event-text {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: #1F2D4A;
+    }
+
+    .st-event-text p {
+      margin: 0 0 10px;
+    }
+
+    .st-event-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .st-detail-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .st-detail-list li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .st-detail-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .st-detail-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      background-color: #82A3D9;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-note-line {
+      margin-top: 12px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #1F2D4A;
+      background-color: #F4F1E6;
+      border-left: 4px solid #7E91AB;
+    }
+
+    /* 1928 世界女童軍總會五個世界中心 */
+    .st-centers-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .st-center-stamp {
+      padding: 7px 10px;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+      box-shadow: 2px 2px 0 #A8B7C9;
+    }
+
+    .st-center-region {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7E91AB;
+      margin-bottom: 2px;
+    }
+
+    .st-center-name {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1F2D4A;
+      line-height: 1.35;
+    }
+
+    /* 2019–2020 與 2026 會員統計長條 */
+    .st-stats-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .st-stat-row {
+      padding: 9px 12px;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-stat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1F2D4A;
+    }
+
+    .st-stat-num {
+      padding: 1px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-stat-bar-bg {
+      width: 100%;
+      height: 14px;
+      background-color: #D8E0E8;
+      border: 2px solid #1F2D4A;
+      overflow: hidden;
+    }
+
+    .st-stat-bar-fill {
+      height: 100%;
+      background-color: #82A3D9;
+      border-right: 2px solid #1F2D4A;
+    }
+
+    .st-stat-bar-fill.is-wagggs {
+      background-color: #E07A5F;
+    }
+
+    /* 底部可拖動時間軸（對齊 style.css 的 .corridor-progress-wrap 與 .corridor-progress-track） */
+    .st-timeline-shell {
+      position: relative;
+      padding: 66px 28px 16px;
+      background-color: rgba(244, 241, 230, 0.96);
+      border: 3px solid #1F2D4A;
+      box-shadow: 5px 5px 0 #76706E;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .st-timeline-shell:focus {
+      outline: 3px dashed #82A3D9;
+      outline-offset: 4px;
+    }
+
+    .st-track-area {
+      position: relative;
+      height: 28px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .st-track-area.is-dragging {
+      cursor: grabbing;
+    }
+
+    .st-track-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 14px;
+      background-color: #D8E0E8;
+      border: 2px solid #1F2D4A;
+      overflow: hidden;
+    }
+
+    .st-track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background-color: #82A3D9;
+      border-right: 2px solid #1F2D4A;
+    }
+
+    .st-nodes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .st-node-btn {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      padding: 0;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.1s steps(2), background-color 0.12s ease;
+    }
+
+    .st-node-btn:hover {
+      transform: translate(-50%, -50%) scale(1.25);
+      background-color: #DCE5F5;
+    }
+
+    .st-node-btn.is-passed {
+      background-color: #AEC2E6;
+    }
+
+    .st-node-btn.is-active {
+      width: 18px;
+      height: 18px;
+      background-color: #F2B86B;
+      box-shadow: 0 0 0 2px #FAF8F2;
+    }
+
+    .st-labels-layer {
+      position: relative;
+      height: 44px;
+      margin-top: 8px;
+    }
+
+    .st-year-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      padding: 2px 4px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7E91AB;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .st-year-tick.is-alt {
+      top: 20px;
+    }
+
+    .st-year-tick:hover {
+      color: #1F2D4A;
+    }
+
+    .st-year-tick.is-active {
+      top: 0;
+      z-index: 4;
+      color: #1F2D4A;
+      background-color: #DCE5F5;
+      border: 2px solid #1F2D4A;
+    }
+
+    /* 可拖動小童軍（與前三篇同一隻角色） */
+    .st-scout-thumb {
+      position: absolute;
+      bottom: 18px;
+      left: 0%;
+      width: 44px;
+      height: 55px;
+      transform: translateX(-50%);
+      cursor: grab;
+      touch-action: none;
+      z-index: 6;
+      transition: left 0.16s ease-out;
+    }
+
+    .st-scout-thumb.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .st-scout-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -2px;
+      width: 30px;
+      height: 7px;
+      transform: translateX(-50%);
+      background-color: rgba(31, 45, 74, 0.24);
+      border-radius: 50%;
+    }
+
+    .st-scout-sprite {
+      position: relative;
+      width: 44px;
+      height: 55px;
+      transform-origin: center bottom;
+    }
+
+    .st-scout-thumb.face-left .st-scout-sprite {
+      transform: scaleX(-1);
+    }
+
+    .st-scout-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .st-scout-thumb:not(.is-walking) .st-scout-svg {
+      animation: st-scout-idle 1.4s steps(2) infinite;
+    }
+
+    .st-scout-thumb.is-walking .st-scout-svg {
+      animation: st-scout-bob 0.28s steps(2) infinite;
+    }
+
+    .st-scout-thumb.is-walking .leg-left,
+    .st-scout-thumb.is-walking .arm-right {
+      animation: st-step-shift 0.28s steps(2) infinite;
+    }
+
+    .st-scout-thumb.is-walking .leg-right,
+    .st-scout-thumb.is-walking .arm-left {
+      animation: st-step-shift 0.28s steps(2) infinite reverse;
+    }
+
+    @keyframes st-scout-idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.5px); }
+    }
+
+    @keyframes st-scout-bob {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-3px); }
+    }
+
+    @keyframes st-step-shift {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-1px); }
+    }
+
+    .st-track-footer {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5A5452;
+      gap: 10px;
+    }
+
+    .st-key-cap {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1F2D4A;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+      box-shadow: 1px 1px 0 #76706E;
+    }
+
+    /* ===== 第二部分：藝術中的童軍（沿用貝登堡長廊 .corridor-world 展牆與 .portrait-frame） ===== */
+    .st-art-section {
+      position: relative;
+      padding: 44px 20px 60px;
+      background-image: linear-gradient(
+        to bottom,
+        #3E4B5E 0%,
+        #3E4B5E 12px,
+        #5F7088 12px,
+        #5F7088 18px,
+        #EFE9DC 18px,
+        #EFE9DC 74%,
+        #D5CEC0 74%,
+        #D5CEC0 calc(74% + 4px),
+        #7E91AB calc(74% + 4px),
+        #7E91AB calc(74% + 10px),
+        #6C7F99 calc(74% + 10px),
+        #6C7F99 100%
+      );
+      border-top: 2px solid #1F2D4A;
+    }
+
+    .st-art-header {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    /* 展廳標題銘牌（對齊 .portrait-nameplate） */
+    .st-art-title {
+      display: inline-block;
+      margin: 0;
+      padding: 7px 24px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #1F2D4A;
+      background-color: #F4F1E6;
+      border: 3px solid #1F2D4A;
+      box-shadow: 4px 4px 0 rgba(31, 45, 74, 0.35);
+    }
+
+    /* 主畫框（對齊 style.css 的 .portrait-frame 金木畫框） */
+    .st-art-feature {
+      position: relative;
+      padding: 10px;
+      margin-bottom: 26px;
+      background-color: #C9983A;
+      border: 4px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 4px #7D5940,
+        inset 0 0 0 6px #E8C36A,
+        0 8px 0 rgba(31, 45, 74, 0.3);
+    }
+
+    .st-art-feature-mat {
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+      padding: 22px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .st-art-icon-box {
+      flex: 0 0 84px;
+      width: 84px;
+      height: 84px;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .st-art-icon-box svg {
+      width: 54px;
+      height: 54px;
+    }
+
+    .st-art-feature-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .st-art-nameplate {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      background-color: #F4F1E6;
+      color: #1F2D4A;
+      border: 2px solid #1F2D4A;
+      box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.3);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .st-art-feature-text p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: #1F2D4A;
+    }
+
+    /* 三座展牌（對齊 style.css 的 .gallery-plaque） */
+    .st-art-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .st-art-plaque {
+      background-color: #FAF8F2;
+      border: 4px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 3px #AEC2E6,
+        0 6px 0 rgba(31, 45, 74, 0.25);
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .st-art-plaque-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed #A8B7C9;
+    }
+
+    .st-art-mini-icon {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      background-color: #DCE5F5;
+      border: 2px solid #1F2D4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .st-art-mini-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .st-art-plaque-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1F2D4A;
+    }
+
+    .st-art-plaque-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.85;
+      color: #1F2D4A;
+    }
+/* 可點擊的畫作文字 */
+    .st-art-link {
+      display: inline;
+      padding: 1px 3px;
+      margin: 0 -3px;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      line-height: inherit;
+      color: #1F2D4A;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px dashed #7E91AB;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .st-art-link:hover,
+    .st-art-link:focus-visible {
+      background-color: #DCE5F5;
+      border-bottom-color: #1F2D4A;
+      outline: none;
+    }
+
+    /* 彈窗開啟時鎖定背景捲動（覆蓋 body.st-body 的 !important） */
+    body.st-body.st-modal-open {
+      overflow: hidden !important;
+    }
+
+    /* 畫作彈窗背景遮罩 */
+    .st-art-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: rgba(31, 45, 74, 0.72);
+    }
+
+    .st-art-modal.is-open {
+      display: flex;
+    }
+
+    /* 金木畫框（沿用 .st-art-feature 配色） */
+    .st-art-modal-dialog {
+      display: flex;
+      max-width: min(92vw, 680px);
+      max-height: 90vh;
+      padding: 10px;
+      background-color: #C9983A;
+      border: 4px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 4px #7D5940,
+        inset 0 0 0 6px #E8C36A,
+        0 10px 0 rgba(31, 45, 74, 0.4);
+    }
+
+    .st-art-modal-mat {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      max-height: calc(90vh - 28px);
+      padding: 14px 16px 16px;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-art-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed #A8B7C9;
+    }
+
+    .st-art-modal-title {
+      margin: 0;
+      padding: 3px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1F2D4A;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+      box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.3);
+    }
+
+    .st-art-modal-close {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      color: #1F2D4A;
+      background-color: #F4F1E6;
+      border: 2px solid #1F2D4A;
+      box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.35);
+      cursor: pointer;
+    }
+
+    .st-art-modal-close:hover {
+      background-color: #E07A5F;
+      color: #FFFFFF;
+    }
+
+    .st-art-modal-close:focus-visible {
+      outline: 3px dashed #82A3D9;
+      outline-offset: 2px;
+    }
+
+    .st-art-modal-img-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .st-art-modal-img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(90vh - 120px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background-color: #1F2D4A;
+      border: 2px solid #1F2D4A;
+    }
+	  /* 影片彈窗（沿用 .st-art-modal 外框，調整為 16:9 寬版） */
+    .st-video-dialog {
+      width: min(92vw, 800px);
+    }
+
+    .st-video-mat {
+      width: 100%;
+    }
+
+    .st-video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #1F2D4A;
+      border: 2px solid #1F2D4A;
+    }
+
+    .st-video-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .st-video-foot {
+      margin-top: 10px;
+      text-align: right;
+      font-size: 13px;
+    }
+
+    .st-video-fallback {
+      color: #7E91AB;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed #7E91AB;
+    }
+
+    .st-video-fallback:hover {
+      color: #1F2D4A;
+      border-bottom-color: #1F2D4A;
+    }
+    /* ===== RWD ===== */
+    @media (max-width: 780px) {
+      .st-card-body,
+      .st-art-feature-mat {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .st-icon-box,
+      .st-art-icon-box {
+        flex: none;
+        width: 68px;
+        height: 68px;
+      }
+
+      .st-icon-box svg,
+      .st-art-icon-box svg {
+        width: 44px;
+        height: 44px;
+      }
+
+      .st-art-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .st-timeline-shell {
+        padding: 66px 24px 16px;
+      }
+
+      .st-year-tick {
+        font-size: 10px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .st-year-tick.is-edge,
+      .st-year-tick.is-active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .st-track-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .st-hint {
+        white-space: normal;
+        text-align: center;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .st-title,
+      .st-art-title {
+        font-size: 20px;
+        padding: 6px 16px;
+      }
+
+      .st-event-title {
+        font-size: 18px;
+      }
+
+      .st-card-body {
+        padding: 18px 16px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body class="st-body">
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <main id="st-main" class="st-main">
+    <!-- 第一部分：發展壯大（事件時間軸） -->
+    <section class="st-timeline-section" aria-labelledby="st-timeline-heading">
+      <div class="st-inner">
+        <header class="st-header">
+          <h1 id="st-timeline-heading" class="st-title">發展壯大</h1>
+          <div class="st-hint-wrap">
+            <div class="st-hint">拖動下方時間軸或小童軍｜鍵盤 ← / →（或 A / D）左右移動</div>
+          </div>
+        </header>
+
+        <!-- 當前事件卡片 -->
+        <article class="st-card" aria-live="polite">
+          <div class="st-card-head">
+            <div class="st-card-head-left">
+              <span id="st-year-badge" class="st-year-badge">20世紀初</span>
+              <span id="st-cat-badge" class="st-cat-badge">社會運動</span>
+            </div>
+            <span id="st-step-count" class="st-step-count">01 / 14</span>
+          </div>
+
+          <div id="st-card-body" class="st-card-body">
+            <div id="st-icon-box" class="st-icon-box" aria-hidden="true"></div>
+            <div class="st-content-col">
+              <h2 id="st-event-title" class="st-event-title"></h2>
+              <div id="st-event-content" class="st-event-text"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 底部可拖動時間軸 -->
+        <div
+          id="st-timeline-shell"
+          class="st-timeline-shell"
+          tabindex="0"
+          role="slider"
+          aria-label="童軍運動發展時間軸"
+          aria-valuemin="1"
+          aria-valuemax="14"
+          aria-valuenow="1"
+          aria-valuetext="20世紀初 童軍運動與殖民地社會運動"
+        >
+          <div id="st-track-area" class="st-track-area">
+            <div class="st-track-rail">
+              <div id="st-track-fill" class="st-track-fill"></div>
+            </div>
+
+            <div id="st-nodes-layer" class="st-nodes-layer"></div>
+
+            <!-- 沿用前三篇同一隻像素小童軍作為拖動指標 -->
+            <div id="st-scout-thumb" class="st-scout-thumb" aria-hidden="true">
+              <div class="st-scout-shadow"></div>
+              <div class="st-scout-sprite">
+                <svg class="st-scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                  <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+                  <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+                  <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+                  <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+                  <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+                  <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+                  <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+                  <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+                  <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+                  <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+                  <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+                  <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+                  <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+                  <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+                  <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+                  <g class="arm-left">
+                    <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+                    <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+                  </g>
+                  <g class="arm-right">
+                    <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+                    <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+                  </g>
+                  <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+                  <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+                  <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+                  <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+                  <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+                  <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+                  <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+                  <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+                  <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+                  <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+                  <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+                  <g class="leg-left">
+                    <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+                    <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+                    <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+                  </g>
+                  <g class="leg-right">
+                    <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+                    <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+                    <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div id="st-labels-layer" class="st-labels-layer"></div>
+
+          <div class="st-track-footer">
+            <span>起點：20世紀初</span>
+            <span>鍵盤操作：<span class="st-key-cap">←</span><span class="st-key-cap">→</span> 或 <span class="st-key-cap">A</span><span class="st-key-cap">D</span></span>
+            <span>終點：2026</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二部分：藝術中的童軍 -->
+    <section class="st-art-section" aria-labelledby="st-art-heading">
+      <div class="st-inner">
+        <header class="st-art-header">
+          <h2 id="st-art-heading" class="st-art-title">藝術中的童軍</h2>
+        </header>
+
+        <!-- 主畫框：導言與《聖戰奇兵》 -->
+        <div class="st-art-feature">
+          <div class="st-art-feature-mat">
+            <div class="st-art-icon-box" aria-hidden="true">
+              <svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                <rect x="2" y="2" width="12" height="12" fill="#1F2D4A"/>
+                <rect x="3" y="3" width="10" height="10" fill="#FAF8F2"/>
+                <rect x="3" y="3" width="10" height="3" fill="#7E91AB"/>
+                <rect x="4" y="3" width="2" height="3" fill="#FAF8F2"/>
+                <rect x="8" y="3" width="2" height="3" fill="#FAF8F2"/>
+                <rect x="3" y="6" width="10" height="1" fill="#1F2D4A"/>
+                <rect x="7" y="8" width="2" height="4" fill="#C9983A"/>
+                <rect x="6" y="9" width="4" height="1" fill="#C9983A"/>
+                <rect x="7" y="8" width="1" height="1" fill="#E8C36A"/>
+              </svg>
+            </div>
+            <div class="st-art-feature-text">
+              <span class="st-art-nameplate">文化與影評</span>
+              <p>自20世紀以來，童軍運動一直是許多國家文化的一部分，不少電影及藝術作品均以童軍為題材。</p>
+				  <p>電影《聖戰奇兵》開場描寫少年時期的印第安納·瓊斯身為童軍，發現科羅納多十字架的經過。</p>
+					  <p>影評人羅傑·伊伯特認為，電影開頭的情節交代了瓊斯如何找到自己的人生使命。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三座展牌：畫作、電影、音樂 -->
+        <div class="st-art-grid">
+          <article class="st-art-plaque">
+            <div class="st-art-plaque-head">
+              <div class="st-art-mini-icon" aria-hidden="true">
+                <svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                  <rect x="1" y="2" width="14" height="12" fill="#1F2D4A"/>
+                  <rect x="2" y="3" width="12" height="10" fill="#C9983A"/>
+                  <rect x="3" y="4" width="10" height="8" fill="#DCE5F5"/>
+                  <rect x="3" y="9" width="10" height="3" fill="#7E91AB"/>
+                  <rect x="4" y="8" width="3" height="1" fill="#7E91AB"/>
+                  <rect x="8" y="7" width="4" height="2" fill="#82A3D9"/>
+                  <rect x="10" y="5" width="2" height="2" fill="#F2B86B"/>
+                </svg>
+              </div>
+              <h3 class="st-art-plaque-title">畫家與藝術作品</h3>
+            </div>
+            <p class="st-art-plaque-body">
+              <button
+                type="button"
+                class="st-art-link"
+                data-art-src="images/pathfinder.jpg"
+                data-art-title="卡洛斯 -《探路者》"
+                data-art-alt="卡洛斯 -《探路者》"
+              >卡洛斯 -《探路者》</button>
+            </p>
+			  <p class="st-art-plaque-body">
+              <button
+                type="button"
+                class="st-art-link"
+                data-art-src="images/scoutisfriendly.jpg"
+                data-art-title="諾曼·洛克威爾 -《友善的童軍》"
+                data-art-alt="諾曼·洛克威爾 -《友善的童軍》"
+              >諾曼·洛克威爾 -《友善的童軍》</button>
+            </p>
+			  <p class="st-art-plaque-body">
+              <button
+                type="button"
+                class="st-art-link"
+                data-art-src="images/《Signe de Piste》.jpg"
+                data-art-title="皮埃爾·朱伯特 -《追蹤記號》》"
+                data-art-alt="皮埃爾·朱伯特 -《追蹤記號》"
+              >皮埃爾·朱伯特 -《追蹤記號》</button>
+            </p>
+			  <p class="st-art-plaque-body">
+              <button
+                type="button"
+                class="st-art-link"
+                data-art-src="images/《The New Spirit》.jpg"
+                data-art-title="約瑟夫·薩塔利 -《The New Spirit》"
+                data-art-alt="約瑟夫·薩塔利 -《The New Spirit》"
+              >約瑟夫·薩塔利 -《The New Spirit》</button>
+            </p>
+					  
+          </article>
+
+          <article class="st-art-plaque">
+            <div class="st-art-plaque-head">
+              <div class="st-art-mini-icon" aria-hidden="true">
+                <svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                  <rect x="1" y="3" width="14" height="10" fill="#1F2D4A"/>
+                  <rect x="2" y="4" width="12" height="8" fill="#7E91AB"/>
+                  <rect x="3" y="5" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="7" y="5" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="11" y="5" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="3" y="10" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="7" y="10" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="11" y="10" width="2" height="1" fill="#FAF8F2"/>
+                  <rect x="4" y="7" width="8" height="2" fill="#E8D5A7"/>
+                </svg>
+              </div>
+              <h3 class="st-art-plaque-title">童軍相關電影</h3>
+            </div>
+            <p class="st-art-plaque-body">《童軍之父》- 1996</p>
+			  <p class="st-art-plaque-body">《娘子軍大破比佛利山》- 1989</p>
+			  <p class="st-art-plaque-body">《老爸狂飆》- 2005</p>
+			  <p class="st-art-plaque-body">《與森林共舞》- 2016</p>
+          </article>
+
+          <article class="st-art-plaque">
+            <div class="st-art-plaque-head">
+              <div class="st-art-mini-icon" aria-hidden="true">
+                <svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                  <rect x="5" y="2" width="8" height="2" fill="#1F2D4A"/>
+                  <rect x="5" y="4" width="2" height="8" fill="#1F2D4A"/>
+                  <rect x="11" y="4" width="2" height="6" fill="#1F2D4A"/>
+                  <rect x="2" y="10" width="5" height="4" fill="#1F2D4A"/>
+                  <rect x="8" y="8" width="5" height="4" fill="#1F2D4A"/>
+                  <rect x="3" y="11" width="3" height="2" fill="#82A3D9"/>
+                  <rect x="9" y="9" width="3" height="2" fill="#E07A5F"/>
+                </svg>
+              </div>
+              <h3 class="st-art-plaque-title">音樂作品</h3>
+            </div>
+            <p class="st-art-plaque-body">1980年，蘇格蘭歌手傑瑞·拉弗帝</p>
+				<p class="st-art-plaque-body">錄製歌曲〈我曾是童軍〉</p>
+					<p class="st-art-plaque-body">
+              <button
+                type="button"
+                class="st-art-link"
+                data-video-embed="https://www.youtube.com/embed/dAJL28vK_Os?start=1&amp;autoplay=1&amp;rel=0"
+                data-video-url="https://www.youtube.com/watch?v=dAJL28vK_Os&amp;t=1s"
+                data-video-title="傑瑞·拉弗帝〈我曾是童軍〉（I Was a Boy Scout）"
+              >（I Was a Boy Scout）</button>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+<!-- 共用畫作彈窗 -->
+  <div
+    id="st-art-modal"
+    class="st-art-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="st-art-modal-title"
+  >
+    <div class="st-art-modal-dialog">
+      <div class="st-art-modal-mat">
+        <div class="st-art-modal-head">
+          <h3 id="st-art-modal-title" class="st-art-modal-title"></h3>
+          <button
+            id="st-art-modal-close"
+            type="button"
+            class="st-art-modal-close"
+            aria-label="關閉畫作視窗"
+          >&times;</button>
+        </div>
+        <div class="st-art-modal-img-wrap">
+          <img id="st-art-modal-img" class="st-art-modal-img" src="" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+	<!-- 共用影片彈窗 -->
+  <div
+    id="st-video-modal"
+    class="st-art-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="st-video-modal-title"
+  >
+    <div class="st-art-modal-dialog st-video-dialog">
+      <div class="st-art-modal-mat st-video-mat">
+        <div class="st-art-modal-head">
+          <h3 id="st-video-modal-title" class="st-art-modal-title"></h3>
+          <button
+            id="st-video-modal-close"
+            type="button"
+            class="st-art-modal-close"
+            aria-label="關閉影片視窗"
+          >&times;</button>
+        </div>
+        <div class="st-video-frame-wrap">
+          <iframe
+            id="st-video-frame"
+            class="st-video-frame"
+            src="about:blank"
+            title="YouTube 影片播放器"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="st-video-foot">
+          <a
+            id="st-video-fallback"
+            class="st-video-fallback"
+            href="https://www.youtube.com/watch?v=dAJL28vK_Os&amp;t=1s"
+            target="_blank"
+            rel="noopener noreferrer"
+          >無法播放？前往 YouTube 觀看 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script>
+    (function () {
+      function adjustForFixedNavbar() {
+        var main = document.getElementById("st-main");
+        var host = document.getElementById("site-navbar");
+        if (!main || !host) return;
+        var navEl = host.querySelector("nav, .navbar, header") || host;
+        var pos = window.getComputedStyle(navEl).position;
+        var hostPos = window.getComputedStyle(host).position;
+        if (pos === "fixed" || hostPos === "fixed") {
+          var h = Math.max(navEl.getBoundingClientRect().height, host.getBoundingClientRect().height);
+          main.style.paddingTop = h > 0 ? Math.ceil(h) + "px" : "0px";
+        } else {
+          main.style.paddingTop = "0px";
+        }
+      }
+
+      var ICONS = {
+        hands: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="2" y="6" width="5" height="4" fill="#1F2D4A"/><rect x="9" y="6" width="5" height="4" fill="#1F2D4A"/>'
+          + '<rect x="3" y="7" width="3" height="2" fill="#E8D5A7"/><rect x="10" y="7" width="3" height="2" fill="#F2D2BC"/>'
+          + '<rect x="5" y="5" width="6" height="6" fill="#1F2D4A"/><rect x="6" y="6" width="4" height="4" fill="#82A3D9"/>'
+          + '<rect x="7" y="7" width="2" height="2" fill="#DCE5F5"/>'
+          + '<rect x="7" y="2" width="2" height="2" fill="#F2B86B"/><rect x="7" y="12" width="2" height="2" fill="#F2B86B"/></svg>',
+        globe: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="4" y="1" width="8" height="1" fill="#1F2D4A"/><rect x="2" y="2" width="12" height="2" fill="#1F2D4A"/>'
+          + '<rect x="1" y="4" width="14" height="8" fill="#1F2D4A"/><rect x="2" y="12" width="12" height="2" fill="#1F2D4A"/>'
+          + '<rect x="4" y="14" width="8" height="1" fill="#1F2D4A"/>'
+          + '<rect x="4" y="2" width="8" height="12" fill="#82A3D9"/><rect x="2" y="4" width="12" height="8" fill="#82A3D9"/>'
+          + '<rect x="5" y="3" width="3" height="4" fill="#E8D5A7"/><rect x="9" y="6" width="4" height="4" fill="#D9C292"/>'
+          + '<rect x="4" y="8" width="3" height="3" fill="#E8D5A7"/><rect x="9" y="3" width="2" height="2" fill="#DCE5F5"/></svg>',
+        shield: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="3" y="1" width="10" height="2" fill="#1F2D4A"/><rect x="2" y="3" width="12" height="6" fill="#1F2D4A"/>'
+          + '<rect x="3" y="9" width="10" height="2" fill="#1F2D4A"/><rect x="5" y="11" width="6" height="2" fill="#1F2D4A"/>'
+          + '<rect x="7" y="13" width="2" height="2" fill="#1F2D4A"/>'
+          + '<rect x="4" y="2" width="8" height="1" fill="#82A3D9"/><rect x="3" y="3" width="10" height="6" fill="#82A3D9"/>'
+          + '<rect x="4" y="9" width="8" height="1" fill="#7E91AB"/><rect x="6" y="11" width="4" height="1" fill="#7E91AB"/>'
+          + '<rect x="7" y="4" width="2" height="5" fill="#FAF8F2"/><rect x="5" y="6" width="6" height="1" fill="#FAF8F2"/></svg>',
+        tent: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="7" y="1" width="2" height="2" fill="#1F2D4A"/><rect x="6" y="3" width="4" height="2" fill="#1F2D4A"/>'
+          + '<rect x="4" y="5" width="8" height="2" fill="#1F2D4A"/><rect x="3" y="7" width="10" height="2" fill="#1F2D4A"/>'
+          + '<rect x="2" y="9" width="12" height="3" fill="#1F2D4A"/><rect x="1" y="12" width="14" height="2" fill="#1F2D4A"/>'
+          + '<rect x="7" y="3" width="2" height="2" fill="#AEC2E6"/><rect x="5" y="5" width="3" height="2" fill="#DCE5F5"/>'
+          + '<rect x="8" y="5" width="3" height="2" fill="#7E91AB"/><rect x="4" y="7" width="4" height="2" fill="#AEC2E6"/>'
+          + '<rect x="8" y="7" width="4" height="2" fill="#7E91AB"/><rect x="3" y="9" width="4" height="4" fill="#AEC2E6"/>'
+          + '<rect x="9" y="9" width="4" height="4" fill="#7E91AB"/><rect x="7" y="9" width="2" height="4" fill="#593E2D"/></svg>',
+        badge: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="5" y="1" width="6" height="1" fill="#1F2D4A"/><rect x="3" y="2" width="10" height="2" fill="#1F2D4A"/>'
+          + '<rect x="2" y="4" width="12" height="8" fill="#1F2D4A"/><rect x="3" y="12" width="10" height="2" fill="#1F2D4A"/>'
+          + '<rect x="5" y="14" width="6" height="1" fill="#1F2D4A"/>'
+          + '<rect x="4" y="3" width="8" height="10" fill="#E8D5A7"/><rect x="3" y="5" width="10" height="6" fill="#E8D5A7"/>'
+          + '<rect x="7" y="4" width="2" height="8" fill="#82A3D9"/><rect x="5" y="7" width="6" height="2" fill="#82A3D9"/>'
+          + '<rect x="7" y="7" width="2" height="2" fill="#FAF8F2"/></svg>',
+        star: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="7" y="1" width="2" height="3" fill="#1F2D4A"/><rect x="6" y="4" width="4" height="2" fill="#1F2D4A"/>'
+          + '<rect x="1" y="6" width="14" height="3" fill="#1F2D4A"/><rect x="3" y="9" width="10" height="2" fill="#1F2D4A"/>'
+          + '<rect x="4" y="11" width="3" height="4" fill="#1F2D4A"/><rect x="9" y="11" width="3" height="4" fill="#1F2D4A"/>'
+          + '<rect x="7" y="3" width="2" height="2" fill="#F2B86B"/><rect x="3" y="7" width="10" height="1" fill="#F2B86B"/>'
+          + '<rect x="5" y="8" width="6" height="2" fill="#E8D5A7"/><rect x="7" y="6" width="2" height="3" fill="#FFF0C2"/></svg>',
+        flag: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="3" y="1" width="2" height="14" fill="#1F2D4A"/><rect x="5" y="2" width="9" height="7" fill="#1F2D4A"/>'
+          + '<rect x="5" y="3" width="8" height="5" fill="#E07A5F"/><rect x="7" y="4" width="4" height="1" fill="#F2B86B"/>'
+          + '<rect x="7" y="6" width="2" height="1" fill="#FAF8F2"/><rect x="2" y="14" width="4" height="1" fill="#7D5940"/></svg>',
+        chart: '<svg class="st-pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'
+          + '<rect x="1" y="13" width="14" height="2" fill="#1F2D4A"/><rect x="1" y="1" width="2" height="13" fill="#1F2D4A"/>'
+          + '<rect x="4" y="8" width="3" height="5" fill="#1F2D4A"/><rect x="5" y="9" width="1" height="4" fill="#E07A5F"/>'
+          + '<rect x="8" y="4" width="3" height="9" fill="#1F2D4A"/><rect x="9" y="5" width="1" height="8" fill="#82A3D9"/>'
+          + '<rect x="12" y="2" width="3" height="11" fill="#1F2D4A"/><rect x="13" y="3" width="1" height="10" fill="#F2B86B"/></svg>'
+      };
+
+      var EVENTS = [
+        {
+          year: "20世紀初",
+          shortLabel: "20世紀初",
+          cat: "社會運動",
+          title: "童軍運動與殖民地社會運動",
+          icon: "hands",
+          html: '<p>童軍運動於20世紀初興起後，在部分國家的發展也與社會運動有所關聯。</p>'
+            + '<ul class="st-detail-list">'
+            + '<li><strong>英屬印度：</strong>早期童軍團限制印度兒童加入，促使印度獨立運動的民族主義領袖另行成立童軍組織，並主張童軍諾言應要求效忠印度，而非英國君主。</li>'
+            + '<li><strong>英屬非洲殖民地：</strong>殖民官員試圖藉由童軍運動鞏固統治，但童軍運動的原則也成為挑戰帝國主義統治正當性的依據。非洲童軍援引第四條童軍規律中所有童軍皆為兄弟的原則，反抗種族歧視，並共同爭取大英帝國體制下的完整公民權利。</li>'
+            + '</ul>'
+        },
+        {
+          year: "1909",
+          shortLabel: "1909",
+          cat: "全球傳播",
+          title: "智利成立全國性童軍組織",
+          icon: "globe",
+          html: '<p>童軍運動自英國傳播至世界各地。</p>'
+            + '<p>1909年，智利在貝登堡訪問後成立童軍組織，可能是大英帝國以外第一個全國性童軍組織。</p>'
+            + '<p>如今，大多數國家至少有一個童軍組織，各國童軍也相繼成立國際組織。</p>'
+        },
+        {
+          year: "1911",
+          shortLabel: "1911",
+          cat: "非結盟國際組織",
+          title: "世界童軍與世界童軍會社成立",
+          icon: "shield",
+          html: '<p>1911年，世界童軍及其會社相繼成立。</p>'
+            + '<ul class="st-detail-list">'
+            + '<li><strong>世界童軍會社：</strong>成立於1911年，是早期的國際童軍組織之一。</li>'
+            + '</ul>'
+            + '<div class="st-note-line">除了加入世界童軍運動組織或世界女童軍總會的組織，世界各地也有許多非結盟童軍組織。其中部分僅在地方或國內活動，另有組織成立其他國際童軍組織，以協調各會員組織的活動及訂定童軍活動標準。</div>'
+        },
+        {
+          year: "1920",
+          shortLabel: "1920",
+          cat: "國際活動",
+          title: "世界童軍大露營開始舉辦",
+          icon: "tent",
+          html: '<p>自1920年開始舉辦的世界童軍大露營通常每四年舉辦一次。</p>'
+        },
+        {
+          year: "1922",
+          shortLabel: "1922",
+          cat: "國際組織",
+          title: "世界童軍運動組織成立",
+          icon: "badge",
+          html: '<p>1922年，世界童軍運動組織成立。</p>'
+        },
+        {
+          year: "1928",
+          shortLabel: "1928",
+          cat: "國際組織",
+          title: "世界女童軍總會成立",
+          icon: "star",
+          html: '<p>1928年，各國女童軍組織成立世界女童軍總會。世界女童軍總會設有五個世界中心：</p>'
+            + '<div class="st-centers-grid">'
+            + '<div class="st-center-stamp"><span class="st-center-region">墨西哥</span><span class="st-center-name">我們的卡巴尼亞</span></div>'
+            + '<div class="st-center-stamp"><span class="st-center-region">瑞士</span><span class="st-center-name">我們的雪麗</span></div>'
+            + '<div class="st-center-stamp"><span class="st-center-region">英國</span><span class="st-center-name">和平之屋</span></div>'
+            + '<div class="st-center-stamp"><span class="st-center-region">印度</span><span class="st-center-name">桑岡</span></div>'
+            + '<div class="st-center-stamp"><span class="st-center-region">非洲</span><span class="st-center-name">庫沙非力（Kusafiri）</span></div>'
+            + '</div>'
+        },
+        {
+          year: "1950",
+          shortLabel: "1950",
+          cat: "宗教類童軍組織",
+          title: "前鋒會成為全球性組織",
+          icon: "flag",
+          html: '<p>部分具有宗教背景的類童軍組織也發展出國際性的活動方案。</p>'
+            + '<ul class="st-detail-list">'
+            + '<li><strong>前鋒會：</strong>基督復臨安息日會的青少年組織，於1950年正式成為該教會的全球性組織。</li>'
+            + '</ul>'
+        },
+        {
+          year: "1956",
+          shortLabel: "1956",
+          cat: "非結盟國際組織",
+          title: "歐洲國際童軍與女童軍聯盟成立",
+          icon: "shield",
+          html: '<ul class="st-detail-list">'
+            + '<li><strong>歐洲國際童軍與女童軍聯盟：</strong>1956年成立於德國科隆，以基督宗教信仰為教育基礎。</li>'
+            + '</ul>'
+        },
+        {
+          year: "1962",
+          shortLabel: "1962",
+          cat: "宗教類童軍組織",
+          title: "皇家遊騎兵創立",
+          icon: "flag",
+          html: '<ul class="st-detail-list">'
+            + '<li><strong>皇家遊騎兵：</strong>神召會於1962年創立的青少年活動方案。</li>'
+            + '</ul>'
+        },
+        {
+          year: "1978",
+          shortLabel: "1978",
+          cat: "非結盟國際組織",
+          title: "歐洲童軍同盟成立",
+          icon: "shield",
+          html: '<ul class="st-detail-list">'
+            + '<li><strong>歐洲童軍同盟：</strong>成立於1978年。</li>'
+            + '</ul>'
+        },
+        {
+          year: "1996",
+          shortLabel: "1996",
+          cat: "非結盟國際組織",
+          title: "世界獨立童軍聯盟成立",
+          icon: "shield",
+          html: '<ul class="st-detail-list">'
+            + '<li><strong>世界獨立童軍聯盟：</strong>1996年成立於德國勞巴赫。</li>'
+            + '</ul>'
+        },
+        {
+          year: "2010",
+          shortLabel: "2010",
+          cat: "非結盟國際組織",
+          title: "世界獨立童軍組織成立",
+          icon: "shield",
+          html: '<ul class="st-detail-list">'
+            + '<li><strong>世界獨立童軍組織：</strong>成立於2010年。</li>'
+            + '</ul>'
+        },
+        {
+          year: "2019–2020",
+          shortLabel: "2019–20",
+          cat: "會員統計",
+          title: "2019–2020 年會員統計",
+          icon: "chart",
+          html: '<p>根據世界童軍運動組織及世界女童軍總會的會員統計：</p>'
+            + '<div class="st-stats-wrap">'
+            + '<div class="st-stat-row">'
+            + '<div class="st-stat-head"><span>2019年｜世界童軍運動組織</span><span class="st-stat-num">約 4,600 萬名會員</span></div>'
+            + '<div class="st-stat-bar-bg"><div class="st-stat-bar-fill" style="width:76.7%;"></div></div>'
+            + '</div>'
+            + '<div class="st-stat-row">'
+            + '<div class="st-stat-head"><span>2020年｜世界女童軍總會</span><span class="st-stat-num">約 900 萬名會員</span></div>'
+            + '<div class="st-stat-bar-bg"><div class="st-stat-bar-fill is-wagggs" style="width:15%;"></div></div>'
+            + '</div>'
+            + '</div>'
+        },
+        {
+          year: "2026",
+          shortLabel: "2026",
+          cat: "會員統計",
+          title: "截至 2026 年會員統計",
+          icon: "chart",
+          html: '<p>截至2026年：</p>'
+            + '<div class="st-stats-wrap">'
+            + '<div class="st-stat-row">'
+            + '<div class="st-stat-head"><span>世界童軍運動組織（176個國家及地區）</span><span class="st-stat-num">超過 6,000 萬名會員</span></div>'
+            + '<div class="st-stat-bar-bg"><div class="st-stat-bar-fill" style="width:100%;"></div></div>'
+            + '</div>'
+            + '<div class="st-stat-row">'
+            + '<div class="st-stat-head"><span>世界女童軍總會（154個國家及地區）</span><span class="st-stat-num">超過 1,150 萬名會員</span></div>'
+            + '<div class="st-stat-bar-bg"><div class="st-stat-bar-fill is-wagggs" style="width:19.2%;"></div></div>'
+            + '</div>'
+            + '</div>'
+        }
+      ];
+
+      var total = EVENTS.length;
+      var currentIndex = 0;
+      var isDragging = false;
+      var walkTimer = null;
+
+      var shellEl = document.getElementById("st-timeline-shell");
+      var trackEl = document.getElementById("st-track-area");
+      var fillEl = document.getElementById("st-track-fill");
+      var nodesLayer = document.getElementById("st-nodes-layer");
+      var labelsLayer = document.getElementById("st-labels-layer");
+      var thumbEl = document.getElementById("st-scout-thumb");
+
+      var yearBadgeEl = document.getElementById("st-year-badge");
+      var catBadgeEl = document.getElementById("st-cat-badge");
+      var stepCountEl = document.getElementById("st-step-count");
+      var cardBodyEl = document.getElementById("st-card-body");
+      var iconBoxEl = document.getElementById("st-icon-box");
+      var titleEl = document.getElementById("st-event-title");
+      var contentEl = document.getElementById("st-event-content");
+
+      var nodeBtns = [];
+      var labelBtns = [];
+
+      function buildTicks() {
+        for (var i = 0; i < total; i++) {
+          (function (idx) {
+            var pct = total > 1 ? (idx / (total - 1)) * 100 : 0;
+
+            var dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "st-node-btn";
+            dot.style.left = pct + "%";
+            dot.title = EVENTS[idx].year + " " + EVENTS[idx].title;
+            dot.setAttribute("aria-label", EVENTS[idx].year + " " + EVENTS[idx].title);
+            dot.addEventListener("pointerdown", function (e) {
+              e.stopPropagation();
+            });
+            dot.addEventListener("click", function (e) {
+              e.stopPropagation();
+              selectIndex(idx, true);
+            });
+            nodesLayer.appendChild(dot);
+            nodeBtns.push(dot);
+
+            var lbl = document.createElement("button");
+            lbl.type = "button";
+            lbl.className = "st-year-tick" + (idx % 2 === 1 ? " is-alt" : "");
+            if (idx === 0 || idx === total - 1) {
+              lbl.classList.add("is-edge");
+            }
+            lbl.style.left = pct + "%";
+            lbl.textContent = EVENTS[idx].shortLabel;
+            lbl.addEventListener("click", function (e) {
+              e.stopPropagation();
+              selectIndex(idx, true);
+            });
+            labelsLayer.appendChild(lbl);
+            labelBtns.push(lbl);
+          })(i);
+        }
+      }
+
+      function setWalkingBrief(dir) {
+        if (dir < 0) {
+          thumbEl.classList.add("face-left");
+        } else if (dir > 0) {
+          thumbEl.classList.remove("face-left");
+        }
+        thumbEl.classList.add("is-walking");
+        clearTimeout(walkTimer);
+        walkTimer = setTimeout(function () {
+          if (!isDragging) {
+            thumbEl.classList.remove("is-walking");
+          }
+        }, 220);
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderCard(idx, animate) {
+        var ev = EVENTS[idx];
+        var apply = function () {
+          yearBadgeEl.textContent = ev.year;
+          catBadgeEl.textContent = ev.cat;
+          stepCountEl.textContent = pad2(idx + 1) + " / " + pad2(total);
+          iconBoxEl.innerHTML = ICONS[ev.icon] || ICONS.badge;
+          titleEl.textContent = ev.title;
+          contentEl.innerHTML = ev.html;
+
+          shellEl.setAttribute("aria-valuenow", String(idx + 1));
+          shellEl.setAttribute("aria-valuetext", ev.year + " " + ev.title);
+        };
+
+        if (animate) {
+          cardBodyEl.classList.add("is-switching");
+          setTimeout(function () {
+            apply();
+            cardBodyEl.classList.remove("is-switching");
+          }, 80);
+        } else {
+          apply();
+        }
+
+        for (var i = 0; i < total; i++) {
+          nodeBtns[i].classList.toggle("is-active", i === idx);
+          nodeBtns[i].classList.toggle("is-passed", i < idx);
+          labelBtns[i].classList.toggle("is-active", i === idx);
+        }
+      }
+
+      function setTrackPercent(pct) {
+        var clamped = Math.max(0, Math.min(100, pct));
+        thumbEl.style.left = clamped + "%";
+        fillEl.style.width = clamped + "%";
+      }
+
+      function selectIndex(idx, withAnim) {
+        var next = Math.max(0, Math.min(total - 1, idx));
+        var dir = next - currentIndex;
+        if (dir !== 0) {
+          setWalkingBrief(dir);
+        }
+        var changed = next !== currentIndex;
+        currentIndex = next;
+        var pct = total > 1 ? (currentIndex / (total - 1)) * 100 : 0;
+        setTrackPercent(pct);
+        if (changed || !withAnim) {
+          renderCard(currentIndex, withAnim && changed);
+        }
+      }
+
+      function pointerToRatio(clientX) {
+        var rect = trackEl.getBoundingClientRect();
+        if (rect.width <= 0) return 0;
+        return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      }
+
+      var lastClientX = null;
+
+      function startDrag(e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        lastClientX = e.clientX;
+        trackEl.classList.add("is-dragging");
+        thumbEl.classList.add("is-dragging", "is-walking");
+        shellEl.focus({ preventScroll: true });
+
+        if (trackEl.setPointerCapture && e.pointerId !== undefined) {
+          try { trackEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        var ratio = pointerToRatio(e.clientX);
+        setTrackPercent(ratio * 100);
+        var nearest = Math.round(ratio * (total - 1));
+        if (nearest !== currentIndex) {
+          setWalkingBrief(nearest - currentIndex);
+          currentIndex = nearest;
+          renderCard(currentIndex, false);
+        }
+      }
+
+      function moveDrag(e) {
+        if (!isDragging) return;
+        if (lastClientX !== null && Math.abs(e.clientX - lastClientX) > 1) {
+          if (e.clientX < lastClientX) {
+            thumbEl.classList.add("face-left");
+          } else {
+            thumbEl.classList.remove("face-left");
+          }
+          lastClientX = e.clientX;
+        }
+        var ratio = pointerToRatio(e.clientX);
+        setTrackPercent(ratio * 100);
+        var nearest = Math.round(ratio * (total - 1));
+        if (nearest !== currentIndex) {
+          currentIndex = nearest;
+          renderCard(currentIndex, false);
+        }
+      }
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        lastClientX = null;
+        trackEl.classList.remove("is-dragging");
+        thumbEl.classList.remove("is-dragging", "is-walking");
+        var snappedPct = total > 1 ? (currentIndex / (total - 1)) * 100 : 0;
+        setTrackPercent(snappedPct);
+      }
+
+      trackEl.addEventListener("pointerdown", startDrag);
+      window.addEventListener("pointermove", moveDrag);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      /* ===== 畫作彈窗控制 ===== */
+      var artModalEl = document.getElementById("st-art-modal");
+      var artModalTitleEl = document.getElementById("st-art-modal-title");
+      var artModalImgEl = document.getElementById("st-art-modal-img");
+      var artModalCloseEl = document.getElementById("st-art-modal-close");
+      var artLinkBtns = document.querySelectorAll("[data-art-src]");
+      var lastArtTrigger = null;
+
+      function openArtModal(btn) {
+        if (!artModalEl) return;
+        lastArtTrigger = btn;
+        artModalTitleEl.textContent = btn.getAttribute("data-art-title") || btn.textContent;
+        artModalImgEl.alt = btn.getAttribute("data-art-alt") || artModalTitleEl.textContent;
+        artModalImgEl.src = btn.getAttribute("data-art-src") || "";
+
+        artModalEl.classList.add("is-open");
+        artModalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("st-modal-open");
+        if (artModalCloseEl) artModalCloseEl.focus();
+      }
+
+      function closeArtModal() {
+        if (!artModalEl || !artModalEl.classList.contains("is-open")) return;
+        artModalEl.classList.remove("is-open");
+        artModalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("st-modal-open");
+        artModalImgEl.removeAttribute("src");
+        artModalImgEl.alt = "";
+
+        if (lastArtTrigger && lastArtTrigger.focus) {
+          lastArtTrigger.focus();
+          lastArtTrigger = null;
+        }
+      }
+
+      for (var k = 0; k < artLinkBtns.length; k++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            openArtModal(btn);
+          });
+        })(artLinkBtns[k]);
+      }
+
+      if (artModalCloseEl) {
+        artModalCloseEl.addEventListener("click", closeArtModal);
+      }
+
+      if (artModalEl) {
+        artModalEl.addEventListener("click", function (e) {
+          if (e.target === artModalEl) {
+            closeArtModal();
+          }
+        });
+      }
+
+      /* ===== 影片彈窗控制 ===== */
+      var videoModalEl = document.getElementById("st-video-modal");
+      var videoModalTitleEl = document.getElementById("st-video-modal-title");
+      var videoFrameEl = document.getElementById("st-video-frame");
+      var videoFallbackEl = document.getElementById("st-video-fallback");
+      var videoModalCloseEl = document.getElementById("st-video-modal-close");
+      var videoLinkBtns = document.querySelectorAll("[data-video-embed]");
+      var lastVideoTrigger = null;
+
+      function openVideoModal(btn) {
+        if (!videoModalEl || !videoFrameEl) return;
+        lastVideoTrigger = btn;
+        videoModalTitleEl.textContent = btn.getAttribute("data-video-title") || btn.textContent;
+        videoFrameEl.src = btn.getAttribute("data-video-embed") || "about:blank";
+        if (videoFallbackEl) {
+          videoFallbackEl.href = btn.getAttribute("data-video-url") || "#";
+        }
+
+        videoModalEl.classList.add("is-open");
+        videoModalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("st-modal-open");
+        if (videoModalCloseEl) videoModalCloseEl.focus();
+      }
+
+      function closeVideoModal() {
+        if (!videoModalEl || !videoModalEl.classList.contains("is-open")) return;
+        videoModalEl.classList.remove("is-open");
+        videoModalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("st-modal-open");
+        /* 重設為 about:blank，關閉彈窗後立即停止聲音與播放 */
+        if (videoFrameEl) {
+          videoFrameEl.src = "about:blank";
+        }
+
+        if (lastVideoTrigger && lastVideoTrigger.focus) {
+          lastVideoTrigger.focus();
+          lastVideoTrigger = null;
+        }
+      }
+
+      for (var v = 0; v < videoLinkBtns.length; v++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            openVideoModal(btn);
+          });
+        })(videoLinkBtns[v]);
+      }
+
+      if (videoModalCloseEl) {
+        videoModalCloseEl.addEventListener("click", closeVideoModal);
+      }
+
+      if (videoModalEl) {
+        videoModalEl.addEventListener("click", function (e) {
+          if (e.target === videoModalEl) {
+            closeVideoModal();
+          }
+        });
+      }
+
+      /* ===== 鍵盤操作（任一彈窗開啟時暫停時間軸方向鍵） ===== */
+      window.addEventListener("keydown", function (e) {
+        if (videoModalEl && videoModalEl.classList.contains("is-open")) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeVideoModal();
+          }
+          return;
+        }
+
+        if (artModalEl && artModalEl.classList.contains("is-open")) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeArtModal();
+          }
+          return;
+        }
+
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        var key = e.key;
+        if (key === "ArrowLeft" || key === "a" || key === "A") {
+          e.preventDefault();
+          selectIndex(currentIndex - 1, true);
+        } else if (key === "ArrowRight" || key === "d" || key === "D") {
+          e.preventDefault();
+          selectIndex(currentIndex + 1, true);
+        } else if (key === "Home") {
+          e.preventDefault();
+          selectIndex(0, true);
+        } else if (key === "End") {
+          e.preventDefault();
+          selectIndex(total - 1, true);
+        }
+      });
+
+      buildTicks();
+      selectIndex(0, false);
+      adjustForFixedNavbar();
+      window.addEventListener("load", adjustForFixedNavbar);
+      window.addEventListener("resize", adjustForFixedNavbar);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROC</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 徹底消除垂直與水平滾輪，讓頁面剛好塞滿整個視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列尺寸縮小成 80% 視覺比例 */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 移除原本的草地背景，改為純淺霧藍天空 */
+    .scout-stage {
+      position: relative;
+      height: calc(100vh - 45px) !important;
+      min-height: 0 !important;
+      background-color: #DCE5F5 !important;
+      background-image: none !important;
+      cursor: default !important;
+      overflow: hidden !important;
+    }
+
+    /* 天空像素風裝飾層（太陽與白雲） */
+    .sky-decor {
+      position: fixed;
+      inset: 0;
+      top: 45px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* 太陽：位置交給 JS 依照進度即時更新 */
+    .pixel-sun {
+      position: absolute;
+      top: 6%;
+      left: 88%;
+      width: clamp(68px, 7.5vw, 108px);
+      height: clamp(68px, 7.5vw, 108px);
+      transform: translateX(-50%);
+      will-change: left, top;
+    }
+
+    /* 白雲群組層：寬度放大到 180vw，讓整片雲跟著人物左右捲動時不會露空 */
+    .sky-clouds {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 180vw;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .pixel-cloud {
+      position: absolute;
+      opacity: 0.92;
+      animation: cloud-drift 18s ease-in-out infinite alternate;
+    }
+
+    .pixel-cloud.cloud-1 {
+      top: 8%;
+      left: 6%;
+      width: clamp(96px, 11vw, 152px);
+      animation-duration: 22s;
+    }
+
+    .pixel-cloud.cloud-2 {
+      top: 20%;
+      left: 20%;
+      width: clamp(68px, 7.5vw, 104px);
+      animation-duration: 19s;
+      animation-delay: -5s;
+    }
+
+    .pixel-cloud.cloud-3 {
+      top: 14%;
+      left: 36%;
+      width: clamp(82px, 9.2vw, 130px);
+      animation-duration: 25s;
+      animation-delay: -9s;
+    }
+
+    .pixel-cloud.cloud-4 {
+      top: 28%;
+      left: 52%;
+      width: clamp(72px, 8vw, 112px);
+      animation-duration: 21s;
+      animation-delay: -3s;
+    }
+
+    .pixel-cloud.cloud-5 {
+      top: 10%;
+      left: 68%;
+      width: clamp(92px, 10vw, 144px);
+      animation-duration: 24s;
+      animation-delay: -7s;
+    }
+
+    .pixel-cloud.cloud-6 {
+      top: 22%;
+      left: 84%;
+      width: clamp(74px, 8.2vw, 116px);
+      animation-duration: 20s;
+      animation-delay: -11s;
+    }
+
+    .pixel-sun svg,
+    .pixel-cloud svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes cloud-drift {
+      0% { transform: translateX(-8px); }
+      100% { transform: translateX(8px); }
+    }
+
+    /* 4. 放大版大球 */
+    .earth-wrap {
+      position: fixed;
+      left: 50%;
+      top: 60%;
+      width: min(190vw, 1850px);
+      height: min(190vw, 1850px);
+      transform: translate(-50%, 36px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .earth-wrap.is-shaking {
+      animation: earth-crack-shake 0.45s linear 3;
+    }
+
+    @keyframes earth-crack-shake {
+      0%   { transform: translate(-50%, 36px); }
+      20%  { transform: translate(calc(-50% - 6px), 33px); }
+      40%  { transform: translate(calc(-50% + 6px), 39px); }
+      60%  { transform: translate(calc(-50% - 4px), 38px); }
+      80%  { transform: translate(calc(-50% + 4px), 34px); }
+      100% { transform: translate(-50%, 36px); }
+    }
+
+    .earth-ball {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transform-origin: center center;
+      will-change: transform;
+      transform: rotate(26deg);
+    }
+
+    /* 圓形球體裁切層 */
+    .earth-surface {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid #1F2D4A;
+      box-shadow: 0 -8px 0 rgba(31, 45, 74, 0.14);
+      background: conic-gradient(
+        from -30deg,
+        #DCE5F5 0deg 60deg,
+        #AEC2E6 60deg 120deg,
+        #82A3D9 120deg 180deg,
+        #D8E0E8 180deg 240deg,
+        #A8B7C9 240deg 300deg,
+        #D5D4D2 300deg 360deg
+      );
+    }
+
+    /* 6 等份的深藍分隔線 */
+    .sector-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 4px;
+      height: 50%;
+      margin-left: -2px;
+      background-color: #1F2D4A;
+      transform-origin: bottom center;
+    }
+
+    /* 第 6 等份（300°）從球心延伸到角色正下方的時空裂縫 */
+    .sector-crack-wrap {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 200px;
+      height: 50%;
+      margin-left: -130px;
+      transform-origin: bottom center;
+      pointer-events: none;
+      z-index: 2;
+      clip-path: inset(100% 0 0 0);
+      opacity: 0;
+    }
+
+    .sector-crack-wrap.is-animating {
+      opacity: 1;
+      animation: crack-extend 1.4s steps(14) forwards;
+    }
+
+    .sector-crack-wrap.is-open {
+      opacity: 1;
+      clip-path: inset(0% 0 0 0);
+    }
+
+    .sector-crack-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(156, 77, 255, 0.9));
+    }
+
+    @keyframes crack-extend {
+      0%   { clip-path: inset(100% 0 0 0); }
+      100% { clip-path: inset(0% 0 0 0); }
+    }
+
+    /* 插在每一條分隔線球緣上的像素小旗子 */
+    .sector-flag-wrap {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 0;
+      height: 50%;
+      transform-origin: bottom center;
+      pointer-events: none;
+    }
+
+    .sector-flag {
+      position: absolute;
+      left: -3px;
+      top: -54px;
+      width: 40px;
+      height: 58px;
+      transform-origin: left bottom;
+    }
+
+    .sector-flag svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 旗子上的黑底略透明標示牌（起點 / 前往 童軍徽） */
+    .start-flag-label {
+      position: absolute;
+      left: 50%;
+      top: -32px;
+      transform: translateX(-50%);
+      background-color: rgba(0, 0, 0, 0.65);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* 漂浮在各等份文字方塊上空的像素相框照片 */
+    .sector-photo-wrap {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 0;
+      height: 50%;
+      transform-origin: bottom center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .sector-photo-frame {
+      position: absolute;
+      left: 0;
+      top: -262px;
+      width: clamp(220px, 21vw, 310px);
+      transform: translateX(-50%);
+      padding: 6px;
+      background-color: #FAF8F2;
+      border: 4px solid #1F2D4A;
+      box-shadow: 5px 5px 0 rgba(31, 45, 74, 0.25);
+      pointer-events: auto;
+      cursor: zoom-in;
+    }
+
+    .sector-photo-frame img {
+      display: block;
+      width: 100%;
+      height: clamp(132px, 12vw, 188px);
+      object-fit: cover;
+      border: 2px solid #7E91AB;
+    }
+
+    /* 相片點擊放大檢視燈箱 */
+    .photo-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background-color: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .photo-lightbox.is-open {
+      display: flex;
+    }
+
+    .photo-lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      background-color: #FAF8F2;
+      padding: 8px;
+      border: 4px solid #1F2D4A;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 每一等份內的文字排版容器 */
+    .sector-content {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      pointer-events: none;
+      margin-left: -50%;
+      margin-top: -50%;
+    }
+
+    .sector-text-box {
+      position: absolute;
+      left: 50%;
+      top: 1.8%;
+      width: min(30%, 380px);
+      transform: translateX(-50%);
+      text-align: center;
+      color: #1F2D4A;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: break-word;
+      padding: 8px 14px;
+      background-color: rgba(255, 255, 255, 0.82);
+      border: 3px solid #1F2D4A;
+      box-shadow: 4px 4px 0 rgba(31, 45, 74, 0.25);
+    }
+
+    .sector-title {
+      font-size: clamp(13px, 1.2vw, 18px);
+      font-weight: 800;
+      margin-bottom: 3px;
+      border-bottom: 2px dashed #7E91AB;
+      padding-bottom: 3px;
+    }
+
+    .sector-desc {
+      font-size: clamp(11px, 0.95vw, 15px);
+      margin: 0;
+    }
+
+    /* 5. 童軍小人維持在 X 軸正中央，Y 軸略微往底部移動（60%） */
+    #scout-actor {
+      position: fixed !important;
+      left: 50% !important;
+      top: 60% !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.8) !important;
+      transform-origin: center center !important;
+      z-index: 10;
+      cursor: default !important;
+    }
+
+    #scout-actor.is-walking .arm-left,
+    #scout-actor.is-walking .arm-right,
+    #scout-actor.is-walking .leg-left,
+    #scout-actor.is-walking .leg-right {
+      animation-duration: 0.6s !important;
+    }
+
+    #scout-actor.is-walking.is-running .arm-left,
+    #scout-actor.is-walking.is-running .arm-right,
+    #scout-actor.is-walking.is-running .leg-left,
+    #scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s !important;
+    }
+
+    /* 6. 前往童軍徽 自訂確認視窗 */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background-color: rgba(15, 28, 48, 0.52);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .confirm-overlay.is-open {
+      display: flex;
+    }
+
+    .confirm-dialog {
+      position: relative;
+      width: min(460px, 92vw);
+      background-color: #FDF9EE;
+      border: 4px solid #1F2D4A;
+      border-radius: 12px;
+      padding: 26px 28px 24px;
+      box-shadow: 0 14px 36px rgba(15, 28, 48, 0.35);
+      color: #1F2D4A;
+    }
+
+    .confirm-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      background-color: #FFFFFF;
+      border: 2px solid #1F2D4A;
+      border-radius: 6px;
+      color: #1F2D4A;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .confirm-close:hover {
+      background-color: #EFF3F8;
+    }
+
+    .confirm-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 44px 16px 0;
+      color: #1F2D4A;
+    }
+
+    .confirm-message {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 22px;
+      color: #2B3B55;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 14px;
+    }
+
+    .confirm-btn {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 3px solid #1F2D4A;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .confirm-btn:active {
+      transform: translateY(1px);
+    }
+
+    .confirm-btn-primary {
+      background-color: #2E6482;
+      color: #FFFFFF;
+    }
+
+    .confirm-btn-primary:hover {
+      background-color: #24516A;
+    }
+
+    .confirm-btn-secondary {
+      background-color: #FFFFFF;
+      color: #1F2D4A;
+    }
+
+    .confirm-btn-secondary:hover {
+      background-color: #EFF3F8;
+    }
+
+    /* 7. 右上角成就解鎖提示框 */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 舞台區：大球、小童軍與天空裝飾 -->
+  <main id="scout-stage" class="scout-stage">
+
+    <!-- 天空像素風太陽與白雲裝飾 -->
+    <div class="sky-decor" aria-hidden="true">
+      <div id="pixel-sun" class="pixel-sun">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="7" y="0" width="2" height="2" fill="#FFE680"/>
+          <rect x="7" y="14" width="2" height="2" fill="#FFE680"/>
+          <rect x="0" y="7" width="2" height="2" fill="#FFE680"/>
+          <rect x="14" y="7" width="2" height="2" fill="#FFE680"/>
+          <rect x="2" y="2" width="2" height="2" fill="#FFE680"/>
+          <rect x="12" y="2" width="2" height="2" fill="#FFE680"/>
+          <rect x="2" y="12" width="2" height="2" fill="#FFE680"/>
+          <rect x="12" y="12" width="2" height="2" fill="#FFE680"/>
+          <rect x="5" y="4" width="6" height="8" fill="#FFD147"/>
+          <rect x="4" y="5" width="8" height="6" fill="#FFD147"/>
+          <rect x="5" y="5" width="6" height="6" fill="#FFE37A"/>
+          <rect x="5" y="5" width="3" height="2" fill="#FFF4B8"/>
+        </svg>
+      </div>
+
+      <div id="sky-clouds" class="sky-clouds">
+        <div class="pixel-cloud cloud-1">
+          <svg viewBox="0 0 20 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="5" height="2" fill="#FFFFFF"/>
+            <rect x="11" y="2" width="4" height="2" fill="#FFFFFF"/>
+            <rect x="3" y="3" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="1" y="5" width="18" height="3" fill="#FFFFFF"/>
+            <rect x="2" y="7" width="16" height="2" fill="#EDF3FC"/>
+          </svg>
+        </div>
+
+        <div class="pixel-cloud cloud-2">
+          <svg viewBox="0 0 16 8" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="4" y="1" width="5" height="2" fill="#FFFFFF"/>
+            <rect x="2" y="3" width="11" height="2" fill="#FFFFFF"/>
+            <rect x="1" y="4" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="2" y="6" width="12" height="1" fill="#EDF3FC"/>
+          </svg>
+        </div>
+
+        <div class="pixel-cloud cloud-3">
+          <svg viewBox="0 0 18 9" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="6" height="2" fill="#FFFFFF"/>
+            <rect x="11" y="2" width="3" height="2" fill="#FFFFFF"/>
+            <rect x="2" y="3" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="1" y="5" width="16" height="2" fill="#FFFFFF"/>
+            <rect x="2" y="6" width="14" height="2" fill="#EDF3FC"/>
+          </svg>
+        </div>
+
+        <div class="pixel-cloud cloud-4">
+          <svg viewBox="0 0 16 8" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="4" height="2" fill="#FFFFFF"/>
+            <rect x="3" y="2" width="10" height="3" fill="#FFFFFF"/>
+            <rect x="1" y="4" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="2" y="6" width="12" height="1" fill="#EDF3FC"/>
+          </svg>
+        </div>
+
+        <div class="pixel-cloud cloud-5">
+          <svg viewBox="0 0 20 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="5" height="2" fill="#FFFFFF"/>
+            <rect x="11" y="2" width="4" height="2" fill="#FFFFFF"/>
+            <rect x="3" y="3" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="1" y="5" width="18" height="3" fill="#FFFFFF"/>
+            <rect x="2" y="7" width="16" height="2" fill="#EDF3FC"/>
+          </svg>
+        </div>
+
+        <div class="pixel-cloud cloud-6">
+          <svg viewBox="0 0 18 9" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="6" height="2" fill="#FFFFFF"/>
+            <rect x="11" y="2" width="3" height="2" fill="#FFFFFF"/>
+            <rect x="2" y="3" width="14" height="3" fill="#FFFFFF"/>
+            <rect x="1" y="5" width="16" height="2" fill="#FFFFFF"/>
+            <rect x="2" y="6" width="14" height="2" fill="#EDF3FC"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 可互動的小童軍 -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 放大版 6 等份大球 -->
+    <div id="earth-wrap" class="earth-wrap" aria-hidden="true">
+      <div id="earth-ball" class="earth-ball">
+        <div class="earth-surface">
+          <!-- 6 條分隔線 -->
+          <div class="sector-line" style="transform: rotate(-30deg);"></div>
+          <div class="sector-line" style="transform: rotate(30deg);"></div>
+          <div class="sector-line" style="transform: rotate(90deg);"></div>
+          <div class="sector-line" style="transform: rotate(150deg);"></div>
+          <div class="sector-line" style="transform: rotate(210deg);"></div>
+          <div class="sector-line" style="transform: rotate(270deg);"></div>
+
+          
+            <!-- 第 6 等份（300°）從球體中心延伸到角色正下方的裂縫 -->
+          <div id="sector-crack-wrap" class="sector-crack-wrap" style="transform: rotate(300deg);">
+            <svg class="sector-crack-svg" viewBox="0 0 120 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <!-- 外層深紫鋸齒主幹與分岔 -->
+              <g fill="none" stroke="#6B21A8" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square">
+                <!-- 主幹：從球心 (60,300) 衝到角色腳下 (60,0) -->
+                <polyline points="60,300 62,272 54,248 66,220 52,190 68,158 50,126 65,92 54,58 63,28 59,0"/>
+                <!-- 左側分岔 -->
+                <polyline points="54,248 40,236 32,220 18,210"/>
+                <polyline points="52,190 36,178 28,158 14,148"/>
+                <polyline points="36,178 26,184 18,176"/>
+                <polyline points="50,126 32,114 22,94 10,82"/>
+                <polyline points="32,114 28,128 16,132"/>
+                <polyline points="54,58 38,44 26,28 18,12"/>
+                <!-- 右側分岔 -->
+                <polyline points="62,272 78,258 88,242 104,234"/>
+                <polyline points="66,220 82,208 94,188 108,176"/>
+                <polyline points="82,208 92,216 102,210"/>
+                <polyline points="68,158 86,144 96,124 112,114"/>
+                <polyline points="86,144 94,156 106,152"/>
+                <polyline points="65,92 84,78 96,58 110,44"/>
+                <polyline points="63,28 78,18 90,6"/>
+              </g>
+
+              <!-- 中層亮紫線條 -->
+              <g fill="none" stroke="#A855F7" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="square">
+                <polyline points="60,300 62,272 54,248 66,220 52,190 68,158 50,126 65,92 54,58 63,28 59,0"/>
+                <polyline points="54,248 40,236 32,220 18,210"/>
+                <polyline points="52,190 36,178 28,158 14,148"/>
+                <polyline points="36,178 26,184 18,176"/>
+                <polyline points="50,126 32,114 22,94 10,82"/>
+                <polyline points="32,114 28,128 16,132"/>
+                <polyline points="54,58 38,44 26,28 18,12"/>
+                <polyline points="62,272 78,258 88,242 104,234"/>
+                <polyline points="66,220 82,208 94,188 108,176"/>
+                <polyline points="82,208 92,216 102,210"/>
+                <polyline points="68,158 86,144 96,124 112,114"/>
+                <polyline points="86,144 94,156 106,152"/>
+                <polyline points="65,92 84,78 96,58 110,44"/>
+                <polyline points="63,28 78,18 90,6"/>
+              </g>
+
+              <!-- 中心白紫發光裂芯（只走主幹，凸顯衝擊感） -->
+              <polyline fill="none" stroke="#F3E8FF" stroke-width="1" stroke-linejoin="miter"
+                points="60,300 62,272 54,248 66,220 52,190 68,158 50,126 65,92 54,58 63,28 59,0"/>
+            </svg>
+          </div>
+          
+
+          <!-- 第 1 等份（0° 正上方） -->
+          <div class="sector-content" style="transform: rotate(0deg);">
+            <div class="sector-text-box">
+              <div class="sector-title">民國元年</div>
+              <p class="sector-desc">由嚴家麟先生在湖北武昌文華書院試辦童子軍，隨後推展至全國</p>
+            </div>
+          </div>
+
+          <!-- 第 2 等份（60°） -->
+          <div class="sector-content" style="transform: rotate(60deg);">
+            <div class="sector-text-box">
+              <div class="sector-title">民國二十六年</div>
+              <p class="sector-desc">申請獲准加入世界童軍組織（現為中華民國童軍總會）。</p>
+            </div>
+          </div>
+
+          <!-- 第 3 等份（120°） -->
+          <div class="sector-content" style="transform: rotate(120deg);">
+            <div class="sector-text-box">
+              <div class="sector-title">民國七十九年</div>
+              <p class="sector-desc">依《人民團體法》完成社會團體立案與社團法人登記。</p>
+            </div>
+          </div>
+
+          <!-- 第 4 等份（180°） -->
+          <div class="sector-content" style="transform: rotate(180deg);">
+            <div class="sector-text-box">
+              <div class="sector-title">分級架構</div>
+              <p class="sector-desc">全國設總會（負責全國性與國際性活動）</p>
+              <p class="sector-desc">省（市）、直轄縣（市）設地方童軍會（負責地方性活動）。</p>
+            </div>
+          </div>
+
+          <!-- 第 5 等份（240°） -->
+          <div class="sector-content" style="transform: rotate(240deg);">
+            <div class="sector-text-box">
+              <div class="sector-title">決策與任期</div>
+              <p class="sector-desc">每年召開會員代表大會</p>
+              <p class="sector-desc">選舉理、監事會產生理事長與監事主席，任期三年。</p>
+            </div>
+          </div>
+
+          <!-- 第 6 等份（300°）目前留白 -->
+        </div>
+
+        <!-- 5 張漂浮照片 -->
+        <div class="sector-photo-wrap" style="transform: rotate(0deg);">
+          <div class="sector-photo-frame">
+            <img src="images/ROC001.jpg" alt="民國元年 中華童軍會館">
+          </div>
+        </div>
+
+        <div class="sector-photo-wrap" style="transform: rotate(60deg);">
+          <div class="sector-photo-frame">
+            <img src="images/ROC002.jpg" alt="民國二十六年 加入世界童軍組織">
+          </div>
+        </div>
+
+        <div class="sector-photo-wrap" style="transform: rotate(120deg);">
+          <div class="sector-photo-frame">
+            <img src="images/ROC003.jpg" alt="民國七十九年 社會團體立案與法人登記">
+          </div>
+        </div>
+
+        <div class="sector-photo-wrap" style="transform: rotate(180deg);">
+          <div class="sector-photo-frame">
+            <img src="images/ROC004.jpg" alt="分級架構">
+          </div>
+        </div>
+
+        <div class="sector-photo-wrap" style="transform: rotate(240deg);">
+          <div class="sector-photo-frame">
+            <img src="images/ROC005.jpg" alt="決策與任期">
+          </div>
+        </div>
+
+        <!-- 6 根旗子 -->
+        <div class="sector-flag-wrap" style="transform: rotate(-30deg);">
+          <div class="sector-flag">
+            <div class="start-flag-label">起點</div>
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#D9453A"/>
+              <rect x="3" y="2" width="6" height="1" fill="#E07A5F"/>
+              <rect x="4" y="3" width="2" height="2" fill="#FFF0C2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sector-flag-wrap" style="transform: rotate(30deg);">
+          <div class="sector-flag">
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#82A3D9"/>
+              <rect x="3" y="2" width="6" height="1" fill="#AEC2E6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sector-flag-wrap" style="transform: rotate(90deg);">
+          <div class="sector-flag">
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#82A3D9"/>
+              <rect x="3" y="2" width="6" height="1" fill="#AEC2E6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sector-flag-wrap" style="transform: rotate(150deg);">
+          <div class="sector-flag">
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#82A3D9"/>
+              <rect x="3" y="2" width="6" height="1" fill="#AEC2E6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sector-flag-wrap" style="transform: rotate(210deg);">
+          <div class="sector-flag">
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#82A3D9"/>
+              <rect x="3" y="2" width="6" height="1" fill="#AEC2E6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sector-flag-wrap" style="transform: rotate(270deg);">
+          <div class="sector-flag">
+            <div class="start-flag-label">前往 童軍徽</div>
+            <svg viewBox="0 0 12 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="2" height="2" fill="#E8C36A"/>
+              <rect x="0" y="2" width="2" height="16" fill="#1F2D4A"/>
+              <rect x="2" y="1" width="9" height="6" fill="#1F2D4A"/>
+              <rect x="2" y="2" width="8" height="4" fill="#82A3D9"/>
+              <rect x="3" y="2" width="6" height="1" fill="#AEC2E6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 相片放大檢視燈箱 -->
+  <div id="photo-lightbox" class="photo-lightbox" aria-hidden="true">
+    <img id="photo-lightbox-img" src="" alt="">
+  </div>
+
+  <!-- 前往童軍徽 自訂確認視窗 -->
+  <div id="marker-confirm-overlay" class="confirm-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="marker-confirm-title">
+    <div class="confirm-dialog">
+      <button id="marker-confirm-close" class="confirm-close" type="button" aria-label="關閉">×</button>
+      <h2 id="marker-confirm-title" class="confirm-title">前往童軍徽</h2>
+      <p class="confirm-message">是否確認前往童軍徽頁面？</p>
+      <div class="confirm-actions">
+        <button id="marker-confirm-go" class="confirm-btn confirm-btn-primary" type="button">出發前往</button>
+        <button id="marker-confirm-stay" class="confirm-btn confirm-btn-secondary" type="button">先留這裡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右上角成就解鎖提示框（紫色螺旋） -->
+  <div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+    <div class="ach-toast-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <path fill="#A855F7" d="M11,1h3v1h-3z M13,2h3v1h-3z M15,3h2v1h-2z M16,4h2v1h-2z M17,5h2v1h-2z M18,6h1v2h-1z M19,8h1v3h-1z M19,11h1v2h-1z M18,13h1v2h-1z M17,15h1v1h-1z M15,16h2v1h-2z M12,17h3v1h-3z M10,16h2v1h-2z M9,15h1v1h-1z M8,13h1v2h-1z M8,11h1v2h-1z M9,10h1v1h-1z M10,9h3v1h-3z M13,10h1v1h-1z"/>
+        <path fill="#A855F7" d="M10,22h3v1h-3z M8,21h3v1h-3z M7,20h2v1h-2z M6,19h2v1h-2z M5,18h2v1h-2z M5,16h1v2h-1z M4,13h1v3h-1z M4,11h1v2h-1z M5,9h1v2h-1z M6,8h1v1h-1z M7,7h2v1h-2z M9,6h3v1h-3z M12,7h2v1h-2z M14,8h1v1h-1z M15,9h1v2h-1z M15,11h1v2h-1z M14,13h1v1h-1z M11,14h3v1h-3z M10,13h1v1h-1z"/>
+        <rect x="11" y="11" width="2" height="2" fill="#D8B4FE"/>
+      </svg>
+    </div>
+    <div class="ach-toast-text">
+      <span class="ach-toast-label">獲得成就</span>
+      <span class="ach-toast-name">回到未來</span>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      // ===== 成就輔助函式 =====
+      var achToast = document.getElementById("ach-toast");
+      var achToastTimer = null;
+
+      function getAchievements() {
+        try {
+          var raw = localStorage.getItem("achievements");
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function hasAchievement(id) {
+        return getAchievements().indexOf(id) !== -1;
+      }
+
+      function showAchievementToast() {
+        if (!achToast) return;
+        achToast.classList.add("is-show");
+        if (achToastTimer) clearTimeout(achToastTimer);
+        achToastTimer = setTimeout(function () {
+          achToast.classList.remove("is-show");
+        }, 3600);
+      }
+
+      function unlockAchievement(id) {
+        var list = getAchievements();
+        if (list.indexOf(id) === -1) {
+          list.push(id);
+          try {
+            localStorage.setItem("achievements", JSON.stringify(list));
+          } catch (err) {}
+          showAchievementToast();
+        }
+      }
+
+      // ===== 同步讀取白浪島獲得的小隊徽章 =====
+      var BADGE_PALETTE = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        blue:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        red:    { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        green:  { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" },
+        yellow: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {
+          savedKey = null;
+        }
+
+        if (!savedKey && window.PatrolBadge && typeof window.PatrolBadge.get === "function") {
+          savedKey = window.PatrolBadge.get();
+        }
+
+        var p = savedKey ? BADGE_PALETTE[savedKey] : null;
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      applySavedPatrolBadge();
+
+      // ===== 相片點擊放大檢視 =====
+      var lightbox = document.getElementById("photo-lightbox");
+      var lightboxImg = document.getElementById("photo-lightbox-img");
+      var photoFrames = document.querySelectorAll(".sector-photo-frame");
+
+      if (lightbox && lightboxImg && photoFrames.length) {
+        photoFrames.forEach(function (frame) {
+          frame.addEventListener("click", function () {
+            var img = frame.querySelector("img");
+            if (!img) return;
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt || "";
+            lightbox.classList.add("is-open");
+            lightbox.setAttribute("aria-hidden", "false");
+          });
+        });
+
+        lightbox.addEventListener("click", function () {
+          lightbox.classList.remove("is-open");
+          lightbox.setAttribute("aria-hidden", "true");
+        });
+      }
+
+      // ===== 前往童軍徽 自訂確認視窗 =====
+      var confirmOverlay = document.getElementById("marker-confirm-overlay");
+      var confirmClose = document.getElementById("marker-confirm-close");
+      var confirmGo = document.getElementById("marker-confirm-go");
+      var confirmStay = document.getElementById("marker-confirm-stay");
+      var isModalOpen = false;
+
+      function openMarkerConfirm() {
+        if (!confirmOverlay) return;
+        isModalOpen = true;
+        isHoldingA = false;
+        isHoldingD = false;
+        isHoldingShift = false;
+        scout.classList.remove("is-walking", "is-running");
+        confirmOverlay.classList.add("is-open");
+        confirmOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closeMarkerConfirm() {
+        if (!confirmOverlay) return;
+        isModalOpen = false;
+        confirmOverlay.classList.remove("is-open");
+        confirmOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      if (confirmGo) {
+        confirmGo.addEventListener("click", function () {
+          window.location.href = "marker.html";
+        });
+      }
+      if (confirmStay) confirmStay.addEventListener("click", closeMarkerConfirm);
+      if (confirmClose) confirmClose.addEventListener("click", closeMarkerConfirm);
+      if (confirmOverlay) {
+        confirmOverlay.addEventListener("click", function (e) {
+          if (e.target === confirmOverlay) closeMarkerConfirm();
+        });
+      }
+
+      // ===== 地球旋轉、天空連動、裂縫動畫與童軍小人踏步控制 =====
+      var earthWrap = document.getElementById("earth-wrap");
+      var earthBall = document.getElementById("earth-ball");
+      var crackWrap = document.getElementById("sector-crack-wrap");
+      var scout = document.getElementById("scout-actor");
+      var pixelSun = document.getElementById("pixel-sun");
+      var skyClouds = document.getElementById("sky-clouds");
+      if (!earthBall || !scout) return;
+
+      var angle = 26;
+      var SPEED = 30;
+      var SPRINT_MULTIPLIER = 1.5;
+      var START_ANGLE = 30;
+      var END_ANGLE = -270;
+      var TOTAL_SPAN = START_ANGLE - END_ANGLE;
+      var isHoldingA = false;
+      var isHoldingD = false;
+      var isHoldingShift = false;
+      var isNearMarkerFlag = false;
+      var isCrackAnimating = false;
+      var crackTriggered = hasAchievement("back_to_future");
+      var lastTime = performance.now();
+
+      // 若之前已達成成就，裂縫保持開啟狀態
+      if (crackTriggered && crackWrap) {
+        crackWrap.classList.add("is-open");
+      }
+
+      function triggerCrackSequence() {
+        if (crackTriggered || isCrackAnimating || !crackWrap || !earthWrap) return;
+        crackTriggered = true;
+        isCrackAnimating = true;
+        isHoldingA = false;
+        isHoldingD = false;
+        isHoldingShift = false;
+        scout.classList.remove("is-walking", "is-running");
+
+        earthWrap.classList.remove("is-shaking");
+        crackWrap.classList.remove("is-open", "is-animating");
+        void crackWrap.offsetWidth;
+        earthWrap.classList.add("is-shaking");
+        crackWrap.classList.add("is-animating");
+
+        setTimeout(function () {
+          earthWrap.classList.remove("is-shaking");
+          crackWrap.classList.remove("is-animating");
+          crackWrap.classList.add("is-open");
+          isCrackAnimating = false;
+
+          unlockAchievement("back_to_future");
+        }, 1500);
+      }
+
+      function updateSky(currentAngle) {
+        var progress = (START_ANGLE - currentAngle) / TOTAL_SPAN;
+        progress = Math.max(0, Math.min(1, progress));
+
+        if (pixelSun) {
+          var sunLeft = 90 - progress * 84;
+          var sunTop = 8 - Math.sin(progress * Math.PI) * 3.5;
+          pixelSun.style.left = sunLeft + "%";
+          pixelSun.style.top = sunTop + "%";
+        }
+
+        if (skyClouds) {
+          var cloudShift = -progress * 75;
+          skyClouds.style.transform = "translateX(" + cloudShift + "vw)";
+        }
+      }
+
+      earthBall.style.transform = "rotate(" + angle + "deg)";
+      updateSky(angle);
+
+      window.addEventListener("keydown", function (e) {
+        if (isCrackAnimating) return;
+        if (isModalOpen) {
+          if (e.key === "Escape") closeMarkerConfirm();
+          return;
+        }
+        isHoldingShift = Boolean(e.shiftKey || e.key === "Shift");
+        if (e.key === "a" || e.key === "A") isHoldingA = true;
+        if (e.key === "d" || e.key === "D") isHoldingD = true;
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") isHoldingShift = false;
+        else isHoldingShift = Boolean(e.shiftKey);
+        if (e.key === "a" || e.key === "A") isHoldingA = false;
+        if (e.key === "d" || e.key === "D") isHoldingD = false;
+      });
+
+      window.addEventListener("blur", function () {
+        isHoldingA = false;
+        isHoldingD = false;
+        isHoldingShift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      function checkMarkerFlagCollision(currentAngle) {
+        var diff = ((currentAngle + 270) % 360 + 540) % 360 - 180;
+        var inRange = Math.abs(diff) <= 3;
+
+        if (inRange && !isNearMarkerFlag) {
+          isNearMarkerFlag = true;
+          openMarkerConfirm();
+        } else if (!inRange && Math.abs(diff) > 5) {
+          isNearMarkerFlag = false;
+        }
+      }
+
+      function checkBlankSectorCenter(currentAngle) {
+        if (crackTriggered || isCrackAnimating) return;
+
+        // 第 6 等份正中央位於 300°；縮小為正負 1 度內，精準踩到裂縫位置才觸發
+        var diff = ((currentAngle + 300) % 360 + 540) % 360 - 180;
+        if (Math.abs(diff) <= 1) {
+          // 自動微調對齊到正中央，讓裂縫剛好從角色正下方冒出
+          angle = currentAngle - diff;
+          earthBall.style.transform = "rotate(" + angle + "deg)";
+          updateSky(angle);
+          triggerCrackSequence();
+        }
+      }
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        if (!isModalOpen && !isCrackAnimating) {
+          var activeSpeed = isHoldingShift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+          if (isHoldingD && !isHoldingA) {
+            angle -= activeSpeed * dt;
+            earthBall.style.transform = "rotate(" + angle + "deg)";
+            updateSky(angle);
+            scout.classList.remove("face-left");
+            scout.classList.add("is-walking");
+            scout.classList.toggle("is-running", isHoldingShift);
+            checkMarkerFlagCollision(angle);
+            checkBlankSectorCenter(angle);
+          } else if (isHoldingA && !isHoldingD) {
+            angle += activeSpeed * dt;
+            earthBall.style.transform = "rotate(" + angle + "deg)";
+            updateSky(angle);
+            scout.classList.add("face-left");
+            scout.classList.add("is-walking");
+            scout.classList.toggle("is-running", isHoldingShift);
+            checkMarkerFlagCollision(angle);
+            checkBlankSectorCenter(angle);
+          } else {
+            scout.classList.remove("is-walking", "is-running");
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

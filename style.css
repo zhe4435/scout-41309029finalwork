@@ -1,0 +1,1973 @@
+/* 全站底色與基本文字色 */
+body {
+  margin: 0;
+  background-color: #DCE5F5; /* 左上：淺霧藍 */
+  color: #1F2D4A;            /* 色卡外框的深藍 */
+}
+
+/* 導覽列配色（呼應你的色卡與俐落方角） */
+.scout-navbar {
+  background-color: #AEC2E6;      /* 左中：柔霧藍 */
+  border-bottom: 3px solid #1F2D4A;
+  z-index: 1030;
+}
+
+.scout-navbar .navbar-brand {
+  color: #1F2D4A !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.scout-navbar .navbar-nav .nav-link {
+  color: #1F2D4A;
+  font-weight: 600;
+}
+
+.scout-navbar .navbar-nav .nav-link:hover,
+.scout-navbar .navbar-nav .nav-item.active .nav-link {
+  color: #FFFFFF;
+  background-color: #7E91AB;      /* 中下：沉穩藍灰 */
+}
+
+/* 下拉選單：直角像素感 + 硬邊陰影 */
+.scout-navbar .dropdown-menu {
+  background-color: #D8E0E8;      /* 中上：淺藍灰 */
+  border: 2px solid #1F2D4A;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #76706E;  /* 右下：深暖灰陰影 */
+}
+
+.scout-navbar .dropdown-item {
+  color: #1F2D4A;
+}
+
+.scout-navbar .dropdown-item:hover {
+  background-color: #82A3D9;      /* 左下：亮藍 */
+  color: #FFFFFF;
+}
+
+/* ===== 第二步：營地互動場景 ===== */
+.scout-stage {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 59px); /* 扣掉頂部導覽列與邊框 */
+  min-height: 520px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  /* 上半部淺霧藍天空 + 下半部藍灰像素格紋草地 */
+  background-color: #D8E0E8;
+  background-image:
+    linear-gradient(to bottom, #DCE5F5 0%, #DCE5F5 33%, #AEC2E6 33%, #AEC2E6 34%, transparent 34%),
+    linear-gradient(to right, rgba(126, 145, 171, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(126, 145, 171, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* 上方操作提示框 */
+.stage-hint {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #D5D4D2;
+  color: #1F2D4A;
+  border: 2px solid #1F2D4A;
+  box-shadow: 4px 4px 0 #76706E;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2000;
+}
+
+/* 帳篷與營火共同設定（錨點在物件正下方中間） */
+.camp-prop {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  transition: transform 0.12s steps(2);
+}
+
+.camp-prop:hover {
+  transform: translate(-50%, -100%) scale(1.04);
+}
+
+.camp-prop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 帳篷位置與大小 */
+.camp-tent {
+  left: calc(50% - 108px);
+  top: 56%;
+  width: 168px;
+  height: 132px;
+}
+
+/* 營火位置與大小 */
+.camp-fire {
+  left: calc(50% + 76px);
+  top: 60%;
+  width: 90px;
+  height: 90px;
+}
+
+/* 腳底／底部淡淡像素陰影 */
+.prop-shadow,
+.scout-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(31, 45, 74, 0.22);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.camp-tent .prop-shadow {
+  width: 88%;
+  height: 14px;
+}
+
+.camp-fire .prop-shadow {
+  width: 78%;
+  height: 12px;
+}
+
+.scout-shadow {
+  width: 52px;
+  height: 12px;
+}
+
+/* 營火柔和光暈 */
+.campfire-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 130px;
+  height: 130px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(242, 184, 107, 0.42) 0%, rgba(242, 184, 107, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+  animation: glow-pulse 1.2s ease-in-out infinite;
+}
+
+.camp-fire.is-boosted .campfire-glow {
+  width: 190px;
+  height: 190px;
+  background: radial-gradient(circle, rgba(242, 184, 107, 0.65) 0%, rgba(224, 122, 95, 0.2) 45%, rgba(242, 184, 107, 0) 75%);
+}
+
+@keyframes glow-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.85; }
+  50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+/* 營火火苗跳動動畫 */
+.camp-fire .flame-outer,
+.camp-fire .flame-mid,
+.camp-fire .flame-core {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.camp-fire .flame-outer {
+  animation: flame-flicker 0.6s steps(2) infinite;
+}
+
+.camp-fire .flame-mid {
+  animation: flame-flicker 0.45s steps(2) infinite reverse;
+}
+
+.camp-fire .flame-core {
+  animation: flame-flicker 0.35s steps(2) infinite;
+}
+
+.camp-fire.is-boosted .flame-outer {
+  animation-duration: 0.28s;
+}
+
+.camp-fire.is-boosted .flame-mid {
+  animation-duration: 0.22s;
+}
+
+@keyframes flame-flicker {
+  0% { transform: scaleY(1) scaleX(1); }
+  100% { transform: scaleY(1.12) scaleX(0.94); }
+}
+
+.camp-fire .spark-1 {
+  animation: spark-float 1.1s steps(3) infinite;
+}
+
+.camp-fire .spark-2 {
+  animation: spark-float 0.9s steps(3) infinite 0.4s;
+}
+
+@keyframes spark-float {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+
+/* 小童軍外層（負責座標與被點擊互動） */
+.scout-actor {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 80px;
+  height: 100px;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+}
+
+.scout-sprite {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+}
+
+.scout-actor.face-left .scout-sprite {
+  transform: scaleX(-1);
+}
+
+.scout-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 小童軍待機呼吸 */
+.scout-actor:not(.is-walking):not(.is-jumping) .scout-svg {
+  animation: scout-idle 1.4s steps(2) infinite;
+}
+
+@keyframes scout-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* 小童軍踏步走路（加上 :not(.is-jumping) 避免跳躍時腿部還在踏步） */
+.scout-actor.is-walking:not(.is-jumping) .scout-svg {
+  animation: scout-bob 0.28s steps(2) infinite;
+}
+
+.scout-actor.is-walking:not(.is-jumping) .leg-left,
+.scout-actor.is-walking:not(.is-jumping) .arm-right {
+  animation: step-shift 0.28s steps(2) infinite;
+}
+
+.scout-actor.is-walking:not(.is-jumping) .leg-right,
+.scout-actor.is-walking:not(.is-jumping) .arm-left {
+  animation: step-shift 0.28s steps(2) infinite reverse;
+}
+
+@keyframes scout-bob {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes step-shift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-1px); }
+}
+
+/* Space 主動跳躍：拋物線高度（使用 % 自動配合各場景角色大小） */
+.scout-actor.is-jumping .scout-svg {
+  animation: scout-jump 0.46s linear both;
+}
+
+.scout-actor.is-jumping .scout-shadow {
+  animation: scout-shadow-jump 0.46s linear both;
+}
+
+@keyframes scout-jump {
+  0%   { transform: translateY(0%); }
+  20%  { transform: translateY(-24%); }
+  40%  { transform: translateY(-36%); }
+  50%  { transform: translateY(-38%); }
+  60%  { transform: translateY(-36%); }
+  80%  { transform: translateY(-24%); }
+  100% { transform: translateY(0%); }
+}
+
+@keyframes scout-shadow-jump {
+  0%   { transform: translateX(-50%) scale(1);    opacity: 1; }
+  50%  { transform: translateX(-50%) scale(0.56); opacity: 0.48; }
+  100% { transform: translateX(-50%) scale(1);    opacity: 1; }
+}
+
+/* 頭頂像素對話泡泡（獨立放在外層，轉向時文字才不會左右顛倒） */
+.scout-bubble {
+  position: absolute;
+  max-width: 220px;
+  padding: 6px 12px;
+  background-color: #FFFFFF;
+  color: #1F2D4A;
+  border: 2px solid #1F2D4A;
+  box-shadow: 3px 3px 0 #7E91AB;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 1500;
+}
+
+.scout-bubble.visible {
+  opacity: 1;
+}
+
+/* 滑鼠點擊地板時出現的像素目標框 */
+.click-marker {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #1F2D4A;
+  background-color: rgba(130, 163, 217, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.click-marker.visible {
+  opacity: 1;
+  animation: marker-pulse 0.55s steps(2) infinite;
+}
+
+@keyframes marker-pulse {
+  0% { transform: translate(-50%, -50%) scale(0.85); }
+  100% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* 手機窄螢幕自動微調比例，避免帳篷與營火擠在一起 */
+@media (max-width: 576px) {
+  .camp-tent {
+    left: calc(50% - 70px);
+    width: 112px;
+    height: 88px;
+  }
+
+  .camp-fire {
+    left: calc(50% + 62px);
+    width: 72px;
+    height: 72px;
+  }
+
+  .scout-actor {
+    width: 64px;
+    height: 80px;
+  }
+
+  .stage-hint {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+}
+
+/* ===== 第三步：森林草地與七座分類雕像 ===== */
+
+/* 覆蓋原本的純藍灰草地，改為「霧藍天空 + 遠山剪影 + 柔和森林草地」 */
+.scout-stage {
+  min-height: 600px;
+  background-color: #88AE74;
+  background-image:
+    /* 霧藍天空（呼應原本色卡） */
+    linear-gradient(to bottom, #DCE5F5 0%, #DCE5F5 29%, #B8CBE3 29%, #B8CBE3 32%, transparent 32%),
+    /* 淡淡遠山輪廓與草地漸層 */
+    linear-gradient(to bottom, transparent 32%, #97BC80 32%, #84AC72 60%, #719863 100%),
+    /* 像素方格草皮紋理 */
+    linear-gradient(to right, rgba(46, 77, 54, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 77, 54, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* 帳篷與營火稍微下移，讓中央與七座雕像之間留出舒適走道 */
+.camp-tent {
+  left: calc(50% - 96px);
+  top: 64%;
+  width: 154px;
+  height: 121px;
+}
+
+.camp-fire {
+  left: calc(50% + 78px);
+  top: 66%;
+  width: 84px;
+  height: 84px;
+}
+
+/* 中央溫暖泥土營地（搭配原本霧藍帳篷） */
+.camp-clearing {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: min(460px, 66vw);
+  height: 190px;
+  transform: translate(-50%, -50%);
+  background-color: #D7C6A5;
+  border: 4px solid #B8A37E;
+  box-shadow:
+    inset 0 0 0 4px #E2D5B9,
+    0 6px 0 rgba(46, 77, 54, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 森林、灌木、小草花層 */
+.forest-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.forest-item {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.forest-item svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.grass-deco {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 七座分類雕像層 */
+.statues-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.camp-statue {
+  position: absolute;
+  width: 62px;
+  height: 86px;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.12s steps(2), filter 0.12s ease;
+}
+
+.camp-statue:hover,
+.camp-statue.is-active {
+  transform: translate(-50%, -100%) scale(1.06);
+  filter: drop-shadow(0 0 6px rgba(255, 240, 194, 0.85));
+}
+
+.camp-statue svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.statue-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 11px;
+  background-color: rgba(31, 45, 74, 0.26);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 雕像腳下石牌名稱 */
+.statue-label {
+  position: absolute;
+  left: 50%;
+  bottom: -20px;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  background-color: #F4F1E6;
+  color: #1F2D4A;
+  border: 2px solid #1F2D4A;
+  box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.3);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 七座雕像位置（桌機環繞營地排列） */
+.statue-history   { left: 21%; top: 48%; }
+.statue-taiwan    { left: 50%; top: 40%; }
+.statue-ranks     { left: 79%; top: 48%; }
+.statue-events    { left: 14%; top: 70%; }
+.statue-songs     { left: 86%; top: 70%; }
+.statue-creator   { left: 28%; top: 90%; }
+.statue-reference { left: 72%; top: 90%; }
+
+/* 雕像彈出的子頁面文字泡泡 */
+.statue-bubble {
+  position: absolute;
+  display: none;
+  min-width: 158px;
+  max-width: 224px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  background-color: #FAF8F2;
+  color: #1F2D4A;
+  border: 3px solid #1F2D4A;
+  box-shadow: 4px 4px 0 #446D45;
+  z-index: 2500;
+}
+
+.statue-bubble.visible {
+  display: block;
+}
+
+.statue-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px dashed #A8B7C9;
+}
+
+.statue-bubble-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2E4D36;
+  margin: 0;
+}
+
+.statue-bubble-close {
+  border: 2px solid #1F2D4A;
+  background-color: #DCE5F5;
+  color: #1F2D4A;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.statue-bubble-close:hover {
+  background-color: #E07A5F;
+  color: #FFFFFF;
+}
+
+.statue-bubble-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statue-link {
+  display: block;
+  padding: 4px 8px;
+  background-color: #E9EFF7;
+  color: #1F2D4A;
+  border: 2px solid #7E91AB;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.statue-link:hover,
+.statue-link:focus {
+  background-color: #446D45;
+  border-color: #1F2D4A;
+  color: #FFFFFF;
+  text-decoration: none;
+  outline: none;
+}
+
+/* 手機窄螢幕自動微調位置，避免擠在一起 */
+@media (max-width: 640px) {
+  .scout-stage {
+    min-height: 700px;
+  }
+
+  .camp-clearing {
+    top: 56%;
+    width: 82vw;
+    height: 150px;
+  }
+
+  .camp-tent {
+    left: calc(50% - 62px);
+    top: 57%;
+    width: 112px;
+    height: 88px;
+  }
+
+  .camp-fire {
+    left: calc(50% + 56px);
+    top: 59%;
+    width: 66px;
+    height: 66px;
+  }
+
+  .camp-statue {
+    width: 48px;
+    height: 66px;
+  }
+
+  .statue-label {
+    font-size: 10px;
+    padding: 1px 5px;
+    bottom: -18px;
+  }
+
+  .statue-taiwan    { left: 50%; top: 34%; }
+  .statue-history   { left: 18%; top: 46%; }
+  .statue-ranks     { left: 82%; top: 46%; }
+  .statue-events    { left: 16%; top: 68%; }
+  .statue-songs     { left: 84%; top: 68%; }
+  .statue-creator   { left: 26%; top: 88%; }
+  .statue-reference { left: 74%; top: 88%; }
+}
+
+/* ===== 第四步：按住 Shift 加速動畫（加上 :not(.is-jumping) 避免蓋掉跳躍動畫） ===== */
+.scout-actor.is-walking.is-running:not(.is-jumping) .scout-svg {
+  animation: scout-bob 0.16s steps(2) infinite;
+}
+
+.scout-actor.is-walking.is-running:not(.is-jumping) .leg-left,
+.scout-actor.is-walking.is-running:not(.is-jumping) .arm-right {
+  animation: step-shift 0.16s steps(2) infinite;
+}
+
+.scout-actor.is-walking.is-running:not(.is-jumping) .leg-right,
+.scout-actor.is-walking.is-running:not(.is-jumping) .arm-left {
+  animation: step-shift 0.16s steps(2) infinite reverse;
+}
+
+/* 提示框在按住 Shift 時亮起 */
+.stage-hint.is-sprinting {
+  background-color: #FFF0C2;
+  border-color: #7D5940;
+}
+
+/* ===== 第五步：貝登堡紀念長廊（Baden-Powell.html） ===== */
+.corridor-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 59px);
+  min-height: 540px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  background-color: #2E3846;
+}
+
+/* 實際長廊世界（寬 2400px，鏡頭會跟著人物橫向捲動） */
+.corridor-world {
+  position: relative;
+  width: 2160px;
+  height: 100%;
+  will-change: transform;
+  /* 天花板邊條 + 米白展牆 + 霧藍灰護牆板 + 暖木地板 */
+  background-image:
+    linear-gradient(to bottom,
+      #3E4B5E 0%, #3E4B5E 5%,
+      #5F7088 5%, #5F7088 6.5%,
+      #EFE9DC 6.5%, #EFE9DC 47%,
+      #D5CEC0 47%, #D5CEC0 48%,
+      #7E91AB 48%, #7E91AB 49.5%,
+      #6C7F99 49.5%, #6C7F99 63%,
+      #4E3A2A 63%, #4E3A2A 65%,
+      #C5A479 65%, #B59265 100%);
+}
+
+/* 木地板直向接縫紋理 */
+.corridor-floor-lines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 65%;
+  bottom: 0;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(89, 62, 45, 0.22) 0px, rgba(89, 62, 45, 0.22) 2px, transparent 2px, transparent 28px),
+    repeating-linear-gradient(to right, rgba(89, 62, 45, 0.12) 0px, rgba(89, 62, 45, 0.12) 2px, transparent 2px, transparent 96px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 中央霧藍長地毯（沿著整個長廊延伸） */
+.corridor-carpet {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 74%;
+  height: 15%;
+  background-color: #82A3D9;
+  border-top: 5px solid #E8C36A;
+  border-bottom: 5px solid #E8C36A;
+  box-shadow:
+    inset 0 4px 0 #5F7EAA,
+    inset 0 -4px 0 #5F7EAA,
+    0 6px 0 rgba(31, 45, 74, 0.22);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 長廊固定裝飾層（窗戶、壁燈、柱子） */
+.corridor-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 霧藍長窗（看出去呼應首頁色卡） */
+.gallery-window {
+  position: absolute;
+  top: 14%;
+  width: 92px;
+  height: 148px;
+  background: linear-gradient(to bottom, #DCE5F5 0%, #AEC2E6 72%, #97BC80 72%, #7AA368 100%);
+  border: 6px solid #5F7088;
+  box-shadow: inset 0 0 0 3px #FAF8F2, 4px 4px 0 rgba(31, 45, 74, 0.16);
+}
+
+.gallery-window::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  transform: translateX(-50%);
+  background-color: #5F7088;
+}
+
+.gallery-window::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 4px;
+  background-color: #5F7088;
+}
+
+/* 牆面壁燈與柔和光暈 */
+.gallery-sconce {
+  position: absolute;
+  top: 22%;
+  width: 24px;
+  height: 36px;
+  transform: translateX(-50%);
+}
+
+.gallery-sconce-glow {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 110px;
+  height: 110px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 240, 194, 0.5) 0%, rgba(255, 240, 194, 0) 70%);
+}
+
+.gallery-sconce-lamp {
+  position: relative;
+  margin: 0 auto;
+  width: 14px;
+  height: 14px;
+  background-color: #FFF0C2;
+  border: 2px solid #1F2D4A;
+}
+
+.gallery-sconce-base {
+  position: relative;
+  margin: 0 auto;
+  width: 6px;
+  height: 14px;
+  background-color: #7D5940;
+  border: 2px solid #1F2D4A;
+  border-top: none;
+}
+
+/* 最左側「返回營地」木門 */
+.corridor-door {
+  position: absolute;
+  left: 58px;
+  top: 63.5%;
+  width: 82px;
+  height: 136px;
+  transform: translate(-50%, -100%);
+  background-color: #7D5940;
+  border: 4px solid #1F2D4A;
+  box-shadow: inset 0 0 0 4px #593E2D;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.12s steps(2);
+}
+
+.corridor-door:hover {
+  transform: translate(-50%, -100%) scale(1.03);
+}
+
+.corridor-door::before {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 54%;
+  width: 10px;
+  height: 10px;
+  background-color: #E8C36A;
+  border: 2px solid #1F2D4A;
+}
+
+.door-sign {
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background-color: #F4F1E6;
+  color: #1F2D4A;
+  border: 2px solid #1F2D4A;
+  box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.35);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 掛在牆上的羅伯特·貝登堡像素畫框 */
+.portrait-frame-wrap {
+  position: absolute;
+  left: 380px;
+  top: 48%;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.12s steps(2), filter 0.12s ease;
+}
+
+.portrait-frame-wrap:hover,
+.portrait-frame-wrap.is-active {
+  transform: translate(-50%, -100%) scale(1.03);
+  filter: drop-shadow(0 0 8px rgba(255, 240, 194, 0.9));
+}
+
+/* 畫框上方聚光燈 */
+.portrait-spotlight {
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 12px;
+  background-color: #593E2D;
+  border: 2px solid #1F2D4A;
+}
+
+.portrait-spotlight::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 220px;
+  background: radial-gradient(ellipse at top, rgba(255, 240, 194, 0.34) 0%, rgba(255, 240, 194, 0) 70%);
+  pointer-events: none;
+}
+
+.portrait-frame {
+  position: relative;
+  padding: 10px;
+  background-color: #C9983A;
+  border: 4px solid #1F2D4A;
+  box-shadow:
+    inset 0 0 0 4px #7D5940,
+    inset 0 0 0 6px #E8C36A,
+    0 8px 0 rgba(31, 45, 74, 0.3);
+}
+
+.portrait-mat {
+  width: 150px;
+  height: 200px;
+  padding: 6px;
+  background-color: #FAF8F2;
+  border: 2px solid #1F2D4A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+.portrait-fallback {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #593E2D;
+  padding: 6px;
+  line-height: 1.5;
+}
+
+.portrait-nameplate {
+  margin: 10px auto 0;
+  padding: 3px 10px;
+  background-color: #F4F1E6;
+  color: #1F2D4A;
+  border: 2px solid #1F2D4A;
+  box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.3);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 牆面生平展牌 */
+.gallery-plaque {
+  position: absolute;
+  top: 44%;
+  width: 156px;
+  transform: translate(-50%, -100%);
+  padding: 10px 10px 12px;
+  background-color: #FAF8F2;
+  border: 4px solid #1F2D4A;
+  box-shadow:
+    inset 0 0 0 3px #AEC2E6,
+    0 6px 0 rgba(31, 45, 74, 0.25);
+  cursor: pointer;
+  text-align: center;
+  z-index: 4;
+  transition: transform 0.12s steps(2), filter 0.12s ease;
+}
+
+.gallery-plaque:hover,
+.gallery-plaque.is-active {
+  transform: translate(-50%, -100%) scale(1.04);
+  filter: drop-shadow(0 0 6px rgba(255, 240, 194, 0.9));
+}
+
+.plaque-year {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-bottom: 6px;
+  background-color: #1F2D4A;
+  color: #FFF0C2;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.plaque-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1F2D4A;
+}
+
+.plaque-sub {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7E91AB;
+}
+
+/* 長廊右側終點告示 */
+.corridor-end-sign {
+  position: absolute;
+  left: 2070px;
+  top: 44%;
+  transform: translate(-50%, -100%);
+  padding: 10px 14px;
+  background-color: #D5D4D2;
+  border: 3px solid #1F2D4A;
+  box-shadow: 4px 4px 0 #76706E;
+  text-align: center;
+  text-decoration: none;
+  color: #1F2D4A;
+  font-size: 13px;
+  font-weight: 800;
+  z-index: 4;
+}
+
+.corridor-end-sign:hover {
+  background-color: #FFF0C2;
+  color: #1F2D4A;
+  text-decoration: none;
+}
+
+/* 底部長廊進度條 */
+.corridor-progress-wrap {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  background-color: rgba(244, 241, 230, 0.94);
+  border: 2px solid #1F2D4A;
+  box-shadow: 3px 3px 0 rgba(31, 45, 74, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F2D4A;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.corridor-progress-track {
+  width: 140px;
+  height: 10px;
+  background-color: #D8E0E8;
+  border: 2px solid #1F2D4A;
+  overflow: hidden;
+}
+
+.corridor-progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #82A3D9;
+}
+
+/* 展品／肖像詳細說明彈窗 */
+.gallery-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background-color: rgba(31, 45, 74, 0.58);
+  z-index: 3000;
+}
+
+.gallery-modal-backdrop.visible {
+  display: flex;
+}
+
+.gallery-modal-card {
+  width: min(460px, 94%);
+  background-color: #FAF8F2;
+  color: #1F2D4A;
+  border: 4px solid #1F2D4A;
+  box-shadow: 6px 6px 0 #76706E;
+  padding: 16px 18px;
+}
+
+.gallery-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 2px dashed #A8B7C9;
+}
+
+.gallery-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.gallery-modal-close {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #1F2D4A;
+  background-color: #DCE5F5;
+  color: #1F2D4A;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-modal-close:hover {
+  background-color: #E07A5F;
+  color: #FFFFFF;
+}
+
+.gallery-modal-img-box {
+  display: none;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.gallery-modal-img-box.visible {
+  display: flex;
+}
+
+.gallery-modal-img-box img {
+  width: 150px;
+  height: 200px;
+  object-fit: cover;
+  border: 3px solid #1F2D4A;
+  box-shadow: 4px 4px 0 #C9983A;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.gallery-modal-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  font-weight: 600;
+  white-space: pre-line; /* 讓文字裡的換行符號真的生效 */
+}
+
+.gallery-modal-meta {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  background-color: #DCE5F5;
+  border: 2px solid #1F2D4A;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .portrait-mat {
+    width: 120px;
+    height: 160px;
+  }
+
+  .gallery-plaque {
+    width: 136px;
+    padding: 8px;
+  }
+
+  .corridor-progress-track {
+    width: 90px;
+  }
+}
+
+/* ================= 白浪島露營（四周環海荒島） ================= */
+.island-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 56px);
+  min-height: 560px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2D6AA8 0%, #3879BA 55%, #2B629B 100%);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 動態像素海浪層 */
+.ocean-waves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.ocean-waves-back {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 3px,
+      transparent 3px,
+      transparent 38px
+    ),
+    radial-gradient(ellipse 26px 4px at 42px 24px, rgba(207, 235, 245, 0.32) 0 98%, transparent 100%),
+    radial-gradient(ellipse 32px 4px at 148px 56px, rgba(207, 235, 245, 0.25) 0 98%, transparent 100%);
+  background-size: 210px 84px;
+  animation: ocean-drift-a 9s linear infinite;
+}
+
+.ocean-waves-front {
+  background-image:
+    radial-gradient(ellipse 18px 3px at 88px 18px, rgba(255, 255, 255, 0.42) 0 98%, transparent 100%),
+    radial-gradient(ellipse 24px 3px at 176px 68px, rgba(207, 235, 245, 0.35) 0 98%, transparent 100%);
+  background-size: 240px 96px;
+  animation: ocean-drift-b 12s linear infinite reverse;
+}
+
+@keyframes ocean-drift-a {
+  from { background-position: 0 0; }
+  to { background-position: 210px 0; }
+}
+
+@keyframes ocean-drift-b {
+  from { background-position: 0 0; }
+  to { background-position: 240px 0; }
+}
+
+/* 置中島嶼舞台 */
+.island-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 960px;
+  height: 540px;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+}
+
+.island-base-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.island-base-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.island-surf-ring {
+  animation: surf-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes surf-pulse {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+
+/* 左下角返回長廊木棧道 */
+.island-dock {
+  position: absolute;
+  left: 112px;
+  top: 374px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dock-planks {
+  width: 78px;
+  height: 28px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8B6244 0px,
+    #8B6244 10px,
+    #593E2D 10px,
+    #593E2D 12px
+  );
+  border: 3px solid #1F2D4A;
+  box-shadow: 0 6px 0 rgba(31, 45, 74, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.dock-sign {
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FAF8F2;
+  background: #593E2D;
+  border: 2px solid #1F2D4A;
+  white-space: nowrap;
+}
+
+.island-dock:hover .dock-planks {
+  transform: translateY(-2px);
+}
+
+.island-dock:hover .dock-sign {
+  background: #7D5940;
+}
+
+/* 樹、草叢、小草與貝殼 */
+.island-decor-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.island-tree,
+.island-bush {
+  position: absolute;
+  transform: translate(-50%, -92%);
+  pointer-events: none;
+}
+
+.island-tree svg,
+.island-bush svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.decor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78%;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(31, 45, 74, 0.2);
+}
+
+.island-tuft {
+  position: absolute;
+  width: 14px;
+  height: 8px;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#426E3C, #426E3C) 2px 2px / 3px 6px no-repeat,
+    linear-gradient(#96C775, #96C775) 6px 0px / 3px 8px no-repeat,
+    linear-gradient(#426E3C, #426E3C) 10px 3px / 3px 5px no-repeat;
+}
+
+.island-shell {
+  position: absolute;
+  width: 10px;
+  height: 6px;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  background: #FAF3DC;
+  border: 2px solid #B89864;
+  border-radius: 3px;
+}
+
+/* 四隻互動動物 */
+.island-animal {
+  position: absolute;
+  transform: translate(-50%, -94%);
+  width: 68px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.animal-shadow {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  width: 46px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(31, 45, 74, 0.24);
+}
+
+.animal-sprite {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  animation: animal-bob 2.2s ease-in-out infinite;
+  animation-delay: var(--bob-delay, 0s);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.animal-sprite svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes animal-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.island-animal:hover .animal-sprite,
+.island-animal.is-active .animal-sprite {
+  filter: drop-shadow(0 0 8px var(--patrol-color, #FFF0C2)) drop-shadow(0 0 2px #FFF);
+  transform: translateY(-4px) scale(1.06);
+}
+
+/* 共用名牌 */
+.island-tag {
+  margin-top: 2px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1F2D4A;
+  background: rgba(250, 248, 242, 0.94);
+  border: 2px solid #1F2D4A;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(31, 45, 74, 0.22);
+}
+
+.island-animal.is-active .island-tag,
+.island-animal:hover .island-tag {
+  background: #FFF0C2;
+}
+
+.tag-dot {
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tag-dot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.equipped-mark {
+  display: none;
+  color: #266B3B;
+  font-weight: 900;
+  margin-left: 2px;
+}
+
+.island-animal.is-equipped .equipped-mark {
+  display: inline;
+}
+
+/* 做舊捲起卷軸 */
+.floating-scroll {
+  position: absolute;
+  transform: translate(-50%, -86%);
+  width: 72px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.scroll-shadow {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 48px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(31, 45, 74, 0.26);
+  animation: scroll-shadow-pulse 2.4s ease-in-out infinite;
+}
+
+.scroll-body {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  animation: scroll-float 2.4s ease-in-out infinite;
+  transition: filter 0.15s ease;
+}
+
+.scroll-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes scroll-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes scroll-shadow-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.28; }
+  50% { transform: translateX(-50%) scale(0.76); opacity: 0.16; }
+}
+
+.floating-scroll:hover .scroll-body,
+.floating-scroll.is-active .scroll-body {
+  filter: drop-shadow(0 0 8px #FFE66D) drop-shadow(0 0 2px #FFF);
+}
+/* 島嶼上的小童軍與胸口徽章 */
+.island-stage .scout-actor {
+  position: absolute;
+  width: 56px;
+  height: 70px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.island-stage .click-marker {
+  z-index: 50;
+}
+
+.scout-badge-pin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.scout-badge-pin.is-badge-pop {
+  animation: badge-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.6); }
+  100% { transform: scale(1); }
+}
+
+/* 頂部提示、右上角 HUD 與通知 */
+.island-viewport .stage-hint {
+  z-index: 600;
+}
+
+.patrol-hud {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(250, 248, 242, 0.95);
+  border: 3px solid #1F2D4A;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(31, 45, 74, 0.25);
+  font-size: 13px;
+  font-weight: 700;
+  color: #1F2D4A;
+  pointer-events: none;
+}
+
+.patrol-hud-swatch {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.patrol-hud-swatch svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.patrol-hud-swatch.is-empty {
+  opacity: 0.65;
+}
+.island-toast {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 650;
+  padding: 8px 18px;
+  background: #FAF8F2;
+  border: 3px solid #1F2D4A;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 rgba(31, 45, 74, 0.28);
+  font-size: 14px;
+  font-weight: 700;
+  color: #1F2D4A;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.island-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* 彈窗共用背景 */
+.island-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 30, 52, 0.55);
+}
+
+.island-modal-backdrop.visible {
+  display: flex;
+}
+
+.island-modal-close {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #1F2D4A;
+  border-radius: 4px;
+  background: #FAF8F2;
+  color: #1F2D4A;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.island-modal-close:hover {
+  background: #FFF0C2;
+}
+
+/* 動物徽章領取彈窗 */
+.patrol-modal-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  background: #F4F1E6;
+  border: 4px solid #1F2D4A;
+  border-radius: 8px;
+  box-shadow: 0 8px 0 rgba(31, 45, 74, 0.35);
+  color: #1F2D4A;
+}
+
+.patrol-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.patrol-modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.patrol-modal-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #FAF8F2;
+  border: 2px solid #1F2D4A;
+  border-radius: 6px;
+}
+
+.patrol-modal-animal {
+  width: 72px;
+  height: 72px;
+}
+
+.patrol-modal-animal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.patrol-modal-badge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.patrol-modal-swatch {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patrol-modal-swatch svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.patrol-modal-color-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.patrol-modal-desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 600;
+}
+
+.patrol-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.patrol-btn {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 3px solid #1F2D4A;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.patrol-btn-primary {
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 rgba(31, 45, 74, 0.3);
+}
+
+.patrol-btn-primary:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.patrol-btn-secondary {
+  background: #FAF8F2;
+  color: #1F2D4A;
+}
+
+.patrol-btn-secondary:hover {
+  background: #E8E2D0;
+}
+
+/* 做舊展開卷軸彈窗（3 頁翻頁） */
+.scroll-modal-wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scroll-roller {
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, #DFC891 0%, #C4A974 55%, #9B7F4D 100%);
+  border: 3px solid #1F2D4A;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 0 rgba(255, 244, 210, 0.35);
+}
+
+.scroll-parchment {
+  position: relative;
+  width: 92%;
+  min-height: 320px;
+  padding: 28px 30px 22px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #E3CC98 0%, #EFE0B8 12%, #EAD8AA 88%, #D9BE84 100%);
+  border-left: 3px solid #1F2D4A;
+  border-right: 3px solid #1F2D4A;
+  box-shadow: 0 10px 24px rgba(18, 30, 52, 0.35);
+  color: #3D2B1F;
+}
+
+.scroll-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+.scroll-page-title {
+  margin: 0 28px 12px 0;
+  padding-bottom: 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #3D2B1F;
+  border-bottom: 2px solid #B89864;
+}
+
+.scroll-modal-text {
+  flex: 1;
+  min-height: 190px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #3D2B1F;
+  white-space: pre-line;
+}
+
+.scroll-pager {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed #B89864;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scroll-page-btn {
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3D2B1F;
+  background: #F4E8C6;
+  border: 2px solid #1F2D4A;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.scroll-page-btn:hover:not(:disabled) {
+  background: #FFF0C2;
+}
+
+.scroll-page-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.scroll-page-info {
+  font-size: 13px;
+  font-weight: 700;
+  color: #593E2D;
+}
+
+/* ===== 鍵盤互動提示（靠近物件加上 .is-nearby） ===== */
+.camp-statue.is-nearby::after,
+.camp-prop.is-nearby::after,
+.island-animal.is-nearby::after,
+.floating-scroll.is-nearby::after,
+.portrait-frame-wrap.is-nearby::after,
+.gallery-plaque.is-nearby::after,
+.corridor-door.is-nearby::after {
+  content: "按 F";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background-color: #1F2D4A;
+  color: #FFF0C2;
+  border: 2px solid #FAF8F2;
+  box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.45);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 900;
+  animation: prompt-bob 0.8s ease-in-out infinite;
+}
+
+/* 卷軸本身會向上飄 9px，提示再往上抬避免重疊 */
+.floating-scroll.is-nearby::after {
+  bottom: calc(100% + 12px);
+}
+
+/* 避開木門門牌與貝登堡畫框聚光燈 */
+.corridor-door.is-nearby::after {
+  bottom: calc(100% + 36px);
+}
+
+.portrait-frame-wrap.is-nearby::after {
+  bottom: calc(100% + 44px);
+}
+
+@keyframes prompt-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-4px); }
+}
+/* 小島右側小船（前往發展壯大） */
+.island-boat {
+  position: absolute;
+  transform: translate(-50%, -64%);
+  width: 96px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.boat-ripple {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  width: 72px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid rgba(207, 235, 245, 0.78);
+  animation: boat-ripple-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.boat-body {
+  position: relative;
+  width: 80px;
+  height: 72px;
+  animation: boat-bob 2.6s ease-in-out infinite;
+  transform-origin: center 80%;
+  transition: filter 0.15s ease;
+}
+
+.boat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.boat-tag {
+  position: relative;
+  margin-top: 10px;
+  white-space: nowrap;
+}
+
+@keyframes boat-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+@keyframes boat-ripple-pulse {
+  0%, 100% { transform: translateX(-50%) scale(0.94); opacity: 0.72; }
+  50% { transform: translateX(-50%) scale(1.08); opacity: 0.36; }
+}
+
+.island-boat:hover .boat-body,
+.island-boat.is-active .boat-body {
+  filter: drop-shadow(0 0 8px #FFE66D) drop-shadow(0 0 2px #FFF);
+}
+
+.boat-modal-card {
+  max-width: 380px;
+}
+
+.boat-go-btn {
+  background: #2E6A8F;
+}
+
+/* 若確定完全取消滑鼠點擊地板移動，取消下方註解 */
+/*
+.scout-stage,
+.corridor-viewport,
+.island-viewport {
+  cursor: default;
+}
+
+.click-marker {
+  display: none !important;
+}
+*/

@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3rule</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 徹底消除垂直與水平滾輪，讓頁面剛好塞滿整個視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列尺寸縮小成 80% 視覺比例（與 ROC.html 一致） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 公會大廳主舞台 */
+    .scout-stage {
+      position: relative;
+      height: calc(100vh - 45px) !important;
+      min-height: 0 !important;
+      background-color: #6B523E !important;
+      background-image: none !important;
+      cursor: default !important;
+      overflow: hidden !important;
+    }
+
+    /* 上半部：公會大廳石牆與左右木柱（加大比例至 68%） */
+    .hall-wall {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 68%;
+      z-index: 0;
+      background-color: #D8C7AB;
+      background-image:
+        linear-gradient(180deg, rgba(31, 45, 74, 0.14) 0%, rgba(31, 45, 74, 0) 24%),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 34px,
+          rgba(122, 98, 72, 0.22) 34px,
+          rgba(122, 98, 72, 0.22) 38px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 74px,
+          rgba(122, 98, 72, 0.18) 74px,
+          rgba(122, 98, 72, 0.18) 78px
+        );
+      box-sizing: border-box;
+    }
+
+    /* 牆面左右裝飾木柱 */
+    .hall-wall::before,
+    .hall-wall::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: clamp(22px, 3vw, 44px);
+      background-color: #6E4F35;
+      border-color: #1F2D4A;
+      border-style: solid;
+      box-shadow: inset 6px 0 0 rgba(255, 232, 198, 0.14);
+    }
+
+    .hall-wall::before {
+      left: 0;
+      border-width: 0 4px 0 0;
+    }
+
+    .hall-wall::after {
+      right: 0;
+      border-width: 0 0 0 4px;
+    }
+
+    /* 牆壁底部的木質踢腳板（護牆板） */
+    .hall-wainscot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background-color: #825D3F;
+      border-top: 4px solid #1F2D4A;
+      border-bottom: 4px solid #1F2D4A;
+      box-shadow: inset 0 5px 0 #A27855;
+      box-sizing: border-box;
+    }
+
+    /* 下半部：公會大廳木質地板（壓縮為 32%） */
+    .hall-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 68%;
+      bottom: 0;
+      z-index: 0;
+      background-color: #B48A5E;
+      background-image:
+        linear-gradient(180deg, rgba(31, 45, 74, 0.18) 0%, rgba(31, 45, 74, 0) 14%),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 42px,
+          rgba(78, 54, 33, 0.25) 42px,
+          rgba(78, 54, 33, 0.25) 46px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 118px,
+          rgba(78, 54, 33, 0.14) 118px,
+          rgba(78, 54, 33, 0.14) 122px
+        );
+    }
+
+    /* 連接按鈕與電視的 SVG 纜線層 */
+    .cable-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cable-outline {
+      fill: none;
+      stroke: #1F2D4A;
+      stroke-width: 14;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .cable-core {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      transition: stroke 0.15s ease, filter 0.15s ease;
+    }
+
+    .cable-group[data-cable="blue"] .cable-core { stroke: #177AA8; }
+    .cable-group[data-cable="yellow"] .cable-core { stroke: #B88E14; }
+    .cable-group[data-cable="red"] .cable-core { stroke: #8F1A1D; }
+
+    .cable-group.is-active[data-cable="blue"] .cable-core {
+      stroke: #3CC3FF;
+      filter: drop-shadow(0 0 6px #3CC3FF);
+    }
+
+    .cable-group.is-active[data-cable="yellow"] .cable-core {
+      stroke: #FFE054;
+      filter: drop-shadow(0 0 6px #FFE054);
+    }
+
+    .cable-group.is-active[data-cable="red"] .cable-core {
+      stroke: #FF595E;
+      filter: drop-shadow(0 0 6px #FF595E);
+    }
+
+    /* 4. 牆上的大電視（進一步放大） */
+    .hall-tv {
+      position: absolute;
+      left: 50%;
+      top: 3%;
+      transform: translateX(-50%);
+      width: min(86vw, 1060px);
+      height: 56%;
+      padding: 12px;
+      background-color: #2B394F;
+      border: 5px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 3px #4D6282,
+        0 8px 0 rgba(31, 45, 74, 0.35);
+      box-sizing: border-box;
+      z-index: 2;
+    }
+
+    .tv-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: #162033;
+      border: 4px solid #1F2D4A;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* 三個按鈕對應的不同畫面（待機 + 藍 / 黃 / 紅） */
+    .tv-screen-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      box-sizing: border-box;
+    }
+
+    .tv-screen-panel.is-active {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px 26px;
+    }
+
+    .tv-screen-panel[data-panel="standby"] {
+      background-color: #162033;
+      padding: 20px 28px;
+    }
+
+    .tv-screen-panel[data-panel="blue"] {
+      background-color: #DDF3FC;
+      border: 6px solid #1DA1DC;
+    }
+
+    .tv-screen-panel[data-panel="yellow"] {
+      background-color: #FDF3CC;
+      border: 6px solid #F4C025;
+    }
+
+    .tv-screen-panel[data-panel="red"] {
+      background-color: #FADADA;
+      border: 6px solid #BC2024;
+    }
+
+    .tv-panel-img {
+      flex: 0 0 auto;
+      height: 82%;
+      width: auto;
+      max-width: 28%;
+      object-fit: contain;
+      border: 4px solid #1F2D4A;
+      background-color: #FFFFFF;
+    }
+
+    /* 文字與左右三角形按鈕的外層容器 */
+    .tv-panel-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 左右三角形翻頁按鈕 */
+    .tv-arrow-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.1s ease, opacity 0.12s ease;
+    }
+
+    .tv-arrow-btn:hover:not(:disabled) {
+      transform: scale(1.18);
+    }
+
+    .tv-arrow-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .tv-arrow-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .tv-arrow-btn:focus-visible {
+      outline: 2px solid #1F2D4A;
+      outline-offset: 2px;
+    }
+
+    .tv-arrow-btn::before {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .tv-prev-btn::before {
+      border-width: 14px 20px 14px 0;
+      border-color: transparent #1F2D4A transparent transparent;
+    }
+
+    .tv-next-btn::before {
+      border-width: 14px 0 14px 20px;
+      border-color: transparent transparent transparent #1F2D4A;
+    }
+
+    /* 右側文字與分頁內容區（固定頂部對齊，無滾輪，交由 JS 自動縮放） */
+    .tv-panel-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      color: #1F2D4A;
+      overflow: hidden;
+    }
+
+    .tv-panel-title {
+      margin: 0 0 10px;
+      font-size: clamp(18px, 1.85vw, 26px);
+      font-weight: 800;
+      line-height: 1.25;
+      border-bottom: 3px dashed rgba(31, 45, 74, 0.35);
+      padding-bottom: 6px;
+    }
+
+    .tv-page {
+      display: none;
+      font-size: clamp(13px, 1.15vw, 17px);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .tv-page.is-active {
+      display: block;
+    }
+
+    .tv-page p {
+      margin: 0 0 6px;
+    }
+
+    .tv-page p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 右下角小頁碼指示 */
+    .tv-pager-indicator {
+      position: absolute;
+      right: 16px;
+      bottom: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(31, 45, 74, 0.72);
+      pointer-events: none;
+    }
+
+    /* 5. 中間偏底部地上的三個按鈕 */
+    .buttons-row {
+      position: absolute;
+      left: 50%;
+      top: 87%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(64px, 10vw, 156px);
+      z-index: 3;
+    }
+
+    .floor-btn {
+      position: relative;
+      width: clamp(64px, 6.4vw, 88px);
+      height: clamp(48px, 4.8vw, 66px);
+      border-radius: 50%;
+      border: 4px solid #1F2D4A;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.08s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .floor-btn:focus-visible {
+      outline: 3px solid #FFFFFF;
+      outline-offset: 4px;
+    }
+
+    /* 附圖三種顏色（藍、黃、紅） */
+    .floor-btn--blue {
+      background-color: #1DA1DC;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.3),
+        0 7px 0 #106A94,
+        0 10px 0 #1F2D4A;
+    }
+
+    .floor-btn--yellow {
+      background-color: #F4C025;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.38),
+        0 7px 0 #B5860B,
+        0 10px 0 #1F2D4A;
+    }
+
+    .floor-btn--red {
+      background-color: #BC2024;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.25),
+        0 7px 0 #7C1215,
+        0 10px 0 #1F2D4A;
+    }
+
+    /* 靠近按鈕時的發光效果 */
+    .floor-btn--blue.is-near {
+      filter: brightness(1.12);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.42),
+        0 7px 0 #106A94,
+        0 10px 0 #1F2D4A,
+        0 0 18px 6px rgba(60, 195, 255, 0.9);
+    }
+
+    .floor-btn--yellow.is-near {
+      filter: brightness(1.1);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.48),
+        0 7px 0 #B5860B,
+        0 10px 0 #1F2D4A,
+        0 0 18px 6px rgba(255, 224, 84, 0.92);
+    }
+
+    .floor-btn--red.is-near {
+      filter: brightness(1.14);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.35),
+        0 7px 0 #7C1215,
+        0 10px 0 #1F2D4A,
+        0 0 18px 6px rgba(255, 92, 96, 0.9);
+    }
+
+    /* 按鈕按下啟動狀態 */
+    .floor-btn.is-active {
+      transform: translateY(4px);
+    }
+
+    .floor-btn--blue.is-active {
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.3),
+        0 3px 0 #106A94,
+        0 6px 0 #1F2D4A,
+        0 0 14px 4px rgba(60, 195, 255, 0.75);
+    }
+
+    .floor-btn--yellow.is-active {
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.38),
+        0 3px 0 #B5860B,
+        0 6px 0 #1F2D4A,
+        0 0 14px 4px rgba(255, 224, 84, 0.78);
+    }
+
+    .floor-btn--red.is-active {
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.25),
+        0 3px 0 #7C1215,
+        0 6px 0 #1F2D4A,
+        0 0 14px 4px rgba(255, 92, 96, 0.75);
+    }
+
+    /* 靠近按鈕時顯示的「按 F」互動提示 */
+    .interact-prompt {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px;
+      background-color: #1F2D4A;
+      color: #FFF4CC;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 0 rgba(31, 45, 74, 0.45);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+    }
+
+    .interact-prompt.is-visible {
+      opacity: 1;
+    }
+
+    /* 6. 可用 WASD 移動的童軍小人 */
+    #scout-actor {
+      position: absolute !important;
+      left: 10%;
+      top: 78%;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.8) !important;
+      transform-origin: center center !important;
+      z-index: 4;
+      cursor: default !important;
+      pointer-events: none;
+    }
+
+    /* 按住 Shift 加速時的步伐動畫 */
+    #scout-actor.is-walking.is-running .arm-left,
+    #scout-actor.is-walking.is-running .arm-right,
+    #scout-actor.is-walking.is-running .leg-left,
+    #scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 舞台區 -->
+  <main id="scout-stage" class="scout-stage">
+    <!-- 公會大廳背景（牆面與木地板） -->
+    <div class="hall-wall" aria-hidden="true">
+      <div class="hall-wainscot"></div>
+    </div>
+    <div class="hall-floor" aria-hidden="true"></div>
+
+    <!-- 連接按鈕與電視的三條線（順序：藍、黃、紅） -->
+    <svg id="cable-layer" class="cable-layer" aria-hidden="true">
+      <g class="cable-group" data-cable="blue">
+        <path class="cable-outline" d=""></path>
+        <path class="cable-core" d=""></path>
+      </g>
+      <g class="cable-group" data-cable="yellow">
+        <path class="cable-outline" d=""></path>
+        <path class="cable-core" d=""></path>
+      </g>
+      <g class="cable-group" data-cable="red">
+        <path class="cable-outline" d=""></path>
+        <path class="cable-core" d=""></path>
+      </g>
+    </svg>
+
+    <!-- 牆上的大電視（各按鈕含 3 頁切換） -->
+    <div id="hall-tv" class="hall-tv" aria-label="公會大廳電視">
+      <div class="tv-screen">
+        <div class="tv-screen-panel is-active" data-panel="standby"></div>
+
+        <!-- 藍色：小隊制度 -->
+        <div class="tv-screen-panel" data-panel="blue">
+          <img class="tv-panel-img" src="images/rule001.jpg" alt="小隊制度圖示">
+          <div class="tv-panel-main">
+            <button type="button" class="tv-arrow-btn tv-prev-btn" aria-label="上一頁"></button>
+            <div class="tv-panel-body">
+              <div class="tv-page is-active" data-page="1">
+                <h2 class="tv-panel-title">小隊制度</h2>
+                <p>迎合少年天賦的合群性</p>
+                <p>使少年們有良好的團體，互助合作，自然地產生了責任心</p>
+                <p>童軍生活是有賴於小隊制度去促進的。</p>
+              </div>
+              <div class="tv-page" data-page="2">
+                <h2 class="tv-panel-title">如何建立小隊制度</h2>
+                <p>由於心理上和生理上的發展而得到滋養，然後小隊制度才能正確地建立起來</p>
+                <p>團長要能完全信賴小隊長去領導他們的小隊，讓他們獨立自主地生活</p>
+                <p>同時又須注意培植每個兒童的領袖才幹</p>
+                <p>團長要處於輔導的立場，多多提供建議，但卻不是命令。</p>
+              </div>
+              <div class="tv-page" data-page="3">
+                <h2 class="tv-panel-title">小隊制度的功效</h2>
+                <p>『體驗民主的生活，培養合作的精神』</p>
+                <p>同時在少年心目中也便感覺到這樣地去進行，正是在加強他們自己的團體了。</p>
+              </div>
+            </div>
+            <button type="button" class="tv-arrow-btn tv-next-btn" aria-label="下一頁"></button>
+          </div>
+          <span class="tv-pager-indicator">1 / 3</span>
+        </div>
+
+        <!-- 黃色：榮譽制度 -->
+        <div class="tv-screen-panel" data-panel="yellow">
+          <img class="tv-panel-img" src="images/rule002.jpg" alt="榮譽制度圖示">
+          <div class="tv-panel-main">
+            <button type="button" class="tv-arrow-btn tv-prev-btn" aria-label="上一頁"></button>
+            <div class="tv-panel-body">
+              <div class="tv-page is-active" data-page="1">
+                <h2 class="tv-panel-title">榮譽制度</h2>
+                <p>啟發青少年內在的榮譽感</p>
+                <p>使他們有了崇高的理想，重視榮譽，自然地產生了自尊心</p>
+              </div>
+              <div class="tv-page" data-page="2">
+                <h2 class="tv-panel-title">如何建立榮譽制度</h2>
+                <p>由於社會環境和自然環境的浸潤而得到滋養，然後榮譽制度才能正確地建立起來</p>
+                <p>團長要能以身作則，給童軍做一個良好的榜樣，而贏得青少年們的景仰</p>
+                <p>同時又要尊重各小隊長的意見，增強他們的自信心</p>
+                <p>並且時時去加以鼓勵，使他們自強不息的向上、向前、向善。</p>
+              </div>
+              <div class="tv-page" data-page="3">
+                <h2 class="tv-panel-title">榮譽制度的功效</h2>
+                <p>『陶冶高尚的情操，鼓舞向上的志氣』</p>
+                <p>同時在他們心目中也便感覺到這樣地去進行，正是在實現他們自己的理想了。</p>
+              </div>
+            </div>
+            <button type="button" class="tv-arrow-btn tv-next-btn" aria-label="下一頁"></button>
+          </div>
+          <span class="tv-pager-indicator">1 / 3</span>
+        </div>
+
+        <!-- 紅色：徽章制度 -->
+        <div class="tv-screen-panel" data-panel="red">
+          <img class="tv-panel-img" src="images/rule003.jpg" alt="徽章制度圖示">
+          <div class="tv-panel-main">
+            <button type="button" class="tv-arrow-btn tv-prev-btn" aria-label="上一頁"></button>
+            <div class="tv-panel-body">
+              <div class="tv-page is-active" data-page="1">
+                <h2 class="tv-panel-title">徽章制度</h2>
+                <p>發展青少年潛在的成就慾，樂於追求，自然地產生了進取心</p>
+                <p>童軍技能是有賴於徽章制度去促進的。</p>
+              </div>
+              <div class="tv-page" data-page="2">
+                <h2 class="tv-panel-title">如何建立徽章制度</h2>
+                <p>由於外在的和內在的因素所激動而得到滋養，然後徽章制度才能正確地建立起來</p>
+                <p>團長要能經常創造機會，使他們不斷地鍛鍊和學習</p>
+                <p>更要給予適當的環境和實際的工作，使他們從做中去獲得真實寶貴的經驗</p>
+                <p>童軍技能並不是由團長親自直接指導，而是透過小隊長去傳授給隊員。</p>
+              </div>
+              <div class="tv-page" data-page="3">
+                <h2 class="tv-panel-title">徽章制度的功效</h2>
+                <p>『鍛鍊野外的技巧，增進服務的才能』</p>
+                <p>同時在少年心目中也便感覺到這樣地去進行，正是在充實他們自己的活動了。</p>
+              </div>
+            </div>
+            <button type="button" class="tv-arrow-btn tv-next-btn" aria-label="下一頁"></button>
+          </div>
+          <span class="tv-pager-indicator">1 / 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中間偏底部地上的三個按鈕（順序：藍、黃、紅） -->
+    <div class="buttons-row">
+      <button type="button" class="floor-btn floor-btn--blue" data-key="blue" aria-label="藍色按鈕：小隊制度"></button>
+      <button type="button" class="floor-btn floor-btn--yellow" data-key="yellow" aria-label="黃色按鈕：榮譽制度"></button>
+      <button type="button" class="floor-btn floor-btn--red" data-key="red" aria-label="紅色按鈕：徽章制度"></button>
+    </div>
+
+    <!-- 靠近按鈕時的互動提示 -->
+    <div id="interact-prompt" class="interact-prompt" aria-hidden="true">按 F</div>
+
+    <!-- 可互動的小童軍 -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 別在胸口的五瓣小花徽章（與白浪島 whitewave.html 完全一致） -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      // 同步讀取白浪島獲得的小隊徽章（與 ROC.html 配色一致）
+      var BADGE_PALETTE = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        blue:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        red:    { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        green:  { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" },
+        yellow: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {
+          savedKey = null;
+        }
+
+        if (!savedKey && window.PatrolBadge && typeof window.PatrolBadge.get === "function") {
+          savedKey = window.PatrolBadge.get();
+        }
+
+        var p = savedKey ? BADGE_PALETTE[savedKey] : null;
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      applySavedPatrolBadge();
+
+      var stage = document.getElementById("scout-stage");
+      var tv = document.getElementById("hall-tv");
+      var cableSvg = document.getElementById("cable-layer");
+      var promptEl = document.getElementById("interact-prompt");
+      var scout = document.getElementById("scout-actor");
+      var floorBtns = document.querySelectorAll(".floor-btn");
+      var cableGroups = document.querySelectorAll(".cable-group");
+      var tvPanels = document.querySelectorAll(".tv-screen-panel");
+      if (!stage || !tv || !cableSvg || !promptEl || !scout) return;
+
+      var WALL_RATIO = 0.68;
+      var INTERACT_RADIUS = 104;
+      var SPEED = 240;
+      var SPRINT_MULTIPLIER = 1.75;
+      var activeKey = "standby";
+      var nearKey = null;
+      var isNavigating = false;
+
+      // 電視分頁狀態控制（每個按鈕固定 3 頁）
+      var panelPages = { blue: 1, yellow: 1, red: 1 };
+
+      // 自動縮放目前顯示頁面的文字，確保不會被電視框裁切
+      function fitPanelText(panel) {
+        if (!panel || !panel.classList.contains("is-active")) return;
+        var body = panel.querySelector(".tv-panel-body");
+        var page = panel.querySelector(".tv-page.is-active");
+        if (!body || !page || body.clientHeight === 0) return;
+
+        var title = page.querySelector(".tv-panel-title");
+        // 先還原為預設 CSS 大小
+        page.style.fontSize = "";
+        page.style.lineHeight = "";
+        if (title) {
+          title.style.fontSize = "";
+          title.style.marginBottom = "";
+          title.style.paddingBottom = "";
+        }
+
+        var fontSize = parseFloat(window.getComputedStyle(page).fontSize) || 16;
+        var titleSize = title ? (parseFloat(window.getComputedStyle(title).fontSize) || 24) : 24;
+
+        // 若文字高度超過容器，逐步縮小字體直到完全容納
+        while (body.scrollHeight > body.clientHeight && fontSize > 11) {
+          fontSize -= 0.5;
+          page.style.fontSize = fontSize + "px";
+          page.style.lineHeight = fontSize < 14 ? "1.36" : "1.44";
+          if (title && titleSize > 16) {
+            titleSize -= 0.5;
+            title.style.fontSize = titleSize + "px";
+            title.style.marginBottom = "6px";
+            title.style.paddingBottom = "4px";
+          }
+        }
+      }
+
+      function renderPanelPage(key) {
+        var panel = document.querySelector('.tv-screen-panel[data-panel="' + key + '"]');
+        if (!panel) return;
+        var pages = panel.querySelectorAll(".tv-page");
+        var total = pages.length;
+        if (!total) return;
+
+        var current = Math.max(1, Math.min(total, panelPages[key] || 1));
+        panelPages[key] = current;
+
+        pages.forEach(function (pageEl) {
+          pageEl.classList.toggle("is-active", Number(pageEl.getAttribute("data-page")) === current);
+        });
+
+        var indicator = panel.querySelector(".tv-pager-indicator");
+        var prevBtn = panel.querySelector(".tv-prev-btn");
+        var nextBtn = panel.querySelector(".tv-next-btn");
+        if (indicator) indicator.textContent = current + " / " + total;
+        if (prevBtn) prevBtn.disabled = current <= 1;
+        if (nextBtn) nextBtn.disabled = current >= total;
+
+        fitPanelText(panel);
+      }
+
+      tvPanels.forEach(function (panel) {
+        var key = panel.getAttribute("data-panel");
+        if (key === "standby") return;
+        var prevBtn = panel.querySelector(".tv-prev-btn");
+        var nextBtn = panel.querySelector(".tv-next-btn");
+
+        if (prevBtn) {
+          prevBtn.addEventListener("click", function () {
+            panelPages[key] = (panelPages[key] || 1) - 1;
+            renderPanelPage(key);
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function () {
+            panelPages[key] = (panelPages[key] || 1) + 1;
+            renderPanelPage(key);
+          });
+        }
+
+        renderPanelPage(key);
+      });
+
+      function activateButton(key) {
+        activeKey = key;
+
+        floorBtns.forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-key") === key);
+        });
+
+        cableGroups.forEach(function (group) {
+          group.classList.toggle("is-active", group.getAttribute("data-cable") === key);
+        });
+
+        tvPanels.forEach(function (panel) {
+          panel.classList.toggle("is-active", panel.getAttribute("data-panel") === key);
+        });
+
+        if (key in panelPages) {
+          panelPages[key] = 1;
+          renderPanelPage(key);
+        }
+      }
+
+      floorBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activateButton(btn.getAttribute("data-key"));
+        });
+      });
+
+      function updateCablePaths() {
+        var stageRect = stage.getBoundingClientRect();
+        var tvRect = tv.getBoundingClientRect();
+        var stageW = stageRect.width || window.innerWidth;
+        var stageH = stageRect.height || window.innerHeight;
+        cableSvg.setAttribute("viewBox", "0 0 " + stageW + " " + stageH);
+
+        var tvCenterX = (tvRect.left + tvRect.width / 2) - stageRect.left;
+        var tvBottom = tvRect.bottom - stageRect.top;
+        var floorTop = stageH * WALL_RATIO;
+        var startOffsets = {
+          blue: -tvRect.width * 0.14,
+          yellow: 0,
+          red: tvRect.width * 0.14
+        };
+
+        floorBtns.forEach(function (btn) {
+          var key = btn.getAttribute("data-key");
+          var group = document.querySelector('.cable-group[data-cable="' + key + '"]');
+          if (!group) return;
+
+          var btnRect = btn.getBoundingClientRect();
+          var bx = (btnRect.left + btnRect.width / 2) - stageRect.left;
+          var by = (btnRect.top + btnRect.height / 2) - stageRect.top;
+          var sx = tvCenterX + (startOffsets[key] || 0);
+          var turnY = Math.max(tvBottom + 16, Math.min(by - 28, floorTop + (by - floorTop) * 0.32));
+
+          var d =
+            "M " + sx + " " + (tvBottom - 2) +
+            " L " + sx + " " + turnY +
+            " L " + bx + " " + turnY +
+            " L " + bx + " " + by;
+
+          var outline = group.querySelector(".cable-outline");
+          var core = group.querySelector(".cable-core");
+          if (outline) outline.setAttribute("d", d);
+          if (core) core.setAttribute("d", d);
+        });
+      }
+
+      // 取得角色腳部判定框（以舞台座標為基準）
+      function getScoutFootBox(cx, cy) {
+        var scoutHalfH = (scout.offsetHeight || 80) * 0.4;
+        var footCenterY = cy + scoutHalfH - 12;
+        var halfW = 16;
+        var halfH = 10;
+        return {
+          left: cx - halfW,
+          right: cx + halfW,
+          top: footCenterY - halfH,
+          bottom: footCenterY + halfH
+        };
+      }
+
+      // 檢查角色是否與任一實體按鈕碰撞
+      function collidesWithButtons(cx, cy) {
+        var stageRect = stage.getBoundingClientRect();
+        var foot = getScoutFootBox(cx, cy);
+
+        for (var i = 0; i < floorBtns.length; i++) {
+          var rect = floorBtns[i].getBoundingClientRect();
+          var btnLeft = rect.left - stageRect.left;
+          var btnRight = rect.right - stageRect.left;
+          var btnTop = rect.top - stageRect.top;
+          var btnBottom = (rect.bottom - stageRect.top) + 6; // 包含按鈕立體底座
+
+          if (
+            foot.right > btnLeft &&
+            foot.left < btnRight &&
+            foot.bottom > btnTop &&
+            foot.top < btnBottom
+          ) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function updateProximity() {
+        var stageRect = stage.getBoundingClientRect();
+        var scoutRect = scout.getBoundingClientRect();
+        var footX = (scoutRect.left + scoutRect.width / 2) - stageRect.left;
+        var footY = (scoutRect.bottom - stageRect.top) - 6;
+
+        var closestBtn = null;
+        var closestDist = Infinity;
+
+        floorBtns.forEach(function (btn) {
+          var btnRect = btn.getBoundingClientRect();
+          var bx = (btnRect.left + btnRect.width / 2) - stageRect.left;
+          var by = (btnRect.top + btnRect.height / 2) - stageRect.top;
+          var dist = Math.hypot(footX - bx, footY - by);
+
+          if (dist <= INTERACT_RADIUS && dist < closestDist) {
+            closestDist = dist;
+            closestBtn = btn;
+          }
+        });
+
+        nearKey = closestBtn ? closestBtn.getAttribute("data-key") : null;
+
+        floorBtns.forEach(function (btn) {
+          btn.classList.toggle("is-near", btn === closestBtn);
+        });
+
+        if (closestBtn) {
+          var rect = closestBtn.getBoundingClientRect();
+          promptEl.style.left = ((rect.left + rect.width / 2) - stageRect.left) + "px";
+          promptEl.style.top = ((rect.top - stageRect.top) - 10) + "px";
+          promptEl.classList.add("is-visible");
+        } else {
+          promptEl.classList.remove("is-visible");
+        }
+      }
+
+      function getBounds() {
+        var stageW = stage.clientWidth || window.innerWidth;
+        var stageH = stage.clientHeight || window.innerHeight;
+        var floorTop = stageH * WALL_RATIO;
+        var scoutHalfH = (scout.offsetHeight || 80) * 0.4;
+        return {
+          minX: 28,
+          maxX: Math.max(28, stageW - 28),
+          minY: Math.max(28, floorTop - scoutHalfH + 6),
+          maxY: Math.max(28, stageH - scoutHalfH - 4)
+        };
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // 童軍小人 WASD 移動控制（含按住 Shift 加速 + 實體按鈕碰撞 + 靠近按 F 互動）
+      var x = (stage.clientWidth || window.innerWidth) * 0.1;
+      var y = (stage.clientHeight || window.innerHeight) * 0.78;
+      var keys = { w: false, a: false, s: false, d: false, shift: false };
+      var lastTime = performance.now();
+
+      function applyScoutPos() {
+        var b = getBounds();
+        x = clamp(x, b.minX, b.maxX);
+        y = clamp(y, b.minY, b.maxY);
+        scout.style.left = x + "px";
+        scout.style.top = y + "px";
+      }
+
+      window.addEventListener("keydown", function (e) {
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+        var k = e.key ? e.key.toLowerCase() : "";
+
+        if (k === "f" && !e.repeat && nearKey) {
+          e.preventDefault();
+          activateButton(nearKey);
+          return;
+        }
+
+        if (k === "w" || k === "a" || k === "s" || k === "d") {
+          keys[k] = true;
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "w" || k === "a" || k === "s" || k === "d") keys[k] = false;
+      });
+
+      window.addEventListener("blur", function () {
+        keys.w = false;
+        keys.a = false;
+        keys.s = false;
+        keys.d = false;
+        keys.shift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      window.addEventListener("resize", function () {
+        applyScoutPos();
+        updateCablePaths();
+        updateProximity();
+        if (activeKey in panelPages) {
+          fitPanelText(document.querySelector('.tv-screen-panel[data-panel="' + activeKey + '"]'));
+        }
+      });
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        var dx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        var dy = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+        var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+        if (dx !== 0 || dy !== 0) {
+          var b = getBounds();
+          var prevX = x;
+          var prevY = y;
+
+          // 若不小心卡進按鈕內，允許玩家移動脫離，不會完全鎖死
+          var wasColliding = collidesWithButtons(x, y);
+
+          // X 軸獨立移動與碰撞偵測
+          var tryX = clamp(x + dx * activeSpeed * dt, b.minX, b.maxX);
+          if (wasColliding || !collidesWithButtons(tryX, y)) {
+            x = tryX;
+          }
+
+          // Y 軸獨立移動與碰撞偵測
+          var tryY = clamp(y + dy * activeSpeed * dt, b.minY, b.maxY);
+          if (wasColliding || !collidesWithButtons(x, tryY)) {
+            y = tryY;
+          }
+
+          if (x !== prevX || y !== prevY) {
+            applyScoutPos();
+            updateProximity();
+          }
+
+          if (!isNavigating && dx < 0 && x <= b.minX) {
+            isNavigating = true;
+            window.location.href = "word.html";
+            return;
+          }
+
+          if (dx < 0) scout.classList.add("face-left");
+          else if (dx > 0) scout.classList.remove("face-left");
+
+          scout.classList.add("is-walking");
+          scout.classList.toggle("is-running", keys.shift);
+        } else {
+          scout.classList.remove("is-walking", "is-running");
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      applyScoutPos();
+      updateCablePaths();
+      updateProximity();
+      window.addEventListener("load", function () {
+        applyScoutPos();
+        updateCablePaths();
+        updateProximity();
+        if (activeKey in panelPages) {
+          fitPanelText(document.querySelector('.tv-screen-panel[data-panel="' + activeKey + '"]'));
+        }
+      });
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

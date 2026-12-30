@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>羅伯特·貝登堡</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 消除垂直與水平滾輪，讓頁面剛好塞滿視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 長廊視窗等比例縮小為 80%，讓瀏覽器 100% 時呈現原本 80% 截圖的畫面 */
+    #corridor-viewport {
+      zoom: 0.8;
+      height: calc((100vh - 45px) / 0.8) !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 貝登堡紀念長廊 -->
+  <main id="corridor-viewport" class="corridor-viewport">
+    <div id="corridor-hint" class="stage-hint">方向鍵 / WASD 或點擊地板移動｜按住 Shift 加速｜點畫框或展牌看介紹</div>
+
+    <div id="corridor-world" class="corridor-world">
+      <div class="corridor-floor-lines"></div>
+      <div class="corridor-carpet"></div>
+      <div id="corridor-decor" class="corridor-decor" aria-hidden="true"></div>
+      <div id="click-marker" class="click-marker"></div>
+
+      <!-- 長廊最左側：返回營地木門 -->
+      <div id="corridor-door" class="corridor-door" role="button" tabindex="0" aria-label="返回首頁營地">
+        <div class="door-sign">← 返回營地</div>
+      </div>
+
+      <!-- 掛在牆上的羅伯特·貝登堡像素畫框 -->
+      <div id="bp-portrait" class="portrait-frame-wrap" role="button" tabindex="0" aria-label="羅伯特貝登堡像素肖像">
+        <div class="portrait-spotlight"></div>
+        <div class="portrait-frame">
+          <div class="portrait-mat">
+            <img
+              src="bp-pixel.jpg"
+              alt="羅伯特貝登堡像素肖像"
+              class="portrait-img"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            >
+            <div class="portrait-fallback">
+              請將上方生成的<br>像素肖像另存為<br>bp-pixel.jpg<br>並放於同資料夾
+            </div>
+          </div>
+        </div>
+        <div class="portrait-nameplate">羅伯特·貝登堡（1857–1941）</div>
+      </div>
+
+      <!-- 長廊最右側終點告示 -->
+      <a id="corridor-end-sign" href="whitewave.html" class="corridor-end-sign">
+        下一站<br>白浪島露營 →
+      </a>
+
+      <!-- 小童軍（起始在長廊最左側，與首頁同一隻角色） -->
+      <div id="scout-actor" class="scout-actor" aria-label="像素小童軍">
+        <div class="scout-shadow"></div>
+        <div class="scout-sprite">
+          <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+            <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+            <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+            <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+            <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+            <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <g class="arm-left">
+              <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <g class="arm-right">
+              <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+            <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+            <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+            <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+            <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+            <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+            <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+            <g class="leg-left">
+              <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+            <g class="leg-right">
+              <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部長廊進度條 -->
+    <div class="corridor-progress-wrap">
+      <span>起點</span>
+      <div class="corridor-progress-track">
+        <div id="corridor-progress-fill" class="corridor-progress-fill"></div>
+      </div>
+      <span>展廊終點</span>
+    </div>
+
+    <!-- 畫框／展牌詳細介紹彈窗 -->
+    <div id="gallery-modal" class="gallery-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+      <div class="gallery-modal-card">
+        <div class="gallery-modal-head">
+          <h2 id="gallery-modal-title" class="gallery-modal-title">羅伯特·貝登堡</h2>
+          <button id="gallery-modal-close" type="button" class="gallery-modal-close" aria-label="關閉">×</button>
+        </div>
+        <div id="gallery-modal-img-box" class="gallery-modal-img-box">
+          <img src="bp-pixel.jpg" alt="羅伯特貝登堡像素肖像" onerror="this.parentElement.style.display='none';">
+        </div>
+        <div id="gallery-modal-meta" class="gallery-modal-meta"></div>
+        <p id="gallery-modal-body" class="gallery-modal-body"></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script>
+    (function () {
+      function initCorridor() {
+        var viewport = document.getElementById("corridor-viewport");
+        var world = document.getElementById("corridor-world");
+        var decorLayer = document.getElementById("corridor-decor");
+        var scout = document.getElementById("scout-actor");
+        var marker = document.getElementById("click-marker");
+        var portrait = document.getElementById("bp-portrait");
+        var door = document.getElementById("corridor-door");
+        var endSign = document.getElementById("corridor-end-sign");
+        var hint = document.getElementById("corridor-hint");
+        var progressFill = document.getElementById("corridor-progress-fill");
+        var modal = document.getElementById("gallery-modal");
+        var modalTitle = document.getElementById("gallery-modal-title");
+        var modalMeta = document.getElementById("gallery-modal-meta");
+        var modalBody = document.getElementById("gallery-modal-body");
+        var modalImgBox = document.getElementById("gallery-modal-img-box");
+        var modalClose = document.getElementById("gallery-modal-close");
+
+        if (!viewport || !world || !scout) return;
+
+        var WORLD_WIDTH = 2160;
+        var SPEED = 230;
+        var SPRINT_MULTIPLIER = 1.8;
+        var PAD_X = 48;
+        var EXIT_RIGHT_X = WORLD_WIDTH - PAD_X - 16;
+        var ZOOM_SCALE = 0.8;
+        var isLeaving = false;
+
+        world.style.width = WORLD_WIDTH + "px";
+
+        var DEFAULT_HINT = "方向鍵 / WASD 或點擊地板移動｜按住 Shift 加速｜點畫框或展牌看介紹";
+        var SPRINT_HINT = "⚡ 加速中（放開 Shift 恢復步行）";
+        if (hint) hint.textContent = DEFAULT_HINT;
+
+        // 展品資料（牆面貝登堡像素肖像 + 5 面生平展牌）
+        var EXHIBITS = {
+          portrait: {
+            x: 380,
+            meta: "1857–1941｜紀念館典藏肖像",
+            title: "羅伯特·貝登堡",
+            body: "世界童軍運動創始人\n全名 Robert Stephenson Smyth Baden-Powell。\n這幅肖像呈現了他標誌性的寬邊童軍帽、領巾與勳章制服形象。",
+            showPortrait: true
+          },
+          birth: {
+            x: 680,
+            year: "1857",
+            title: "誕生於倫敦",
+            sub: "點擊查看",
+            meta: "1857 年 2 月 22 日｜倫敦帕丁頓",
+            body: "貝登堡出生於英國倫敦帕丁頓\n幼年時父親便辭世，由母親撫養長大。\n他從小熱愛戶外活動、音樂、大自然及演戲\n假日期間，他會與兄弟們搭乘遊艇或划獨木舟探險\n也喜歡在學校的密林中玩耍、躲避教師及打獵"
+          },
+          mafeking: {
+            x: 980,
+            year: "1876–1910",
+            title: "軍事生涯",
+            sub: "點擊查看",
+            meta: "1899–1900 年｜南非梅富根",
+            body: "貝登堡曾在戰爭中指揮部隊進行偵察\n並結識美國斥候伯納姆\n伯納姆向貝登堡講述美國舊西部的故事，並介紹野外生活技能\n數年後，貝登堡將過去講授軍事偵察的內容彙整成《警探術》一書\n成為童軍發展的重要基礎。"
+          },
+          brownsea: {
+            x: 1280,
+            year: "1907",
+            title: "白浪島實驗營",
+            sub: "點擊查看",
+            meta: "1907 年 8 月｜英國白浪島",
+            body: "貝登堡舉辦了一場實驗性露營\n聚集約 20 名來自不同背景的少年\n實際測試小隊制度、觀察追蹤、搭營與團隊合作等訓練方式\n被公認為世界童軍運動的起點。"
+          },
+          book: {
+            x: 1580,
+            year: "1908–1910",
+            title: "《童軍警探》",
+            sub: "點擊查看",
+            meta: "1908 年出版",
+            body: "1908年，貝登堡決定改寫他的軍事著作，轉變成適合青少年的書\n《Scouting for Boys》（童軍警探）出版後\n各地少年紛紛自發組成童軍小隊，迅速掀起全球風潮。\n本書被宣稱是20世紀第4暢銷的書。"
+          },
+          chief: {
+            x: 1880,
+            year: "1920",
+            title: "世界童軍總領袖",
+            sub: "點擊查看",
+            meta: "1920 年｜第一屆世界大露營",
+            body: "1920 年於倫敦舉辦第一屆世界童軍大露營\n各國童軍一致推舉貝登堡為「世界童軍總領袖」。\n他與夫人奧拉夫同於 2 月 22 日出生，後世將此日定為創始人日。"
+          }
+        };
+
+        var PLAQUE_ORDER = ["birth", "mafeking", "brownsea", "book", "chief"];
+
+        // 動態產生長廊窗戶、壁燈與 5 面歷史展牌
+        function buildDecorAndPlaques() {
+          if (decorLayer) {
+            decorLayer.innerHTML = "";
+            [200, 530, 830, 1130, 1430, 1730].forEach(function (wx) {
+              var win = document.createElement("div");
+              win.className = "gallery-window";
+              win.style.left = (wx - 46) + "px";
+              decorLayer.appendChild(win);
+            });
+            [680, 980, 1280, 1580, 1880].forEach(function (lx) {
+              var sc = document.createElement("div");
+              sc.className = "gallery-sconce";
+              sc.style.left = lx + "px";
+              sc.innerHTML =
+                '<div class="gallery-sconce-glow"></div>' +
+                '<div class="gallery-sconce-lamp"></div>' +
+                '<div class="gallery-sconce-base"></div>';
+              decorLayer.appendChild(sc);
+            });
+          }
+
+          PLAQUE_ORDER.forEach(function (key) {
+            var ex = EXHIBITS[key];
+            var el = document.createElement("div");
+            el.className = "gallery-plaque";
+            el.dataset.exhibitId = key;
+            el.style.left = ex.x + "px";
+            el.setAttribute("role", "button");
+            el.setAttribute("tabindex", "0");
+            el.innerHTML =
+              '<span class="plaque-year">' + ex.year + "</span>" +
+              '<p class="plaque-title">' + ex.title + "</p>" +
+              '<p class="plaque-sub">▸ ' + ex.sub + "</p>";
+            el.addEventListener("click", function (e) {
+              e.stopPropagation();
+              walkTo(ex.x, getDefaultFloorY(), function () {
+                openExhibitModal(key);
+              }, false);
+            });
+            world.appendChild(el);
+          });
+        }
+
+        function openExhibitModal(key) {
+          var ex = EXHIBITS[key];
+          if (!ex || !modal) return;
+          modalTitle.textContent = ex.title;
+          modalMeta.textContent = ex.meta;
+          modalBody.textContent = ex.body;
+          if (modalImgBox) {
+            modalImgBox.classList.toggle("visible", Boolean(ex.showPortrait));
+          }
+          modal.classList.add("visible");
+        }
+
+        function closeModal() {
+          if (modal) modal.classList.remove("visible");
+        }
+
+        if (modalClose) modalClose.addEventListener("click", closeModal);
+        if (modal) {
+          modal.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (e.target === modal) closeModal();
+          });
+        }
+
+        // 移動與橫向鏡頭捲動狀態
+        var currentX = 110;
+        var currentY = 0;
+        var targetX = 110;
+        var targetY = 0;
+        var camX = 0;
+        var moving = false;
+        var lastTime = 0;
+        var rafId = null;
+        var pendingAction = null;
+        var keys = { up: false, down: false, left: false, right: false, shift: false };
+
+        function clamp(val, min, max) {
+          return Math.max(min, Math.min(max, val));
+        }
+
+        function getViewportSize() {
+          return {
+            w: viewport.clientWidth || window.innerWidth,
+            h: viewport.clientHeight || 560
+          };
+        }
+
+        function getFloorBounds() {
+          var vp = getViewportSize();
+          var minY = Math.round(vp.h * 0.72);
+          var maxY = Math.max(minY + 30, Math.round(vp.h * 0.90));
+          return { minY: minY, maxY: maxY };
+        }
+
+        function getDefaultFloorY() {
+          var fb = getFloorBounds();
+          return Math.round((fb.minY + fb.maxY) / 2);
+        }
+
+        function updateCamera() {
+          var vp = getViewportSize();
+          var maxCam = Math.max(0, WORLD_WIDTH - vp.w);
+          camX = clamp(currentX - vp.w * 0.36, 0, maxCam);
+          world.style.transform = "translateX(" + (-Math.round(camX)) + "px)";
+
+          if (progressFill) {
+            var pct = Math.round(((currentX - PAD_X) / (WORLD_WIDTH - PAD_X * 2)) * 100);
+            progressFill.style.width = clamp(pct, 0, 100) + "%";
+          }
+        }
+
+        function updateProximityHighlight() {
+          if (portrait) {
+            portrait.classList.toggle("is-active", Math.abs(currentX - EXHIBITS.portrait.x) <= 95);
+          }
+          document.querySelectorAll(".gallery-plaque").forEach(function (el) {
+            var ex = EXHIBITS[el.dataset.exhibitId];
+            if (!ex) return;
+            el.classList.toggle("is-active", Math.abs(currentX - ex.x) <= 90);
+          });
+        }
+
+        function updateSprintUI(isMovingNow) {
+          var sprinting = isMovingNow && keys.shift;
+          scout.classList.toggle("is-running", sprinting);
+          if (hint) {
+            hint.textContent = sprinting ? SPRINT_HINT : DEFAULT_HINT;
+            hint.classList.toggle("is-sprinting", sprinting);
+          }
+        }
+
+        function render() {
+          scout.style.left = Math.round(currentX) + "px";
+          scout.style.top = Math.round(currentY) + "px";
+          scout.style.zIndex = Math.round(currentY);
+          updateCamera();
+          updateProximityHighlight();
+        }
+
+        function goToWhitewave() {
+          if (isLeaving) return;
+          isLeaving = true;
+          window.location.href = "whitewave.html";
+        }
+
+        function checkRightEdgeExit() {
+          if (!isLeaving && currentX >= EXIT_RIGHT_X) {
+            goToWhitewave();
+            return true;
+          }
+          return false;
+        }
+
+        function ensureLoop() {
+          if (rafId !== null) return;
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+          var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+          lastTime = now;
+          var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+          var fb = getFloorBounds();
+
+          var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+
+          if (kx !== 0 || ky !== 0) {
+            if (moving) {
+              moving = false;
+              pendingAction = null;
+              if (marker) marker.classList.remove("visible");
+            }
+            var len = Math.hypot(kx, ky);
+            currentX = clamp(currentX + (kx / len) * activeSpeed * dt, PAD_X, WORLD_WIDTH - PAD_X);
+            currentY = clamp(currentY + (ky / len) * activeSpeed * dt, fb.minY, fb.maxY);
+
+            if (kx < 0) scout.classList.add("face-left");
+            else if (kx > 0) scout.classList.remove("face-left");
+
+            scout.classList.add("is-walking");
+            updateSprintUI(true);
+            render();
+            if (checkRightEdgeExit()) {
+              rafId = null;
+              return;
+            }
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          if (moving) {
+            var dx = targetX - currentX;
+            var dy = targetY - currentY;
+            var dist = Math.hypot(dx, dy);
+            var maxMove = activeSpeed * dt;
+
+            if (dist <= maxMove) {
+              currentX = targetX;
+              currentY = targetY;
+              moving = false;
+              scout.classList.remove("is-walking");
+              updateSprintUI(false);
+              if (marker) marker.classList.remove("visible");
+              render();
+              if (checkRightEdgeExit()) {
+                rafId = null;
+                return;
+              }
+              if (typeof pendingAction === "function") {
+                var act = pendingAction;
+                pendingAction = null;
+                act();
+              }
+              rafId = null;
+              return;
+            }
+
+            currentX = clamp(currentX + (dx / dist) * maxMove, PAD_X, WORLD_WIDTH - PAD_X);
+            currentY = clamp(currentY + (dy / dist) * maxMove, fb.minY, fb.maxY);
+            scout.classList.add("is-walking");
+            updateSprintUI(true);
+            render();
+            if (checkRightEdgeExit()) {
+              rafId = null;
+              return;
+            }
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          scout.classList.remove("is-walking");
+          updateSprintUI(false);
+          rafId = null;
+        }
+
+        function walkTo(rawX, rawY, onArrive, showMarker) {
+          var fb = getFloorBounds();
+          targetX = clamp(rawX, PAD_X, WORLD_WIDTH - PAD_X);
+          targetY = clamp(rawY, fb.minY, fb.maxY);
+          pendingAction = onArrive || null;
+
+          if (targetX < currentX - 2) scout.classList.add("face-left");
+          else if (targetX > currentX + 2) scout.classList.remove("face-left");
+
+          if (Math.hypot(targetX - currentX, targetY - currentY) <= 8) {
+            moving = false;
+            scout.classList.remove("is-walking");
+            updateSprintUI(false);
+            if (marker) marker.classList.remove("visible");
+            if (typeof pendingAction === "function") {
+              var act = pendingAction;
+              pendingAction = null;
+              act();
+            }
+            return;
+          }
+
+          if (marker && showMarker) {
+            marker.style.left = targetX + "px";
+            marker.style.top = targetY + "px";
+            marker.classList.add("visible");
+          } else if (marker) {
+            marker.classList.remove("visible");
+          }
+
+          moving = true;
+          scout.classList.add("is-walking");
+          ensureLoop();
+        }
+
+        function interactNearest() {
+          if (Math.abs(currentX - 58) <= 80) {
+            window.location.href = "index.html";
+            return;
+          }
+          var bestKey = null;
+          var bestDist = Infinity;
+          Object.keys(EXHIBITS).forEach(function (k) {
+            var d = Math.abs(currentX - EXHIBITS[k].x);
+            if (d < bestDist) {
+              bestDist = d;
+              bestKey = k;
+            }
+          });
+          if (bestKey && bestDist <= 105) {
+            openExhibitModal(bestKey);
+          }
+        }
+
+        function getDirectionKey(e) {
+          var k = e.key ? e.key.toLowerCase() : "";
+          if (k === "arrowup" || k === "up" || k === "w") return "up";
+          if (k === "arrowdown" || k === "down" || k === "s") return "down";
+          if (k === "arrowleft" || k === "left" || k === "a") return "left";
+          if (k === "arrowright" || k === "right" || k === "d") return "right";
+          return null;
+        }
+
+        function isInUI(target) {
+          if (!target || !target.closest) return false;
+          return Boolean(target.closest("input, textarea, select, [contenteditable='true'], #site-navbar"));
+        }
+
+        window.addEventListener("keydown", function (e) {
+          keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (isInUI(e.target)) return;
+
+          if (e.key === "Escape") {
+            closeModal();
+            return;
+          }
+          if (modal && modal.classList.contains("visible")) return;
+
+          var dir = getDirectionKey(e);
+          if (dir) {
+            e.preventDefault();
+            keys[dir] = true;
+            ensureLoop();
+            return;
+          }
+          if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") {
+            if (e.repeat) return;
+            if (e.target && e.target.closest && e.target.closest("a, button")) return;
+            e.preventDefault();
+            interactNearest();
+          }
+        });
+
+        window.addEventListener("keyup", function (e) {
+          if (e.key === "Shift") keys.shift = false;
+          else keys.shift = Boolean(e.shiftKey);
+          var dir = getDirectionKey(e);
+          if (dir) keys[dir] = false;
+          if (!keys.shift) updateSprintUI(moving || keys.up || keys.down || keys.left || keys.right);
+        });
+
+        window.addEventListener("blur", function () {
+          keys.up = false;
+          keys.down = false;
+          keys.left = false;
+          keys.right = false;
+          keys.shift = false;
+          updateSprintUI(false);
+        });
+
+        // 點擊長廊地板移動（自動換算 zoom: 0.8 縮放與鏡頭捲動偏移 camX）
+        viewport.addEventListener("click", function (e) {
+          if (modal && modal.classList.contains("visible")) return;
+          var rect = viewport.getBoundingClientRect();
+          walkTo((e.clientX - rect.left) / ZOOM_SCALE + camX, (e.clientY - rect.top) / ZOOM_SCALE, null, true);
+        });
+
+        if (portrait) {
+          portrait.addEventListener("click", function (e) {
+            e.stopPropagation();
+            walkTo(EXHIBITS.portrait.x, getDefaultFloorY(), function () {
+              openExhibitModal("portrait");
+            }, false);
+          });
+        }
+
+        if (door) {
+          door.addEventListener("click", function (e) {
+            e.stopPropagation();
+            walkTo(78, getDefaultFloorY(), function () {
+              window.location.href = "index.html";
+            }, false);
+          });
+        }
+
+        if (endSign) {
+          endSign.addEventListener("click", function (e) {
+            e.stopPropagation();
+          });
+        }
+
+        window.addEventListener("resize", function () {
+          var fb = getFloorBounds();
+          currentY = clamp(currentY, fb.minY, fb.maxY);
+          targetY = clamp(targetY, fb.minY, fb.maxY);
+          render();
+        });
+
+        buildDecorAndPlaques();
+        currentX = 110;
+        currentY = getDefaultFloorY();
+        targetX = currentX;
+        targetY = currentY;
+        render();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initCorridor);
+      } else {
+        initCorridor();
+      }
+    })();
+  </script>
+</body>
+</html>

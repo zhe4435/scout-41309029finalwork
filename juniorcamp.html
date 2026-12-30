@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全國中小學童軍大露營</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    :root {
+      /* 參考 color.png 的主配色 */
+      --blue-light: #DCE5F5;
+      --blue-mid:   #AEC2E6;
+      --blue-deep:  #82A3D9;
+      --slate-light:#D8E0E8;
+      --slate-mid:  #A8B7C9;
+      --slate-deep: #7E91AB;
+      --gray-light: #D5D4D2;
+      --gray-mid:   #ACA9A6;
+      --gray-deep:  #76706E;
+      --pixel-ink:  #1F2D4A;
+
+      /* 低飽和度配色 */
+      --sky-color:   var(--blue-light);
+      --path-top:    #C9B49C;
+      --path-mid:    #9C826E;
+      --path-dark:   #7A6454;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--sky-color);
+      color: var(--pixel-ink);
+      image-rendering: pixelated;
+    }
+
+    #site-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 9990;
+    }
+
+    /* 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 滿版側面視角視窗（鎖定高度，並預設縮小為 80% 比例，配合 45px 導覽列） */
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: calc((100vh - 45px) / 0.8);
+      overflow: hidden;
+      background-color: var(--sky-color);
+      zoom: 0.8;
+    }
+
+    /* 世界容器 */
+    .stage-world {
+      position: relative;
+      width: 100%;
+      min-width: 100%;
+      height: 100%;
+    }
+
+    /* 上方天空中央的飄浮名牌 */
+    .floating-title-plate {
+      position: absolute;
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 10px 28px;
+      background-color: var(--slate-light);
+      border: 4px solid var(--pixel-ink);
+      box-shadow: 0 6px 0 var(--pixel-ink);
+      color: var(--pixel-ink);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: plate-float 3s ease-in-out infinite;
+    }
+
+    @keyframes plate-float {
+      0%, 100% { transform: translate(-50%, 0); }
+      50%      { transform: translate(-50%, -8px); }
+    }
+	  
+	  /* 名牌被頭頂時往上推擠彈跳一下 */
+    .floating-title-plate.is-hit {
+      animation: plate-bump 0.26s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes plate-bump {
+      0%   { margin-top: 0; }
+      40%  { margin-top: -18px; }
+      100% { margin-top: 0; }
+    }
+
+    /* 方塊與左右延伸磚頭的定位列（橫跨整個畫面） */
+    .blocks-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 205px; /* 地板 84px + 方塊高 68px => 頂面位於 273px（相對地面 189px） */
+      width: 100%;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* 並排的整排方塊與磚頭（緊鄰排列，延伸到最兩端） */
+    .question-blocks {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+    }
+
+    .q-block {
+      flex: 0 0 160px;
+      width: 160px;
+      height: 68px;
+      background-color: var(--slate-light);
+      border: 5px solid var(--pixel-ink);
+      margin-left: -5px; /* 讓邊框共用，看起來像緊密並排 */
+      box-shadow:
+        inset 0 -6px 0 var(--slate-mid),
+        0 5px 0 rgba(31, 45, 74, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--pixel-ink);
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .q-block.is-hit {
+      animation: block-bump 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    .q-block.is-active {
+      background-color: var(--blue-mid);
+    }
+
+    /* 兩側延伸的像素磚頭（低飽和磚棕配色，貼合整體視覺） */
+    .brick-block {
+      position: relative;
+      flex: 0 0 68px;
+      width: 68px;
+      height: 68px;
+      margin-left: -5px;
+      background-color: #B87B56;
+      border: 5px solid var(--pixel-ink);
+      box-shadow:
+        inset 0 4px 0 #D9A684,
+        inset 0 -5px 0 #8A5437,
+        0 5px 0 rgba(31, 45, 74, 0.22);
+      background-image:
+        linear-gradient(to bottom, transparent 19px, var(--pixel-ink) 19px, var(--pixel-ink) 23px, transparent 23px, transparent 41px, var(--pixel-ink) 41px, var(--pixel-ink) 45px, transparent 45px),
+        linear-gradient(to right, transparent 28px, var(--pixel-ink) 28px, var(--pixel-ink) 32px, transparent 32px);
+      background-size: 100% 100%, 100% 20px;
+      background-repeat: no-repeat, no-repeat;
+      background-position: 0 0, 0 22px;
+      transition: opacity 0.1s ease;
+    }
+
+    .brick-block.is-hit {
+      animation: block-bump 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    /* 第一次撞擊：些微龜裂 */
+    .brick-block.is-cracked::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M7 2h1v3h1v2H8v2h2v2H9v3H8v-2H7v-2H6V8h1V6H5V5h2V2z' fill='%231F2D4A'/%3E%3Cpath d='M10 3h1v2h2v1h-2v1h-1V3z M3 9h2v1H4v2H3V9z' fill='%231F2D4A'/%3E%3C/svg%3E");
+      background-size: cover;
+      opacity: 0.9;
+    }
+
+    /* 第二次撞擊：碎掉消失（保留原寬度不讓旁邊方塊位移） */
+    .brick-block.is-broken {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 磚頭碎裂飛散的小碎片 */
+    .brick-shard {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background-color: #B87B56;
+      border: 3px solid var(--pixel-ink);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    @keyframes block-bump {
+      0%   { transform: translateY(0); }
+      40%  { transform: translateY(-16px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* 漂浮文字泡泡群組容器（往下貼近方塊，避免碰到上方名牌） */
+    .float-bubble-group {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      width: min(96%, 1360px);
+      max-height: calc((100vh / 0.8) - 455px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 28px) scale(0.4);
+      transform-origin: center bottom;
+      transition:
+        opacity 0.25s ease,
+        transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+      z-index: 8;
+    }
+
+    .float-bubble-group.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* 三個並排泡泡的版面（等高伸展） */
+    .bubbles-row {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 16px;
+      width: 100%;
+    }
+
+    /* 文字量較少的精簡版泡泡列（依內容自然收窄並置中，不撐滿整個畫面） */
+    .bubbles-row.is-compact {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      align-items: center;
+      gap: 45px; /* 稍微拉開間距，避免中間放大後碰到左右兩個泡泡 */
+    }
+
+    /* 單一漂浮文字泡泡 */
+    .bubble-card {
+      position: relative;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px;
+      background-color: #FFFFFF;
+      border: 5px solid var(--pixel-ink);
+      box-shadow:
+        inset 0 -5px 0 var(--gray-light),
+        0 6px 0 rgba(31, 45, 74, 0.22);
+      color: var(--pixel-ink);
+      text-align: left;
+    }
+
+    .bubbles-row.is-compact .bubble-card {
+      flex: 0 0 auto;
+      padding: 10px 18px;
+      text-align: center;
+    }
+
+    .bubbles-row.is-compact .bubble-body {
+      text-align: center;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: nowrap;
+    }
+
+    /* 重點泡泡（一般版） */
+    .bubble-card.is-featured {
+      flex: 1.3 1 0;
+      align-self: center;
+      padding: 16px 22px;
+      background-color: #F4F8FF;
+      box-shadow:
+        inset 0 -6px 0 var(--blue-mid),
+        0 8px 0 rgba(31, 45, 74, 0.25);
+    }
+
+    /* 精簡版的 2027 年重點泡泡：真正等比例放大 */
+    .bubbles-row.is-compact .bubble-card.is-featured {
+      flex: 0 0 auto;
+      padding: 10px 22px;           /* 跟左右一樣的基準內距 */
+      transform: scale(1.3);        /* 關鍵：寬、高、字體、邊框等比例放大 1.3 倍 */
+      transform-origin: center center;
+      z-index: 2;                   /* 確保在最上層不被遮住 */
+    }
+
+    .bubble-card.is-featured .bubble-title {
+      font-size: 20px;
+      border-bottom-color: var(--blue-deep);
+    }
+
+    .bubble-card.is-featured .bubble-body {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .bubble-title {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding-bottom: 5px;
+      margin: 0 0 6px 0;
+      border-bottom: 3px solid var(--slate-deep);
+    }
+
+    .bubble-body {
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: left;
+      margin: 0;
+    }
+
+    .bubble-body p {
+      margin: 0 0 3px 0;
+    }
+
+    .bubble-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .photo-progress-track {
+      flex-shrink: 0;       /* 關鍵：強制進度條不被大照片壓扁 */
+      width: 100%;
+      min-width: 240px;
+      height: 10px;
+      margin-top: 12px;
+      background-color: var(--slate-light);
+      border: 2px solid var(--pixel-ink);
+      overflow: hidden;
+    }
+    .photo-progress-fill {
+      width: 0%;
+      height: 100%;
+      background-color: var(--blue-deep);
+      transform-origin: left center;
+    }
+
+    @keyframes photo-progress-run {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+
+    .photo-nav-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--slate-light);
+      border: 3px solid var(--pixel-ink);
+      color: var(--pixel-ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .photo-nav-btn:hover {
+      background-color: var(--blue-mid);
+    }
+
+    /* ===== 全螢幕照片放大輪播視窗（Lightbox） ===== */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(31, 45, 74, 0.82);
+      padding: 24px;
+      image-rendering: auto;
+    }
+
+    .photo-lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 94vw;
+      max-height: 92vh;
+      padding: 16px 20px 18px;
+      background-color: #FFFFFF;
+      border: 6px solid var(--pixel-ink);
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .lightbox-close-btn {
+      position: absolute;
+      top: -16px;
+      right: -16px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      background-color: var(--slate-light);
+      border: 4px solid var(--pixel-ink);
+      color: var(--pixel-ink);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-close-btn:hover {
+      background-color: var(--blue-mid);
+    }
+
+    .lightbox-img {
+      display: block;
+      max-width: 88vw;
+      max-height: 68vh;     /* 稍微降低上限，保留充足空間給進度條與按鈕 */
+      min-height: 0;        /* 關鍵：允許 flex 優先縮放圖片而不是壓扁進度條 */
+      width: auto;
+      height: auto;
+      flex: 1 1 auto;
+      object-fit: contain;
+      border: 3px solid var(--slate-deep);
+      background-color: #F8FAFC;
+      image-rendering: auto;
+    }
+
+    .lightbox-footer {
+      flex-shrink: 0;       /* 關鍵：強制底部按鈕與頁碼也不被壓扁 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--pixel-ink);
+    }
+
+    /* 底部像素小徑（地板） */
+    .pixel-path {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 84px;
+      background-color: var(--path-mid);
+      border-top: 6px solid var(--pixel-ink);
+      background-image:
+        linear-gradient(to bottom, var(--path-top) 0px, var(--path-top) 10px, transparent 10px),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 44px,
+          var(--pixel-ink) 44px,
+          var(--pixel-ink) 48px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 28px,
+          var(--path-dark) 28px,
+          var(--path-dark) 32px
+        );
+      box-shadow: inset 0 -8px 0 var(--path-dark);
+      z-index: 3;
+    }
+
+    /* 像素小童軍（站在小徑上） */
+    .scout-actor {
+      position: absolute;
+      left: 72px;
+      bottom: 84px;
+      width: 64px;
+      height: 80px;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .scout-actor.face-left svg {
+      transform: scaleX(-1);
+    }
+
+    .scout-actor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scout-actor .arm-left,
+    .scout-actor .arm-right,
+    .scout-actor .leg-left,
+    .scout-actor .leg-right {
+      transform-box: fill-box;
+      transform-origin: center top;
+    }
+
+    .scout-actor.is-walking .arm-left {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .arm-right {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .leg-left {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .scout-actor.is-walking .leg-right {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+
+    .scout-actor.is-walking.is-running .arm-left,
+    .scout-actor.is-walking.is-running .arm-right,
+    .scout-actor.is-walking.is-running .leg-left,
+    .scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s;
+    }
+
+    @keyframes walk-swing-a {
+      0%   { transform: translateX(-1px); }
+      50%  { transform: translateX(1px); }
+      100% { transform: translateX(-1px); }
+    }
+
+    @keyframes walk-swing-b {
+      0%   { transform: translateX(1px); }
+      50%  { transform: translateX(-1px); }
+      100% { transform: translateX(1px); }
+    }
+	  /* 右上角成就解鎖提示框 */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 滿版側面視角舞台 -->
+  <main id="stage-viewport" class="stage-viewport">
+    <div id="stage-world" class="stage-world">
+      <!-- 天空中央的飄浮名牌 -->
+      <div class="floating-title-plate">全國國中童軍大露營</div>
+
+      <!-- 四個可頭頂的方塊、兩側延伸磚頭與漂浮文字泡泡群組 -->
+      <section id="blocks-stage" class="blocks-stage" aria-label="國中大露營互動方塊">
+        <div id="float-bubble" class="float-bubble-group" role="status" aria-live="polite"></div>
+
+        <div id="question-blocks" class="question-blocks">
+          <div class="q-block" data-key="feature">活動定位與特色</div>
+          <div class="q-block" data-key="signup">參加與報名重點</div>
+          <div class="q-block" data-key="info">近期舉辦資訊</div>
+          <div class="q-block" data-key="photos">活動照片</div>
+        </div>
+      </section>
+
+      <!-- 底部像素小徑 -->
+      <div id="pixel-path" class="pixel-path" aria-hidden="true"></div>
+
+      <!-- 像素小童軍（含胸前小隊徽章） -->
+      <div id="scout-actor" class="scout-actor" aria-label="像素小童軍">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 別在胸口的五瓣小花徽章 -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+	
+	<!-- 右上角成就解鎖提示框（像素旗子圖示） -->
+  <!-- 右上角成就解鎖提示框（共用：可顯示旗子或磚塊圖示） -->
+  <div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+    <div id="ach-toast-icon" class="ach-toast-icon" aria-hidden="true"></div>
+    <div class="ach-toast-text">
+      <span class="ach-toast-label">獲得成就</span>
+      <span id="ach-toast-name" class="ach-toast-name">登高望遠</span>
+    </div>
+  </div>
+
+  <!-- 全螢幕照片放大輪播視窗 -->
+  <div id="photo-lightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="放大檢視活動照片輪播">
+    <div class="lightbox-panel">
+      <button type="button" id="lightbox-close-btn" class="lightbox-close-btn" aria-label="關閉放大檢視">×</button>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="放大的活動照片">
+      <div class="photo-progress-track" aria-hidden="true">
+        <div class="photo-progress-fill" id="lightbox-progress-fill"></div>
+      </div>
+      <div class="lightbox-footer">
+        <button type="button" class="photo-nav-btn" id="lightbox-prev-btn" aria-label="上一張">‹</button>
+        <span id="lightbox-counter"></span>
+        <button type="button" class="photo-nav-btn" id="lightbox-next-btn" aria-label="下一張">›</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      var viewport = document.getElementById("stage-viewport");
+      var world = document.getElementById("stage-world");
+      var scout = document.getElementById("scout-actor");
+      var blocksStage = document.getElementById("blocks-stage");
+      var blocksRow = document.getElementById("question-blocks");
+      var bubble = document.getElementById("float-bubble");
+      var blockEls = Array.prototype.slice.call(document.querySelectorAll(".q-block"));
+
+      var lightbox = document.getElementById("photo-lightbox");
+      var lightboxImg = document.getElementById("lightbox-img");
+      var lightboxCounter = document.getElementById("lightbox-counter");
+      var lightboxProgressFill = document.getElementById("lightbox-progress-fill");
+      var lightboxCloseBtn = document.getElementById("lightbox-close-btn");
+      var lightboxPrevBtn = document.getElementById("lightbox-prev-btn");
+      var lightboxNextBtn = document.getElementById("lightbox-next-btn");
+
+      if (!viewport || !world || !scout || !blocksStage || !blocksRow || !bubble) return;
+
+      // ===== 活動照片輪播設定（不分年份，直接輪播 5 張照片） =====
+      var PHOTO_BASE_PATH = "images/";
+      var PHOTO_FILES = [
+        "junior001.jpg",
+        "junior002.jpg",
+        "junior003.jpg",
+        "junior004.jpg",
+        "junior005.jpg"
+      ];
+      var PHOTO_INTERVAL_MS = 3500;
+
+      var PHOTO_ITEMS = PHOTO_FILES.map(function (name) {
+        return {
+          name: name,
+          src: PHOTO_BASE_PATH + name
+        };
+      });
+
+      var currentPhotoIndex = 0;
+      var photoTimer = null;
+      var isLightboxOpen = false;
+
+      function restartProgressBar() {
+        if (!lightboxProgressFill) return;
+        lightboxProgressFill.style.animation = "none";
+        void lightboxProgressFill.offsetWidth;
+        lightboxProgressFill.style.animation = "photo-progress-run " + PHOTO_INTERVAL_MS + "ms linear forwards";
+      }
+
+      function stopPhotoTimer() {
+        if (photoTimer) {
+          clearInterval(photoTimer);
+          photoTimer = null;
+        }
+        if (lightboxProgressFill) lightboxProgressFill.style.animationPlayState = "paused";
+      }
+
+      function startPhotoTimer() {
+        stopPhotoTimer();
+        if (!isLightboxOpen) return;
+        restartProgressBar();
+        if (lightboxProgressFill) lightboxProgressFill.style.animationPlayState = "running";
+        photoTimer = setInterval(function () {
+          stepPhoto(1);
+          restartProgressBar();
+        }, PHOTO_INTERVAL_MS);
+      }
+
+      function updatePhotoView() {
+        var item = PHOTO_ITEMS[currentPhotoIndex];
+        var counterText = (currentPhotoIndex + 1) + " / " + PHOTO_ITEMS.length;
+
+        if (lightboxImg) {
+          lightboxImg.src = item.src;
+          lightboxImg.alt = "全國國中童軍大露營放大照片";
+        }
+        if (lightboxCounter) {
+          lightboxCounter.textContent = counterText;
+        }
+      }
+
+      function openLightbox() {
+        if (!lightbox || !lightboxImg) return;
+        // 隱藏原本的文字泡泡
+        bubble.classList.remove("is-visible");
+        blockEls.forEach(function (el) { el.classList.remove("is-active"); });
+        activeBlockKey = null;
+
+        isLightboxOpen = true;
+        currentPhotoIndex = 0;
+        updatePhotoView();
+        lightbox.classList.add("is-open");
+        startPhotoTimer();
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        isLightboxOpen = false;
+        stopPhotoTimer();
+        lightbox.classList.remove("is-open");
+      }
+
+      function stepPhoto(delta) {
+        currentPhotoIndex = (currentPhotoIndex + delta + PHOTO_ITEMS.length) % PHOTO_ITEMS.length;
+        updatePhotoView();
+      }
+
+      if (lightbox) {
+        lightbox.addEventListener("click", function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+      if (lightboxCloseBtn) {
+        lightboxCloseBtn.addEventListener("click", closeLightbox);
+      }
+      if (lightboxPrevBtn) {
+        lightboxPrevBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          stepPhoto(-1);
+          startPhotoTimer();
+        });
+      }
+      if (lightboxNextBtn) {
+        lightboxNextBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          stepPhoto(1);
+          startPhotoTimer();
+        });
+      }
+
+      // ===== 四個方塊對應的漂浮文字泡泡內容 =====
+      var BUBBLE_CONTENT = {
+        feature: [
+          {
+            title: "分齡任務設計",
+            lines: [
+              "兼顧國中童軍與國小幼童軍的發展階段，",
+              "以故事化、任務化與模組化課程取代單一操練。"
+            ]
+          },
+          {
+            title: "核心素養落地",
+            lines: [
+              "結合童軍技能、儀典、追蹤定向、探索體驗、",
+              "手作自造、營火晚會與在地文化走讀，",
+              "呼應課綱「自發、互動、共好」精神。"
+            ]
+          },
+          {
+            title: "以校為單位組隊",
+            lines: [
+              "多採學校小隊制報名（依實施計畫配置學生與領隊人數），",
+              "跨縣市交流比例高。"
+            ]
+          }
+        ],
+        signup: [
+          {
+            title: "對象與編制",
+            lines: [
+              "全國公私立國中、國小以學校為單位報名",
+              "（2026 年規劃每校 1 小隊各 10 人，並設各縣市優先錄取額度）。"
+            ]
+          },
+          {
+            title: "費用與補助",
+            lines: [
+              "2026 年每人新臺幣 1,500 元，",
+              "經濟弱勢學生可享膳費減免（自費 620 元）。"
+            ]
+          },
+          {
+            title: "時程與安全",
+            lines: [
+              "通常於春季開放線上報名、5 月確認錄取與繳費核章，",
+              "營隊期間落實安全查核與自備餐具等規範。"
+            ]
+          }
+        ],
+        info: [
+          {
+            title: "2025年",
+            lines: [
+              "於臺中市舉辦",
+              "(新龍崗營區、市立新社高級中學承辦)"
+            ]
+          },
+          {
+            title: "2027年",
+            featured: true,
+            lines: [
+              "由嘉義市政府代表接下大會會旗"
+            ]
+          },
+          {
+            title: "2026年",
+            lines: [
+              "於新北市舉辦",
+              "(位於貢寮區龍門露營度假基地)"
+            ]
+          }
+        ]
+      };
+
+      var brickEls = [];
+
+      // 依目前舞台邏輯寬度，在四個方塊（總寬 640px）左右兩側自動鋪滿磚頭延伸到最兩端
+      function buildSideBricks() {
+        blocksRow.querySelectorAll(".brick-block").forEach(function (b) { b.remove(); });
+        brickEls = [];
+
+        var viewW = viewport.clientWidth || (window.innerWidth / 0.8);
+        var sideWidth = Math.max(0, (viewW - 640) / 2);
+        var countPerSide = Math.ceil(sideWidth / 63) + 1;
+
+        var firstQ = blockEls[0];
+        for (var l = 0; l < countPerSide; l++) {
+          var lb = document.createElement("div");
+          lb.className = "brick-block";
+          lb.setAttribute("data-hits", "0");
+          blocksRow.insertBefore(lb, firstQ);
+          brickEls.push(lb);
+        }
+
+        for (var r = 0; r < countPerSide; r++) {
+          var rb = document.createElement("div");
+          rb.className = "brick-block";
+          rb.setAttribute("data-hits", "0");
+          blocksRow.appendChild(rb);
+          brickEls.push(rb);
+        }
+      }
+
+      // 改用 offset 座標計算，完全不受 zoom: 0.8 影響
+      function spawnBrickShards(brickEl) {
+        var baseX = blocksStage.offsetLeft + blocksRow.offsetLeft + brickEl.offsetLeft + brickEl.offsetWidth / 2;
+        var baseY = blocksStage.offsetTop + blocksRow.offsetTop + brickEl.offsetTop + brickEl.offsetHeight / 2;
+        var worldH = world.offsetHeight || (window.innerHeight / 0.8);
+
+        var dirs = [
+          { vx: -130, vy: -320 },
+          { vx: 130,  vy: -320 },
+          { vx: -85,  vy: -190 },
+          { vx: 85,   vy: -190 }
+        ];
+
+        dirs.forEach(function (d) {
+          var shard = document.createElement("div");
+          shard.className = "brick-shard";
+          shard.style.left = (baseX - 7) + "px";
+          shard.style.top = (baseY - 7) + "px";
+          world.appendChild(shard);
+
+          var sx = baseX - 7;
+          var sy = baseY - 7;
+          var vx = d.vx;
+          var vy = d.vy;
+          var st = performance.now();
+
+          function animShard(now) {
+            var dt = Math.min((now - st) / 1000, 0.05);
+            st = now;
+            vy += 1200 * dt;
+            sx += vx * dt;
+            sy += vy * dt;
+            shard.style.left = sx + "px";
+            shard.style.top = sy + "px";
+            shard.style.transform = "rotate(" + Math.round(vy * 0.4) + "deg)";
+            if (sy < worldH + 40) {
+              requestAnimationFrame(animShard);
+            } else {
+              shard.remove();
+            }
+          }
+          requestAnimationFrame(animShard);
+        });
+      }
+
+      function hitBrick(brickEl) {
+        var hits = parseInt(brickEl.getAttribute("data-hits") || "0", 10) + 1;
+        brickEl.setAttribute("data-hits", String(hits));
+
+        if (hits === 1) {
+          brickEl.classList.add("is-cracked");
+          brickEl.classList.remove("is-hit");
+          void brickEl.offsetWidth;
+          brickEl.classList.add("is-hit");
+        } else if (hits >= 2) {
+          brickEl.classList.add("is-broken");
+          spawnBrickShards(brickEl);
+          recordBrokenBrick(); // 每破壞一塊磚頭就累加計數
+        }
+      }
+
+      buildSideBricks();
+
+      var activeBlockKey = null;
+
+      function triggerBlock(blockEl) {
+        var key = blockEl.getAttribute("data-key");
+
+        // 方塊向上彈跳一下
+        blockEl.classList.remove("is-hit");
+        void blockEl.offsetWidth;
+        blockEl.classList.add("is-hit");
+
+        // 頂到「活動照片」方塊時，直接彈出放大輪播視窗
+        if (key === "photos") {
+          openLightbox();
+          return;
+        }
+
+        // 再次頂同一個方塊就收合
+        if (activeBlockKey === key && bubble.classList.contains("is-visible")) {
+          bubble.classList.remove("is-visible");
+          blockEls.forEach(function (el) { el.classList.remove("is-active"); });
+          activeBlockKey = null;
+          return;
+        }
+
+        var cards = BUBBLE_CONTENT[key];
+        if (!cards || !cards.length) return;
+
+        var rowCls = key === "info" ? "bubbles-row is-compact" : "bubbles-row";
+        var html = '<div class="' + rowCls + '">' + cards.map(function (c) {
+          var cls = "bubble-card";
+          if (c.featured) cls += " is-featured";
+          var bodyHtml = c.lines.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+          return '<div class="' + cls + '">' +
+            '<div class="bubble-title">' + c.title + '</div>' +
+            '<div class="bubble-body">' + bodyHtml + '</div>' +
+          '</div>';
+        }).join("") + '</div>';
+
+        bubble.innerHTML = html;
+
+        // 改用 offsetLeft / offsetWidth 計算泡泡放大起點，避免 zoom: 0.8 偏移
+        var bubbleLeft = bubble.offsetLeft - bubble.offsetWidth / 2;
+        var blockCenterX = blocksRow.offsetLeft + blockEl.offsetLeft + blockEl.offsetWidth / 2;
+        var centerPx = blockCenterX - bubbleLeft;
+        bubble.style.transformOrigin = centerPx + "px bottom";
+
+        blockEls.forEach(function (el) {
+          el.classList.toggle("is-active", el === blockEl);
+        });
+
+        bubble.classList.remove("is-visible");
+        void bubble.offsetWidth;
+        bubble.classList.add("is-visible");
+        activeBlockKey = key;
+      }
+
+      // ===== 讀取並套用白浪島選擇的小隊徽章 =====
+      var PATROL_COLORS = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {}
+
+        var p = savedKey && PATROL_COLORS[savedKey];
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      // ===== 橫向移動、空白鍵跳躍與完整四面實體碰撞 =====
+      var SPEED = 260;
+      var SPRINT_MULTIPLIER = 1.7;
+      var ACTOR_HALF_W = 24;
+      var ACTOR_HEIGHT = 80;
+      var GROUND_BOTTOM = 84;
+
+      var JUMP_VELOCITY = 1040;
+      var GRAVITY = 2800;
+      var BONK_FALL_VELOCITY = -460;
+      var BONK_FALL_GRAVITY = 3800;
+
+      var currentX = 220;
+      var currentY = 0;
+      var velY = 0;
+      var isGrounded = true;
+      // 共用成就：登高望遠（兩頁共用同一個 ID，不會重複獲得）
+      // ===== 共用成就系統：登高望遠 & 鐵頭功 =====
+      var ACH_CLIMB_ID = "climb_high";
+      var ACH_IRON_ID = "iron_head";
+      var BRICK_COUNT_KEY = "broken_bricks_count";
+
+      var FLAG_ICON_SVG =
+        '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<rect x="2" y="1" width="1" height="10" fill="#E8C36A"/>' +
+          '<rect x="3" y="1" width="1" height="10" fill="#C99A3B"/>' +
+          '<rect x="1" y="10" width="4" height="1" fill="#1F2D4A"/>' +
+          '<rect x="4" y="1" width="6" height="5" fill="#D9453A"/>' +
+          '<rect x="4" y="2" width="5" height="2" fill="#F5897E"/>' +
+          '<rect x="10" y="2" width="1" height="3" fill="#D9453A"/>' +
+        '</svg>';
+
+      var BRICK_ICON_SVG =
+        '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<rect x="0" y="0" width="12" height="12" fill="#1F2D4A"/>' +
+          '<rect x="1" y="1" width="10" height="3" fill="#B87B56"/>' +
+          '<rect x="1" y="1" width="10" height="1" fill="#D9A684"/>' +
+          '<rect x="1" y="5" width="4" height="2" fill="#B87B56"/>' +
+          '<rect x="6" y="5" width="5" height="2" fill="#A06745"/>' +
+          '<rect x="1" y="8" width="10" height="3" fill="#B87B56"/>' +
+          '<rect x="1" y="10" width="10" height="1" fill="#8A5437"/>' +
+        '</svg>';
+
+      var achToast = document.getElementById("ach-toast");
+      var achToastIcon = document.getElementById("ach-toast-icon");
+      var achToastName = document.getElementById("ach-toast-name");
+      var achToastTimer = null;
+
+      // 偵測若是「頁面重新整理 (F5 / Reload)」，則重置破壞磚塊數量
+      (function resetBrickCountOnReload() {
+        try {
+          var isReload = false;
+          if (performance.getEntriesByType) {
+            var navEntries = performance.getEntriesByType("navigation");
+            if (navEntries && navEntries.length > 0 && navEntries[0].type === "reload") {
+              isReload = true;
+            }
+          } else if (performance.navigation && performance.navigation.type === 1) {
+            isReload = true;
+          }
+          if (isReload) {
+            sessionStorage.setItem(BRICK_COUNT_KEY, "0");
+          }
+        } catch (err) {}
+      })();
+
+      function getAchievements() {
+        try {
+          var raw = localStorage.getItem("achievements");
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function showAchievementToast(name, iconSvg) {
+        if (!achToast) return;
+        if (achToastName) achToastName.textContent = name;
+        if (achToastIcon) achToastIcon.innerHTML = iconSvg;
+        achToast.classList.add("is-show");
+        if (achToastTimer) clearTimeout(achToastTimer);
+        achToastTimer = setTimeout(function () {
+          achToast.classList.remove("is-show");
+        }, 3600);
+      }
+
+      function unlockAchievement(id, name, iconSvg) {
+        var list = getAchievements();
+        if (list.indexOf(id) !== -1) return; // 已經獲得過就不再重複觸發
+        list.push(id);
+        try {
+          localStorage.setItem("achievements", JSON.stringify(list));
+        } catch (err) {}
+        showAchievementToast(name, iconSvg);
+      }
+
+      function unlockClimbHigh() {
+        unlockAchievement(ACH_CLIMB_ID, "登高望遠", FLAG_ICON_SVG);
+      }
+
+      function recordBrokenBrick() {
+        var count = 0;
+        try {
+          count = parseInt(sessionStorage.getItem(BRICK_COUNT_KEY) || "0", 10) || 0;
+          count += 1;
+          sessionStorage.setItem(BRICK_COUNT_KEY, String(count));
+        } catch (err) {
+          count += 1;
+        }
+        // 累積破壞超過 10 個（即第 11 個起）獲得成就「鐵頭功」
+        if (count > 10) {
+          unlockAchievement(ACH_IRON_ID, "鐵頭功", BRICK_ICON_SVG);
+        }
+      }
+
+      var bonkedHead = false;
+      var hasNavigated = false;
+
+      var keys = { left: false, right: false, shift: false };
+      var lastTime = performance.now();
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // 關鍵修正：全面改用 offsetLeft/offsetTop/offsetWidth/offsetHeight，不再受 zoom: 0.8 影響
+      function getSolidBoxes() {
+        var worldH = world.offsetHeight;
+        var stageLeft = blocksStage.offsetLeft;
+        var stageTop = blocksStage.offsetTop;
+        var rowLeft = blocksRow.offsetLeft;
+        var rowTop = blocksRow.offsetTop;
+
+        var targets = blockEls.concat(brickEls);
+        var boxes = [];
+
+        // 加入天空中央的飄浮名牌作為實體方塊
+        var titlePlate = document.querySelector(".floating-title-plate");
+        if (titlePlate) {
+          var pLeft = titlePlate.offsetLeft - titlePlate.offsetWidth / 2;
+          var pRight = pLeft + titlePlate.offsetWidth;
+          var pTop = titlePlate.offsetTop;
+          var pBottom = pTop + titlePlate.offsetHeight;
+
+          boxes.push({
+            el: titlePlate,
+            isTitlePlate: true,
+            left: pLeft,
+            right: pRight,
+            bottom: (worldH - pBottom) - GROUND_BOTTOM,
+            top: (worldH - pTop) - GROUND_BOTTOM
+          });
+        }
+
+        for (var i = 0; i < targets.length; i++) {
+          var el = targets[i];
+          if (el.classList.contains("is-broken")) continue;
+
+          var left = stageLeft + rowLeft + el.offsetLeft;
+          var right = left + el.offsetWidth;
+          var topFromWorldTop = stageTop + rowTop + el.offsetTop;
+          var bottomFromWorldTop = topFromWorldTop + el.offsetHeight;
+
+          boxes.push({
+            el: el,
+            left: left,
+            right: right,
+            bottom: (worldH - bottomFromWorldTop) - GROUND_BOTTOM,
+            top: (worldH - topFromWorldTop) - GROUND_BOTTOM
+          });
+        }
+        return boxes;
+      }
+
+      function render() {
+        var worldW = world.offsetWidth || viewport.clientWidth || (window.innerWidth / 0.8);
+        var viewW = viewport.clientWidth || (window.innerWidth / 0.8);
+        currentX = clamp(currentX, ACTOR_HALF_W, Math.max(ACTOR_HALF_W, worldW - ACTOR_HALF_W));
+        scout.style.left = currentX + "px";
+        scout.style.transform = "translate(-50%, " + (-Math.round(currentY)) + "px)";
+
+        var maxCamera = Math.max(0, worldW - viewW);
+        var cameraX = clamp(currentX - viewW * 0.35, 0, maxCamera);
+        world.style.transform = "translate3d(" + (-Math.round(cameraX)) + "px, 0, 0)";
+      }
+
+      function loop(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        var worldW = world.offsetWidth || viewport.clientWidth || (window.innerWidth / 0.8);
+        var boxes = getSolidBoxes();
+
+        // 1. 水平移動與側邊撞牆碰撞
+        var dirX = isLightboxOpen ? 0 : ((keys.right ? 1 : 0) - (keys.left ? 1 : 0));
+        var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+        if (dirX !== 0) {
+          var prevX = currentX;
+          var rawNextX = currentX + dirX * activeSpeed * dt;
+          var nextX = clamp(rawNextX, ACTOR_HALF_W, Math.max(ACTOR_HALF_W, worldW - ACTOR_HALF_W));
+          var actorBottomY = currentY;
+          var actorTopY = currentY + ACTOR_HEIGHT;
+
+          for (var i = 0; i < boxes.length; i++) {
+            var b = boxes[i];
+            var overlapY = actorTopY > b.bottom + 2 && actorBottomY < b.top - 2;
+            if (!overlapY) continue;
+
+            if (dirX > 0 && (prevX + ACTOR_HALF_W) <= b.left + 4 && (nextX + ACTOR_HALF_W) > b.left) {
+              nextX = b.left - ACTOR_HALF_W;
+            } else if (dirX < 0 && (prevX - ACTOR_HALF_W) >= b.right - 4 && (nextX - ACTOR_HALF_W) < b.right) {
+              nextX = b.right + ACTOR_HALF_W;
+            }
+          }
+
+          currentX = nextX;
+          scout.classList.toggle("face-left", dirX < 0);
+          scout.classList.add("is-walking");
+          scout.classList.toggle("is-running", keys.shift);
+
+          // 移動到畫面最左側時回到 highschoolcamp.html 最右側
+          if (!hasNavigated && dirX < 0 && currentX <= ACTOR_HALF_W + 2) {
+            hasNavigated = true;
+            window.location.href = "highschoolcamp.html?from=right";
+            return;
+          }
+        } else {
+          scout.classList.remove("is-walking", "is-running");
+        }
+
+        // 2. 垂直跳躍、重力、頂底與踩頂站立
+        var prevY = currentY;
+        var prevTopY = prevY + ACTOR_HEIGHT;
+
+        var activeGravity = bonkedHead ? BONK_FALL_GRAVITY : GRAVITY;
+        velY -= activeGravity * dt;
+        currentY += velY * dt;
+
+        var nextY = currentY;
+        var nextTopY = nextY + ACTOR_HEIGHT;
+        var landedOnSomething = false;
+
+        var actorLeft = currentX - ACTOR_HALF_W + 4;
+        var actorRight = currentX + ACTOR_HALF_W - 4;
+		  // 只要角色身體任何一面碰到名牌，就直接觸發「登高望遠」成就
+        for (var k = 0; k < boxes.length; k++) {
+          var tb = boxes[k];
+          if (!tb.isTitlePlate) continue;
+          var touchX = actorRight > tb.left && actorLeft < tb.right;
+          var touchY = (currentY + ACTOR_HEIGHT) >= tb.bottom && currentY <= tb.top;
+          if (touchX && touchY) {
+            unlockClimbHigh();
+          }
+          break;
+        }
+
+        for (var j = 0; j < boxes.length; j++) {
+          var box = boxes[j];
+          var overlapX = actorRight > box.left && actorLeft < box.right;
+          if (!overlapX) continue;
+
+          if (velY > 0 && prevTopY <= box.bottom + 8 && nextTopY >= box.bottom) {
+            currentY = box.bottom - ACTOR_HEIGHT;
+
+            if (box.isTitlePlate) {
+              // 給予適中的向下反彈初速度（有撞擊感但不至於摔太快）
+              velY = -180;
+              bonkedHead = false;
+
+              // 觸發名牌往上推擠彈跳效果
+              box.el.classList.remove("is-hit");
+              void box.el.offsetWidth;
+              box.el.classList.add("is-hit");
+
+              unlockClimbHigh();
+            } else {
+              velY = BONK_FALL_VELOCITY;
+              bonkedHead = true;
+              if (box.el.classList.contains("brick-block")) {
+                hitBrick(box.el);
+              } else {
+                triggerBlock(box.el);
+              }
+            }
+            break;
+          }
+
+          if (velY <= 0 && prevY >= box.top - 10 && nextY <= box.top) {
+            currentY = box.top;
+            velY = 0;
+            isGrounded = true;
+            bonkedHead = false;
+            landedOnSomething = true;
+            break;
+          }
+        }
+
+        if (!landedOnSomething && currentY <= 0) {
+          currentY = 0;
+          velY = 0;
+          isGrounded = true;
+          bonkedHead = false;
+        } else if (!landedOnSomething) {
+          isGrounded = false;
+        }
+
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function getMoveKey(e) {
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "arrowleft" || k === "left" || k === "a") return "left";
+        if (k === "arrowright" || k === "right" || k === "d") return "right";
+        return null;
+      }
+
+      function isJumpKey(e) {
+        var k = e.key ? e.key.toLowerCase() : "";
+        return e.code === "Space" || e.keyCode === 32 || k === " " || k === "spacebar" || k === "arrowup" || k === "w";
+      }
+
+      function triggerJump() {
+        if (isGrounded) {
+          isGrounded = false;
+          bonkedHead = false;
+          velY = JUMP_VELOCITY;
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (isLightboxOpen) {
+          if (e.key === "Escape") {
+            closeLightbox();
+          } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+            stepPhoto(-1);
+            startPhotoTimer();
+          } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+            stepPhoto(1);
+            startPhotoTimer();
+          }
+          return;
+        }
+
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+
+        if (isJumpKey(e)) {
+          e.preventDefault();
+          triggerJump();
+          return;
+        }
+
+        var dir = getMoveKey(e);
+        if (!dir) return;
+        e.preventDefault();
+        keys[dir] = true;
+      });
+
+      document.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var dir = getMoveKey(e);
+        if (dir) keys[dir] = false;
+      });
+
+      window.addEventListener("blur", function () {
+        keys.left = false;
+        keys.right = false;
+        keys.shift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      window.addEventListener("resize", function () {
+        buildSideBricks();
+        render();
+      });
+
+      render();
+      requestAnimationFrame(loop);
+      applySavedPatrolBadge();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2319 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼童軍</title>
+<link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+<link href="style.css" rel="stylesheet" type="text/css">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background-color: #C79C6D;
+    color: #1F2D4A;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #site-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+  }
+
+  /* 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+  .scout-navbar {
+    position: relative;
+    z-index: 1030;
+    padding-top: 0.28rem !important;
+    padding-bottom: 0.28rem !important;
+    padding-left: 0.8rem !important;
+    padding-right: 0.8rem !important;
+  }
+
+  .scout-navbar .navbar-brand {
+    font-size: 1rem !important;
+    margin-right: 0.8rem !important;
+  }
+
+  .scout-navbar .nav-link {
+    font-size: 0.85rem !important;
+    padding: 0.35rem 0.55rem !important;
+  }
+
+  .scout-navbar .dropdown-item {
+    font-size: 0.85rem !important;
+    padding: 0.35rem 0.8rem !important;
+  }
+
+  /* 滿版主容器：移除左右與上下留白，自動吃滿剩餘高度 */
+  .kid-page-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+  }
+
+  .kid-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #F2EFE9;
+  }
+
+  /* 頂部標題列 */
+  .kid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 20px;
+    background-color: #FAF8F2;
+    border-bottom: 3px solid #1F2D4A;
+    font-weight: 700;
+    position: relative;
+    z-index: 3;
+    flex-shrink: 0;
+  }
+
+  .kid-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kid-back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    background-color: #EFE4CA;
+    color: #1F2D4A !important;
+    border: 2px solid #1F2D4A;
+    box-shadow: 0 2px 0 #1F2D4A;
+    font-size: 13px;
+    text-decoration: none !important;
+  }
+
+  .kid-back-link:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .kid-title {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .kid-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .kid-patrol-hud {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 3px 10px;
+    background-color: #EFE4CA;
+    border: 2px solid #1F2D4A;
+  }
+
+  #kid-patrol-swatch {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .kid-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background-color: #FFF2C2;
+    border: 2px solid #1F2D4A;
+  }
+
+  .status-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #1F2D4A;
+    background-color: #9CA3AF;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .status-light.is-green {
+    background-color: #2ECC71;
+    box-shadow: 0 0 8px rgba(46, 204, 113, 0.9);
+  }
+
+  .status-light.is-yellow {
+    background-color: #F5C400;
+    box-shadow: 0 0 8px rgba(245, 196, 0, 0.95);
+  }
+
+  /* 遊戲主場景撐滿剩餘高度 */
+  .kid-scene {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 教室牆面 + 黑板區 */
+  .kid-wall {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 56%;
+    min-height: 0;
+    padding: 10px 28px 14px;
+    background-color: #EFECE6;
+    background-image: linear-gradient(
+      to bottom,
+      #EFECE6 0%,
+      #EFECE6 78%,
+      #D8D2C5 78%,
+      #D8D2C5 100%
+    );
+    border-bottom: 10px solid #7D5940;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 教室小裝飾：左上時鐘、右上窗戶 */
+  .kid-clock {
+    position: absolute;
+    left: 24px;
+    top: 14px;
+    width: clamp(38px, 6.5vh, 52px);
+    height: clamp(38px, 6.5vh, 52px);
+    pointer-events: none;
+  }
+
+  .kid-window {
+    position: absolute;
+    right: 24px;
+    top: 14px;
+    width: clamp(48px, 8vh, 66px);
+    height: clamp(64px, 11vh, 88px);
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* 最右側牆面木門（前往童軍 normal.html） */
+  .kid-door-link {
+    position: absolute;
+    right: 18px;
+    bottom: 0;
+    width: 82px;
+    height: clamp(104px, 18vh, 130px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-decoration: none !important;
+    z-index: 5;
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+
+  .kid-door-link:hover {
+    transform: translateY(-3px);
+  }
+
+  .kid-door-link:hover .kid-door-panel {
+    background-color: #B47B4E;
+  }
+
+  .kid-door-link.is-near {
+    filter: drop-shadow(0 0 10px #FFD84D) drop-shadow(0 0 22px rgba(255, 216, 77, 0.9));
+    animation: kid-door-glow 1s ease-in-out infinite alternate;
+  }
+
+  .kid-door-link.is-near .kid-door-panel {
+    background-color: #C98E55;
+  }
+
+  .kid-door-link.is-near .kid-door-sign {
+    background-color: #FFF4A8;
+    box-shadow: 0 0 12px #FFD84D, 0 2px 0 #1F2D4A;
+  }
+
+  @keyframes kid-door-glow {
+    from {
+      filter: drop-shadow(0 0 8px #FFD84D) drop-shadow(0 0 14px rgba(255, 216, 77, 0.65));
+    }
+    to {
+      filter: drop-shadow(0 0 16px #FFE680) drop-shadow(0 0 28px rgba(255, 216, 77, 1));
+    }
+  }
+
+  .kid-door-sign {
+    margin-bottom: 5px;
+    padding: 2px 8px;
+    background-color: #FFD84D;
+    color: #1F2D4A;
+    border: 2px solid #1F2D4A;
+    box-shadow: 0 2px 0 #1F2D4A;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .kid-door-frame {
+    width: 72px;
+    height: clamp(78px, 14vh, 98px);
+    background-color: #593E2D;
+    border: 3px solid #1F2D4A;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    padding: 5px 5px 0;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25) inset;
+  }
+
+  .kid-door-panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #9A643B;
+    border: 2px solid #1F2D4A;
+    border-bottom: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .kid-door-panel::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 8px;
+    height: 24px;
+    background-color: #7D502E;
+    border: 2px solid #1F2D4A;
+  }
+
+  .kid-door-panel::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 8px;
+    height: 26px;
+    background-color: #7D502E;
+    border: 2px solid #1F2D4A;
+  }
+
+  .kid-door-knob {
+    position: absolute;
+    left: 6px;
+    top: 41px;
+    width: 8px;
+    height: 8px;
+    background-color: #FFD84D;
+    border: 2px solid #1F2D4A;
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  /* 教室黑板（隨視窗寬高自動縮放，右側留給木門空間） */
+  .kid-blackboard {
+    position: relative;
+    z-index: 2;
+    width: min(980px, calc(100% - 160px));
+    margin-right: 36px;
+    background-color: #2D513E;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 8px solid #8B6244;
+    outline: 4px solid #1F2D4A;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35), 0 6px 0 rgba(31, 45, 74, 0.22);
+    padding: clamp(8px, 1.6vh, 14px) 18px clamp(12px, 2vh, 18px);
+  }
+
+  .kid-board-title {
+    text-align: center;
+    color: #F4F1E8;
+    font-size: clamp(15px, 2.2vh, 18px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: clamp(6px, 1.4vh, 12px);
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    opacity: 0.95;
+  }
+
+  /* 黑板右上角一鍵配對按鈕 */
+  .kid-auto-match-btn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    padding: 3px 10px;
+    background-color: #FFD84D;
+    color: #1F2D4A;
+    border: 2.5px solid #1F2D4A;
+    box-shadow: 0 2px 0 #1F2D4A;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 6;
+    transition: transform 0.08s ease, background-color 0.12s ease;
+  }
+
+  .kid-auto-match-btn:hover {
+    background-color: #FFF299;
+  }
+
+  .kid-auto-match-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .kid-auto-match-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  /* 四個動物徽章與名牌凹槽 */
+  .kid-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(110px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .kid-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(3px, 0.7vh, 6px);
+  }
+
+  .kid-photo-box {
+    width: clamp(82px, 15vh, 118px);
+    height: clamp(82px, 15vh, 118px);
+    background-color: #FAF8F2;
+    border: 4px solid #F4F1E8;
+    outline: 3px solid #1F2D4A;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  /* 配對成功後，圖片框變為可點擊狀態 */
+  .kid-card.is-unlocked .kid-photo-box {
+    cursor: pointer;
+    border-color: #FFD84D;
+    box-shadow: 0 0 0 2px #FFD84D, 0 4px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .kid-card.is-unlocked .kid-photo-box:hover {
+    background-color: #FFF9DE;
+    transform: scale(1.06);
+  }
+
+  .kid-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
+  }
+
+  .kid-zh-label {
+    color: #FFF4CC;
+    font-size: clamp(14px, 2vh, 16px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  /* 放置英文名牌的凹槽 */
+  .kid-slot {
+    width: clamp(106px, 10vw, 132px);
+    height: clamp(30px, 4.8vh, 38px);
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 3px dashed rgba(244, 241, 232, 0.72);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(244, 241, 232, 0.55);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .kid-slot.is-over {
+    background-color: rgba(255, 216, 77, 0.32);
+    border-color: #FFD84D;
+    transform: scale(1.05);
+  }
+
+  .kid-slot.is-filled {
+    background-color: #FAF8F2;
+    border: 3px solid #1F2D4A;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    color: #1F2D4A;
+    font-size: clamp(14px, 2vh, 15px);
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .kid-slot.is-filled:hover {
+    background-color: #FFF9DE;
+  }
+
+  /* 黑板粉筆槽與板擦 */
+  .kid-chalk-tray {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: -12px;
+    height: 12px;
+    background-color: #6B4930;
+    border: 2px solid #1F2D4A;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    padding-right: 22px;
+  }
+
+  .kid-eraser {
+    width: 40px;
+    height: 9px;
+    background-color: #E07A5F;
+    border: 2px solid #1F2D4A;
+    margin-top: -7px;
+  }
+
+  .kid-chalk {
+    width: 22px;
+    height: 5px;
+    background-color: #FAF8F2;
+    border: 1px solid #1F2D4A;
+    margin-top: -3px;
+  }
+
+  /* 提示訊息列 */
+  .kid-message-bar {
+    position: relative;
+    z-index: 2;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 5px 16px;
+    background-color: #D8B484;
+    border-top: 2px solid #593E2D;
+    border-bottom: 2px dashed rgba(31, 45, 74, 0.25);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .kid-hint {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1F2D4A;
+  }
+
+  /* 與 baby.html 一致的解鎖按鈕 */
+  .kid-unlock-link {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px;
+    background-color: #FFD84D;
+    color: #1F2D4A !important;
+    border: 3px solid #1F2D4A;
+    box-shadow: 0 3px 0 #1F2D4A;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none !important;
+    cursor: pointer;
+  }
+
+  .kid-unlock-link.is-visible {
+    display: inline-flex;
+  }
+
+  .kid-unlock-link:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  /* 教室地板區：自動填滿視窗下半部所有剩餘空間 */
+  .kid-floor {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    background-color: #C79C6D;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(89, 62, 45, 0.14) 0,
+      rgba(89, 62, 45, 0.14) 2px,
+      transparent 2px,
+      transparent 34px
+    );
+    overflow: visible;
+  }
+
+  /* 教室講台／課桌椅簡約背景裝飾 */
+  .kid-desk-deco {
+    position: absolute;
+    bottom: 24px;
+    width: 100px;
+    height: 50px;
+    pointer-events: none;
+    opacity: 0.5;
+    z-index: 0;
+  }
+  .kid-desk-left {
+    left: 28px;
+  }
+
+  .kid-desk-right {
+    right: 28px;
+  }
+
+  /* 可拖曳 / 點選的英文名牌 */
+  .kid-nameplate {
+    position: absolute;
+    width: clamp(116px, 11vw, 140px);
+    height: clamp(34px, 5.2vh, 42px);
+    background-color: #FAF8F2;
+    color: #1F2D4A;
+    border: 3px solid #1F2D4A;
+    border-radius: 6px;
+    box-shadow: 0 4px 0 rgba(31, 45, 74, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(14px, 2vh, 17px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    z-index: 20;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .kid-nameplate::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background-color: #E07A5F;
+    border: 1.5px solid #1F2D4A;
+    border-radius: 50%;
+  }
+
+  .kid-nameplate:active {
+    cursor: grabbing;
+  }
+
+  .kid-nameplate.is-selected {
+    outline: 4px solid #FFD84D;
+    background-color: #FFF9DE;
+    box-shadow: 0 5px 0 #1F2D4A;
+    z-index: 900 !important;
+  }
+
+  .kid-nameplate.is-dragging {
+    transition: none;
+    opacity: 0.95;
+    z-index: 9999 !important;
+  }
+
+  /* 小童軍角色（含小隊徽章） */
+  #scout-actor {
+    position: absolute;
+    left: 12%;
+    top: 90%;
+    width: 56px;
+    height: 80px;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    z-index: 600;
+  }
+
+  .scout-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 42px;
+    height: 11px;
+    transform: translateX(-50%);
+    background: rgba(31, 45, 74, 0.28);
+    border-radius: 50%;
+  }
+
+  .scout-sprite-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.1s ease;
+  }
+
+  #scout-actor.face-left .scout-sprite-wrap {
+    transform: scaleX(-1);
+  }
+
+  #scout-actor.is-walking .scout-sprite-wrap {
+    animation: kid-scout-bob 0.32s steps(2, end) infinite;
+  }
+
+  #scout-actor.is-running .scout-sprite-wrap {
+    animation: kid-scout-bob 0.19s steps(2, end) infinite;
+  }
+
+  @keyframes kid-scout-bob {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+    100% { transform: translateY(0); }
+  }
+
+  #scout-actor.face-left.is-walking .scout-sprite-wrap,
+  #scout-actor.face-left.is-running .scout-sprite-wrap {
+    animation: kid-scout-bob-left 0.32s steps(2, end) infinite;
+  }
+
+  @keyframes kid-scout-bob-left {
+    0% { transform: scaleX(-1) translateY(0); }
+    50% { transform: scaleX(-1) translateY(-4px); }
+    100% { transform: scaleX(-1) translateY(0); }
+  }
+
+  .scout-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+
+  /* 點擊地面標記 */
+  #click-marker {
+    position: absolute;
+    width: 24px;
+    height: 10px;
+    border: 2px solid #FAF8F2;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 5;
+  }
+
+  #click-marker.visible {
+    opacity: 0.9;
+  }
+
+  /* 技能章合格標準區域（滿版貼齊） */
+  .kid-standards {
+    display: none;
+    width: 100%;
+    margin: 0;
+    padding: 28px 32px 36px;
+    background-color: #FAF8F2;
+    border-top: 4px solid #1F2D4A;
+  }
+
+  .kid-standards.is-open {
+    display: block;
+  }
+
+  .kid-standards h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #1F2D4A;
+  }
+
+  .kid-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .kid-tab-btn {
+    padding: 8px 18px;
+    background-color: #EFE4CA;
+    color: #1F2D4A;
+    border: 3px solid #1F2D4A;
+    box-shadow: 0 3px 0 #1F2D4A;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.08s ease;
+  }
+
+  .kid-tab-btn:hover {
+    background-color: #FFF2C2;
+  }
+
+  .kid-tab-btn.is-active {
+    background-color: #FFD84D;
+    color: #1F2D4A;
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #1F2D4A;
+  }
+
+  .kid-tab-panel {
+    display: none;
+  }
+
+  .kid-tab-panel.is-active {
+    display: block;
+  }
+
+  .kid-std-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .kid-std-card {
+    background-color: #F4EAD5;
+    border: 3px solid #1F2D4A;
+    padding: 14px 16px;
+    box-shadow: 0 4px 0 rgba(31, 45, 74, 0.15);
+  }
+
+  .kid-std-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1F2D4A;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px dashed rgba(31, 45, 74, 0.25);
+  }
+
+  .kid-std-card ol {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  .kid-std-card li {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #2E3A4D;
+    margin-bottom: 4px;
+  }
+
+  .kid-std-card p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #2E3A4D;
+    margin: 0;
+  }
+
+  /* 進程說明彈窗（含換頁功能） */
+  .kid-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(31, 45, 74, 0.65);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .kid-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .kid-modal-box {
+    width: min(640px, 100%);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #FAF8F2;
+    border: 4px solid #1F2D4A;
+    box-shadow: 0 8px 0 #1F2D4A;
+  }
+
+  .kid-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background-color: #FFD84D;
+    border-bottom: 3px solid #1F2D4A;
+    flex-shrink: 0;
+  }
+
+  .kid-modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #1F2D4A;
+    margin: 0;
+  }
+
+  .kid-modal-close {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FAF8F2;
+    color: #1F2D4A;
+    border: 3px solid #1F2D4A;
+    box-shadow: 0 2px 0 #1F2D4A;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .kid-modal-close:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .kid-modal-body {
+    padding: 18px 20px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #1F2D4A;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .kid-modal-desc {
+    background-color: #F4EAD5;
+    border: 2px solid #1F2D4A;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+
+  .kid-modal-section {
+    background-color: #F4EAD5;
+    border: 2px solid #1F2D4A;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+  }
+
+  .kid-modal-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .kid-modal-subtitle {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #1F2D4A;
+    padding-bottom: 4px;
+    border-bottom: 2px dashed rgba(31, 45, 74, 0.25);
+  }
+
+  .kid-modal-list {
+    padding-left: 22px;
+    margin: 0;
+  }
+
+  .kid-modal-list li {
+    margin-bottom: 4px;
+    color: #2E3A4D;
+  }
+
+  .kid-modal-text {
+    color: #2E3A4D;
+    margin: 0;
+  }
+
+  .kid-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background-color: #EFE4CA;
+    border-top: 3px solid #1F2D4A;
+    flex-shrink: 0;
+    gap: 10px;
+  }
+
+  .kid-page-btn {
+    padding: 6px 14px;
+    background-color: #FAF8F2;
+    color: #1F2D4A;
+    border: 2.5px solid #1F2D4A;
+    box-shadow: 0 2px 0 #1F2D4A;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kid-page-btn:hover:not(:disabled) {
+    background-color: #FFF2C2;
+  }
+
+  .kid-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .kid-page-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .kid-page-info {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1F2D4A;
+  }
+
+  @media (max-width: 860px) {
+    .kid-wall {
+      padding: 14px 12px 18px;
+    }
+
+    .kid-blackboard {
+      width: 100%;
+      margin-right: 0;
+    }
+
+    .kid-clock,
+    .kid-window {
+      display: none;
+    }
+
+    .kid-cards {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kid-photo-box {
+      width: 88px;
+      height: 88px;
+    }
+
+    .kid-slot {
+      width: 112px;
+      height: 36px;
+    }
+
+    .kid-nameplate {
+      width: 120px;
+      height: 40px;
+      font-size: 15px;
+    }
+
+    .kid-desk-deco {
+      display: none;
+    }
+
+    .kid-std-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .kid-standards {
+      padding: 20px 16px 28px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 共用導覽列（由 js/navbar.js 載入） -->
+  <div id="site-navbar"></div>
+
+  <div class="kid-page-wrap">
+    <main class="kid-stage" aria-label="幼童軍教室黑板配對">
+      <header class="kid-header">
+        <div class="kid-title-wrap">
+          <a href="baby.html" class="kid-back-link">← 返回稚齡童軍</a>
+          <div class="kid-title">幼童軍</div>
+        </div>
+        <div class="kid-header-right">
+          <div class="kid-patrol-hud">
+            <span id="kid-patrol-swatch" aria-hidden="true"></span>
+            <span id="kid-patrol-text">目前徽章：尚未領取</span>
+          </div>
+          <div class="kid-status" id="kid-status" aria-label="四關通關燈號">
+            <span class="status-light" id="light-baby" title="稚齡童軍"></span>
+            <span class="status-light" id="light-kid" title="幼童軍"></span>
+            <span class="status-light" id="light-normal" title="童軍"></span>
+            <span class="status-light" id="light-rover" title="羅浮童軍"></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="kid-scene" id="kid-scene">
+        <!-- 教室牆面 + 黑板 -->
+        <section class="kid-wall" aria-label="教室黑板">
+          <!-- 左上角簡約教室時鐘 -->
+          <svg class="kid-clock" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="26" cy="26" r="22" fill="#FAF8F2" stroke="#1F2D4A" stroke-width="3.5"/>
+            <circle cx="26" cy="26" r="17" fill="none" stroke="#8B6244" stroke-width="1.5"/>
+            <line x1="26" y1="26" x2="26" y2="14" stroke="#1F2D4A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="26" y1="26" x2="35" y2="26" stroke="#D9453A" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="26" cy="26" r="2.5" fill="#1F2D4A"/>
+          </svg>
+
+          <!-- 右上角簡約教室窗戶 -->
+          <svg class="kid-window" viewBox="0 0 68 92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="4" width="60" height="84" fill="#CBE2F5" stroke="#1F2D4A" stroke-width="3.5"/>
+            <line x1="34" y1="4" x2="34" y2="88" stroke="#1F2D4A" stroke-width="3"/>
+            <line x1="4" y1="46" x2="64" y2="46" stroke="#1F2D4A" stroke-width="3"/>
+            <rect x="0" y="84" width="68" height="8" fill="#8B6244" stroke="#1F2D4A" stroke-width="2"/>
+          </svg>
+
+          <!-- 黑板主體 -->
+          <div class="kid-blackboard">
+            <div class="kid-board-title">幼童軍小隊徽章配對</div>
+            <button type="button" class="kid-auto-match-btn" id="kid-auto-match-btn">一鍵配對</button>
+
+            <div class="kid-cards">
+              <!-- 1. 羚羊 Antelope -->
+              <div class="kid-card" data-card="Antelope">
+                <div class="kid-photo-box" title="配對成功後點擊查看羚羊級進程">
+                  <img src="images/antelope.png" alt="羚羊小隊徽章">
+                </div>
+                <span class="kid-zh-label">羚羊</span>
+                <div class="kid-slot" data-target="Antelope" role="button" tabindex="0" aria-label="羚羊英文名牌位置">放入名牌</div>
+              </div>
+
+              <!-- 2. 狼 Wolf -->
+              <div class="kid-card" data-card="Wolf">
+                <div class="kid-photo-box" title="配對成功後點擊查看狼級進程">
+                  <img src="images/wolf.png" alt="狼小隊徽章">
+                </div>
+                <span class="kid-zh-label">狼</span>
+                <div class="kid-slot" data-target="Wolf" role="button" tabindex="0" aria-label="狼英文名牌位置">放入名牌</div>
+              </div>
+
+              <!-- 3. 鹿 Deer -->
+              <div class="kid-card" data-card="Deer">
+                <div class="kid-photo-box" title="配對成功後點擊查看鹿級進程">
+                  <img src="images/deer.png" alt="鹿小隊徽章">
+                </div>
+                <span class="kid-zh-label">鹿</span>
+                <div class="kid-slot" data-target="Deer" role="button" tabindex="0" aria-label="鹿英文名牌位置">放入名牌</div>
+              </div>
+
+              <!-- 4. 豹 Panthers -->
+              <div class="kid-card" data-card="Panthers">
+                <div class="kid-photo-box" title="配對成功後點擊查看豹級進程">
+                  <img src="images/panthers.png" alt="豹小隊徽章">
+                </div>
+                <span class="kid-zh-label">豹</span>
+                <div class="kid-slot" data-target="Panthers" role="button" tabindex="0" aria-label="豹英文名牌位置">放入名牌</div>
+              </div>
+            </div>
+
+            <!-- 粉筆槽與板擦 -->
+            <div class="kid-chalk-tray" aria-hidden="true">
+              <div class="kid-chalk"></div>
+              <div class="kid-eraser"></div>
+            </div>
+          </div>
+
+          <!-- 最右側木門：前往童軍 (normal.html) -->
+          <a href="normal.html" class="kid-door-link" id="kid-door-link" title="前往童軍 (normal.html)" aria-label="穿越木門前往童軍">
+            <span class="kid-door-sign">童軍 →</span>
+            <div class="kid-door-frame">
+              <div class="kid-door-panel">
+                <span class="kid-door-knob" aria-hidden="true"></span>
+              </div>
+            </div>
+          </a>
+        </section>
+
+        <!-- 提示列：完成後顯示「查看技能章合格標準」 -->
+        <div class="kid-message-bar">
+          <span class="kid-hint" id="kid-hint">請把下方的英文名牌放到黑板對應的動物下方，配對後點擊圖片可查看進程；操作童軍小人走到最右側可進入童軍頁面。</span>
+          <a href="#kid-standards" class="kid-unlock-link" id="kid-unlock-link">查看技能章合格標準</a>
+        </div>
+
+        <!-- 教室地板區：散落的英文名牌 + 童軍小人 -->
+        <section class="kid-floor" id="kid-floor" aria-label="教室地板上的英文名牌">
+          <!-- 左側課桌簡約輪廓 -->
+          <svg class="kid-desk-deco kid-desk-left" viewBox="0 0 112 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="8" y="10" width="96" height="10" fill="#B47B4E" stroke="#1F2D4A" stroke-width="2.5"/>
+            <rect x="16" y="20" width="6" height="34" fill="#593E2D" stroke="#1F2D4A" stroke-width="2"/>
+            <rect x="90" y="20" width="6" height="34" fill="#593E2D" stroke="#1F2D4A" stroke-width="2"/>
+            <rect x="22" y="24" width="68" height="10" fill="#D8A76E" stroke="#1F2D4A" stroke-width="2"/>
+          </svg>
+
+          <!-- 右側課桌簡約輪廓 -->
+          <svg class="kid-desk-deco kid-desk-right" viewBox="0 0 112 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="8" y="10" width="96" height="10" fill="#B47B4E" stroke="#1F2D4A" stroke-width="2.5"/>
+            <rect x="16" y="20" width="6" height="34" fill="#593E2D" stroke="#1F2D4A" stroke-width="2"/>
+            <rect x="90" y="20" width="6" height="34" fill="#593E2D" stroke="#1F2D4A" stroke-width="2"/>
+            <rect x="22" y="24" width="68" height="10" fill="#D8A76E" stroke="#1F2D4A" stroke-width="2"/>
+          </svg>
+
+          <div id="click-marker" aria-hidden="true"></div>
+        </section>
+
+        <!-- 童軍小人（含胸口五瓣小花小隊徽章） -->
+        <div id="scout-actor" aria-label="小童軍角色">
+          <div class="scout-shadow"></div>
+          <div class="scout-sprite-wrap">
+            <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+            <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+            <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+            <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+            <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+            <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <g class="arm-left">
+              <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <g class="arm-right">
+              <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+            <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+            <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+            <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+            <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+            <!-- 別在胸口的五瓣小花徽章（與 whitewave.html 完全一致） -->
+            <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+              <g id="scout-badge-pin" class="scout-badge-pin">
+                <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+                <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+                <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+                <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+                <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+                <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+              </g>
+            </g>
+            <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+            <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+            <g class="leg-left">
+              <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+            <g class="leg-right">
+              <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+          </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 幼童軍技能章合格標準區（依類別分頁） -->
+    <section class="kid-standards" id="kid-standards" aria-label="幼童軍技能章合格標準">
+      <h2>幼童軍技能章合格標準</h2>
+
+      <!-- 分頁按鈕 -->
+      <div class="kid-tabs" role="tablist" aria-label="技能章類別">
+        <button type="button" class="kid-tab-btn is-active" role="tab" aria-selected="true" data-tab="service">一、服務類 (8 項)</button>
+        <button type="button" class="kid-tab-btn" role="tab" aria-selected="false" data-tab="fitness">二、健身類 (9 項)</button>
+        <button type="button" class="kid-tab-btn" role="tab" aria-selected="false" data-tab="skills">三、技巧類 (9 項)</button>
+      </div>
+
+      <!-- 一、服務類 (8 項) -->
+      <div class="kid-tab-panel is-active" id="tab-service" role="tabpanel">
+        <div class="kid-std-grid">
+          <div class="kid-std-card">
+            <h3>(一) 嚮導技能章</h3>
+            <ol>
+              <li>能說出社區附近的名勝古蹟。</li>
+              <li>能說出縣(市)政府、鄉(鎮、市、區)公所、郵局、警察局、消防隊、醫院、車站等之所在地並能擔任嚮導。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(二) 環保技能章</h3>
+            <ol>
+              <li>能說出環境保護的意義。</li>
+              <li>曾參加跳蚤市場或義賣活動。</li>
+              <li>會利用廢物製作玩具或藝術創作。</li>
+              <li>能蒐集廢物製作遊戲器材。</li>
+              <li>能舉出 3 種以上化學物質污染環境的例子。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(三) 交通安全技能章</h3>
+            <ol>
+              <li>能說出交通安全的常識。</li>
+              <li>曾任學校導護生、糾察隊等相關工作，協助引導並維持上、放學路隊行進秩序與安全。</li>
+              <li>能說明 10 種以上交通標誌。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(四) 表演技能章</h3>
+            <ol>
+              <li>曾參加各類表演 2 項以上。</li>
+              <li>曾參加才藝表演 2 項以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(五) 種植技能章</h3>
+            <ol>
+              <li>能在果園或花盆播種。</li>
+              <li>會除草及除蟲害。</li>
+              <li>能移植花草。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(六) 飼養技能章</h3>
+            <ol>
+              <li>能說出 6 種以上飼養動物類之特徵和方法。</li>
+              <li>能飼養 1 種以上的小動物，並能說出其習性及生長情形。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(七) 勞作技能章</h3>
+            <ol>
+              <li>曾參與自造教育體驗課程 3 種以上。</li>
+              <li>能修護簡易日用品或玩具 3 種以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(八) 義工技能章</h3>
+            <ol>
+              <li>曾參加淨山、淨河、淨灘等活動。</li>
+              <li>曾義務擔任社區整潔工作。</li>
+              <li>曾擔任醫院、圖書館等服務工作。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二、健身類 (9 項) -->
+      <div class="kid-tab-panel" id="tab-fitness" role="tabpanel">
+        <div class="kid-std-grid">
+          <div class="kid-std-card">
+            <h3>(一) 球類運動技能章</h3>
+            <ol>
+              <li>會打兩種以上球類運動。</li>
+              <li>能說出 3 種球類比賽的計分方式。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(二) 體適能運動技能章</h3>
+            <ol>
+              <li>立定跳遠：依教育部體適能標準，能達到銅牌以上。</li>
+              <li>仰臥起坐：依教育部體適能標準，能達到銅牌以上。</li>
+              <li>八百公尺跑走：依教育部體適能標準，能達到銅牌以上。</li>
+              <li>坐姿體前彎：依教育部體適能標準，能達到銅牌以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(三) 民俗體育運動技能章</h3>
+            <ol>
+              <li>自己能踩高蹺至少行走 10 公尺以上。</li>
+              <li>能自己打陀螺，讓陀螺連續打轉 30 秒以上。</li>
+              <li>能靈活操作鐵環，持續直線滾動達 5 公尺以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(四) 游泳技能章</h3>
+            <ol>
+              <li>依教育部全國中小學生游泳與自救能力基本指標，能達到第五級標準。</li>
+              <li>能說出游泳前、後的一般常識，並能潛水 10 秒鐘。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(五) 自行車技能章</h3>
+            <ol>
+              <li>能騎自行車，並能擦車、上油。</li>
+              <li>能以正確姿勢上、下車。</li>
+              <li>能連續騎自行車一公里以上。</li>
+              <li>能調整適合自己騎乘的坐椅高度，及為自行車打氣。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(六) 旅行技能章</h3>
+            <ol>
+              <li>能說出旅行的一般知識。</li>
+              <li>能以口頭報告旅行的全部行程。</li>
+              <li>在旅行活動中能說出地區鄉土自然生態與人文環境，並作成簡單紀錄。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(七) 休閒活動技能章</h3>
+            <ol>
+              <li>能主持休閒活動遊戲 5 種以上。</li>
+              <li>能領導唱和跳歌曲 3 首以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(八) 舞蹈技能章</h3>
+            <ol>
+              <li>能作基本舞步 6 種。</li>
+              <li>能跳完兩支以上的舞蹈。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(九) 體操技能章</h3>
+            <ol>
+              <li>有領導做健身操的能力及經驗。</li>
+              <li>能做單槓、跳箱、墊上運動一項以上。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三、技巧類 (9 項) -->
+      <div class="kid-tab-panel" id="tab-skills" role="tabpanel">
+        <div class="kid-std-grid">
+          <div class="kid-std-card">
+            <h3>(一) 繪畫技能章</h3>
+            <ol>
+              <li>能素描或寫生。</li>
+              <li>能畫出 3 幅以上的一套漫畫。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(二) 音樂技能章</h3>
+            <ol>
+              <li>能讀五線譜。</li>
+              <li>能用一種樂器演奏 3 首以上之曲子。</li>
+              <li>能辨識 5 種以上樂器的音色。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(三) 模型技能章</h3>
+            <ol>
+              <li>能作手工藝品兩種以上。</li>
+              <li>能作動物、房屋或其它模型。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(四) 口技技能章</h3>
+            <p>能學 5 種以上的動物叫聲。</p>
+          </div>
+          <div class="kid-std-card">
+            <h3>(五) 書法技能章</h3>
+            <ol>
+              <li>能正確說出「永」字八法。</li>
+              <li>能用毛筆臨帖一種，其結構筆畫正確。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(六) 歌詠技能章</h3>
+            <ol>
+              <li>發聲正確。</li>
+              <li>能唱幼童軍歌曲及一般歌曲各 5 首。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(七) 收集技能章</h3>
+            <p>曾收集任何同一類之物品（如郵票、錢幣、火柴盒、紀念章等）50 種以上，並略加說明。</p>
+          </div>
+          <div class="kid-std-card">
+            <h3>(八) 資訊技能章</h3>
+            <ol>
+              <li>能使用網路蒐集有關資料並列印。</li>
+              <li>會使用電子郵件及其它通訊 APP 軟體。</li>
+              <li>會使用手機查閱地圖、天氣、交通等生活資訊。</li>
+              <li>會使用各類型文書處理軟體 3 種以上。</li>
+            </ol>
+          </div>
+          <div class="kid-std-card">
+            <h3>(九) 語文技能章</h3>
+            <ol>
+              <li>會作 3 分鐘即席演講。</li>
+              <li>會說一種母語（閩南語、客家語、原住民語），並簡述一則故事。</li>
+              <li>會一種外國語言，並能作簡單交談。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 進程說明彈窗（含上一頁／下一頁切換） -->
+  <div class="kid-modal-backdrop" id="kid-badge-modal" role="dialog" aria-modal="true" aria-labelledby="kid-modal-title">
+    <div class="kid-modal-box">
+      <div class="kid-modal-header">
+        <h3 class="kid-modal-title" id="kid-modal-title"></h3>
+        <button type="button" class="kid-modal-close" id="kid-modal-close" aria-label="關閉">&times;</button>
+      </div>
+      <div class="kid-modal-body" id="kid-modal-body"></div>
+      <div class="kid-modal-footer" id="kid-modal-footer">
+        <button type="button" class="kid-page-btn" id="kid-prev-btn">← 上一頁</button>
+        <span class="kid-page-info" id="kid-page-info">第 1 / 1 頁</span>
+        <button type="button" class="kid-page-btn" id="kid-next-btn">下一頁 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    // 刷新當前頁面或直接點 navbar 進入時，重置本頁進度
+    (function () {
+      var navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+      var isReload = navEntries && navEntries.length > 0 && navEntries[0].type === "reload";
+      var navTarget = sessionStorage.getItem("inGameNavTo");
+      sessionStorage.removeItem("inGameNavTo");
+      if (isReload || navTarget !== "kid") {
+        localStorage.removeItem("kidCompleted");
+        localStorage.removeItem("kidUsedAutoComplete");
+      }
+    })();
+
+    // 綁定返回連結與右側木門的遊戲內切換標記
+    (function () {
+      var backLink = document.querySelector(".kid-back-link");
+      if (backLink) {
+        backLink.addEventListener("click", function () {
+          sessionStorage.setItem("inGameNavTo", "baby");
+        });
+      }
+      var doorLink = document.getElementById("kid-door-link");
+      if (doorLink) {
+        doorLink.addEventListener("click", function () {
+          sessionStorage.setItem("inGameNavTo", "normal");
+        });
+      }
+    })();
+
+    // 技能章合格標準類別分頁切換
+    (function () {
+      var tabBtns = document.querySelectorAll(".kid-tab-btn");
+      var tabPanels = document.querySelectorAll(".kid-tab-panel");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-selected", "false");
+          });
+          tabPanels.forEach(function (p) {
+            p.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-selected", "true");
+          var panel = document.getElementById("tab-" + target);
+          if (panel) panel.classList.add("is-active");
+        });
+      });
+    })();
+
+    // 黑板配對互動 + 進程彈窗（可自行換頁）
+    (function () {
+      var badgePages = {
+        Antelope: {
+          title: "(壹) 羚羊級",
+          pages: [
+            '<p class="kid-modal-desc">凡年滿 8 歲兒童經家長同意自願申請參加幼童軍活動，經參加 4 次以上團集會，由團長、副團長及家長依據進程內容予以評核，確認已完成羚羊級進程及登記幼童軍會籍後，經宣誓入團，佩戴團領巾並頒授羚羊章。</p>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">進程內容</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能背誦並說明幼童軍諾言和規律之意義。</li>' +
+                '<li>能說出幼童軍級別、隊名，並加以介紹。</li>' +
+                '<li>能說出同隊幼童軍姓名並能自我介紹。</li>' +
+                '<li>能說出團部到家的路線，或團部地址。</li>' +
+                '<li>能說出團長或副團長其中 1 人的姓名。</li>' +
+                '<li>能說出幼童軍禮節（握手禮及舉手禮）的方法和含義。</li>' +
+                '<li>參加幼童軍團集會至少 4 次。</li>' +
+                '<li>聽叢林奇談故事 2 則以上，並參加跳叢林舞或演叢林劇至少 1 次。</li>' +
+                '<li>樂於接受尊長的引導，並能完成相關任務。</li>' +
+                '<li>能作幼童軍吼聲。</li>' +
+              '</ol>' +
+            '</div>'
+          ]
+        },
+        Wolf: {
+          title: "(貳) 狼級",
+          pages: [
+            '<p class="kid-modal-desc">參與羚羊級幼童軍 6 個月以上，由團長、副團長及家長依據進程內容予以評核，確認已完成狼級進程，經公開晉級儀式頒授佩戴狼章。</p>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(一) 國旗</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能說出參與升降旗及聽到國歌與國旗歌時應有的禮節。</li>' +
+                '<li>能說出收藏以及保管國旗的方法。</li>' +
+                '<li>能識別 5 個以上國家的國旗。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(二) 運動</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>會翻筋斗（前滾翻 3 次）。</li>' +
+                '<li>能頂書行走（頭上放 3 本書）10 公尺。</li>' +
+                '<li>自己會搖呼啦圈 5 圈以上。</li>' +
+                '<li>能連續跳繩前後各 15 次以上。</li>' +
+                '<li>能一周從事「中度身體運動（會使心跳加速及流汗的運動）」3 次以上。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(三) 常識</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能知道並遵守步行與搭乘大眾運輸系統的交通規則。</li>' +
+                '<li>能遵守公共秩序。</li>' +
+                '<li>能說出國家元首及居住地首長的名字。</li>' +
+                '<li>能知道地震、火場等防災避難的掩護要領。</li>' +
+                '<li>能辨別八方位。</li>' +
+                '<li>能知道資源回收的分類方式。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(四) 衛生</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能自行準備沐浴用品，自行沐浴並穿好衣服。</li>' +
+                '<li>能注意自己身體與服裝的清潔整齊（包括口腔、指甲、頭髮、手腳、隨身衣物等）。</li>' +
+                '<li>能與家長共同討論訂定並遵守規律生活守則（包括起床、睡覺、寫作業、遊戲等）。</li>' +
+                '<li>能說出並實作正確洗手的方法。</li>' +
+                '<li>能說出並實作身體流汗的處理方式。</li>' +
+                '<li>咳嗽或打噴嚏時，會用正確方式遮掩口鼻。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(五) 服務</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能打掃團部及家庭。</li>' +
+                '<li>能協助大人照顧弟妹或其他幼小兒童，或是在團集會中協助其他夥伴。</li>' +
+                '<li>能正確傳遞口訊（包括 2 件事情）而沒有差錯。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(六) 勞作</div>' +
+              '<p class="kid-modal-text"><strong>工具認識：</strong>能知道小刀與剪刀的正確用法並正確傳遞。</p>' +
+              '<p class="kid-modal-text" style="margin-top:6px;"><strong>實作：</strong></p>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能運用材料做動物模型至少 2 種。</li>' +
+                '<li>會製作童玩 1 種。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(七) 結繩</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>會打平結。</li>' +
+                '<li>能用平結紮小包裹。</li>' +
+                '<li>能在鞋子上或日常用品上打蝴蝶結。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(八) 蒐集</div>' +
+              '<p class="kid-modal-text">能持續半年以上作任何一種有趣的蒐集工作，並能介紹內容與他人分享。</p>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(九) 閱讀</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能運用各類圖書資源進行閱讀及資料蒐集。</li>' +
+                '<li>能說出閱讀過的 2 本以上書籍之內容大意。</li>' +
+              '</ol>' +
+            '</div>'
+          ]
+        },
+        Deer: {
+          title: "(參) 鹿級",
+          pages: [
+            '<p class="kid-modal-desc">參與狼級幼童軍 6 個月以上，由團長、副團長及家長依據進程內容予以評核，確認已完成鹿級進程，經公開晉級儀式頒授佩戴鹿章。</p>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(一) 國旗</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能演示國旗摺疊法。</li>' +
+                '<li>能把國旗正確地繫在揚旗的旗桿上。</li>' +
+                '<li>能說出升、降旗的方法。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(二) 運動</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能連續踢毽子 3 次以上。</li>' +
+                '<li>能來回走平衡木或直線（長 3 公尺以上，寬 10 公分內）。</li>' +
+                '<li>能完成 3 種以上不同跳繩動作。</li>' +
+                '<li>能一周從事「中度身體運動（會使心跳加速及流汗的運動）」3 次以上，並累計 100 分鐘。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(三) 常識</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>會寫信、寄信，並能說出正確的郵資。</li>' +
+                '<li>能知道防溺的相關知識。</li>' +
+                '<li>能知道緊急事件發生時，撥打 110、119 及 113 保護專線等電話通報或求助的正確方法。</li>' +
+                '<li>能使用電腦、平板或手機等電子產品，利用關鍵字進行資料的搜尋。</li>' +
+                '<li>面對陌生人的詢問，能知道如何保護自己與正確應對。</li>' +
+                '<li>能愛護動物、植物和尊重生命，不任意殘害。</li>' +
+                '<li>維護環境衛生，在戶外活動後，能恢復環境整潔。</li>' +
+                '<li>能知道環境垃圾的來源以及其對生物的影響。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(四) 衛生</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能說出小刀傷、擦傷等創傷處理方法。</li>' +
+                '<li>會配合天氣變化適時增減衣物、穿著整齊，並妥善保管自己的衣物。</li>' +
+                '<li>能知道空氣汙染指標顏色所代表的意義與查詢方式。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(五) 服務</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>曾在社區或公共場所自動整理環境或處理垃圾分類。</li>' +
+                '<li>能協助團長、副團長、服務員準備團集會會場或相關器材。</li>' +
+                '<li>能領導小隊遊戲或唱跳。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(六) 勞作</div>' +
+              '<p class="kid-modal-text"><strong>工具認識：</strong></p>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能說出尖嘴鉗、老虎鉗與斜口鉗的不同用法與使用時的注意事項。</li>' +
+                '<li>能說出螺絲起子（一字及十字）、鑽子的用法與使用時的注意事項。</li>' +
+              '</ol>' +
+              '<p class="kid-modal-text" style="margin-top:6px;"><strong>實作：</strong>能以編織方式製作 2 種手工藝品。</p>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(七) 結繩</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>會打接繩結、稱人結。</li>' +
+                '<li>能整理繩子並妥善保管。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(八) 儲蓄</div>' +
+              '<p class="kid-modal-text">能有儲蓄的習慣，並能訂定半年以上儲蓄目標及規劃金錢的運用方式，並在家長同意下執行計畫。</p>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(九) 閱讀</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>閱讀完叢林奇談，並能自選 3 則故事，簡述其情節。</li>' +
+                '<li>能透過各種媒材資訊（讀報、書籍或多媒體）的閱讀，說出近期重要時事。</li>' +
+              '</ol>' +
+            '</div>'
+          ]
+        },
+        Panthers: {
+          title: "(肆) 豹級",
+          pages: [
+            '<p class="kid-modal-desc">參與鹿級幼童軍 6 個月以上，由團長、副團長及家長依據進程內容予以評核，確認已完成豹級進程，經公開晉級儀式頒授佩戴豹章。</p>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(一) 國旗</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能說出國旗所代表的意義，以及其圖案意涵。</li>' +
+                '<li>能依指揮節拍演唱國歌、國旗歌。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(二) 運動</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能仰臥起坐 60 秒內 24 下以上。（依教育部體適能常模公告調整）</li>' +
+                '<li>能立定跳遠 125 公分以上。（依教育部體適能常模公告調整）</li>' +
+                '<li>能爬竿、攀樹，或抱石攀岩體驗離地 2 公尺以上。（但最高不得離地 3 公尺）</li>' +
+                '<li>能一周從事「中度身體運動（會使心跳加速及流汗的運動）」3 次以上，並累計 150 分鐘。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(三) 常識</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能說出家用電器、瓦斯爐（含卡式爐）的使用方式與安全注意事項。</li>' +
+                '<li>能說出緊急事件的處理方法，例如：火警、車輛肇事、鬥毆等報案。</li>' +
+                '<li>能說出最近的緊急醫療機構與 AED 位置。</li>' +
+                '<li>能說出物體的相對值（量感），例如長短、大小、遠近、重量等。</li>' +
+                '<li>參加集會時，能照「會議規範」發言，並參與討論。（施行重點：舉手發言等）</li>' +
+                '<li>能認識台灣特有種生物 3 種以上，並了解外來種生物的危害。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(四) 衛生</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>會使用各類體溫計測量體溫，並且知道測量脈搏的方法。</li>' +
+                '<li>能說出鼻出血、小燙傷、扭傷、骨折、中暑、腹瀉、嘔吐等常見急症的應對方法。</li>' +
+                '<li>能說出簡易急救包的內容和用法。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(五) 服務</div>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能閱讀大眾交通運輸工具時刻表或路線圖，並能指引他人搭乘。</li>' +
+                '<li>能協助清理家中客廳或寢室，結果良好讓家長滿意。</li>' +
+                '<li>能領導全團做遊戲或唱跳。</li>' +
+                '<li>能參與服務性工作，例如：整潔服務、社區服務、慶典服務，集會服務等。</li>' +
+                '<li>能接待客人，並能說出接聽電話的禮貌。</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(六) 勞作</div>' +
+              '<p class="kid-modal-text"><strong>工具認識：</strong>能知道鐵鎚及鋸子的正確用法與安全注意事項。</p>' +
+              '<p class="kid-modal-text" style="margin-top:6px;"><strong>實作：</strong></p>' +
+              '<ol class="kid-modal-list">' +
+                '<li>能利用各種素材做 3 種以上的玩具或日用品。</li>' +
+                '<li>能製作簡易動、植物標本或攝影蒐集資料。</li>' +
+              '</ol>' +
+            '</div>',
+
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(七) 結繩</div>' +
+              '<p class="kid-modal-text">會簡易繩頭處理。</p>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(八) 認識動、植物</div>' +
+              '<p class="kid-modal-text">能口述 2 種動物及植物的名稱、生態、習性、特性。</p>' +
+            '</div>' +
+            '<div class="kid-modal-section">' +
+              '<div class="kid-modal-subtitle">(九) 閱讀</div>' +
+              '<p class="kid-modal-text">能閱讀 5 本以上課外讀物並有讀書心得紀錄。</p>' +
+            '</div>'
+          ]
+        }
+      };
+
+      var modal = document.getElementById("kid-badge-modal");
+      var modalTitle = document.getElementById("kid-modal-title");
+      var modalBody = document.getElementById("kid-modal-body");
+      var closeBtn = document.getElementById("kid-modal-close");
+      var prevBtn = document.getElementById("kid-prev-btn");
+      var nextBtn = document.getElementById("kid-next-btn");
+      var pageInfo = document.getElementById("kid-page-info");
+
+      var currentKey = null;
+      var currentPage = 0;
+
+      function renderModalPage() {
+        var data = badgePages[currentKey];
+        if (!data) return;
+        modalTitle.textContent = data.title;
+        modalBody.innerHTML = data.pages[currentPage];
+        modalBody.scrollTop = 0;
+        var total = data.pages.length;
+        pageInfo.textContent = "第 " + (currentPage + 1) + " / " + total + " 頁";
+        prevBtn.disabled = currentPage <= 0;
+        nextBtn.disabled = currentPage >= total - 1;
+      }
+
+      function openBadgeModal(key) {
+        if (!badgePages[key]) return;
+        currentKey = key;
+        currentPage = 0;
+        renderModalPage();
+        modal.classList.add("is-open");
+      }
+
+      function closeBadgeModal() {
+        modal.classList.remove("is-open");
+      }
+
+      prevBtn.addEventListener("click", function () {
+        if (currentPage > 0) {
+          currentPage -= 1;
+          renderModalPage();
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        var data = badgePages[currentKey];
+        if (data && currentPage < data.pages.length - 1) {
+          currentPage += 1;
+          renderModalPage();
+        }
+      });
+
+      closeBtn.addEventListener("click", closeBadgeModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeBadgeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+          closeBadgeModal();
+        }
+      });
+
+      var names = ["Antelope", "Wolf", "Deer", "Panthers"];
+      var floor = document.getElementById("kid-floor");
+      var statusEl = document.getElementById("kid-status");
+      var hintEl = document.getElementById("kid-hint");
+      var unlockLink = document.getElementById("kid-unlock-link");
+      var standardsEl = document.getElementById("kid-standards");
+      var slots = Array.prototype.slice.call(document.querySelectorAll(".kid-slot"));
+
+      var matchedCount = 0;
+      var selectedPlate = null;
+      var dragging = null;
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function updateStageLights() {
+        var lBaby = document.getElementById("light-baby");
+        var lKid = document.getElementById("light-kid");
+        var lNormal = document.getElementById("light-normal");
+        var lRover = document.getElementById("light-rover");
+
+        if (lBaby) {
+          lBaby.classList.remove("is-green", "is-yellow");
+          if (localStorage.getItem("babyCompleted") === "true") {
+            lBaby.classList.add("is-green");
+          }
+        }
+        if (lKid) {
+          lKid.classList.remove("is-green", "is-yellow");
+          if (localStorage.getItem("kidCompleted") === "true") {
+            var kidAuto = localStorage.getItem("kidUsedAutoComplete") === "true";
+            lKid.classList.add(kidAuto ? "is-yellow" : "is-green");
+          }
+        }
+        if (lNormal) {
+          lNormal.classList.remove("is-green", "is-yellow");
+          if (localStorage.getItem("normalCompleted") === "true") {
+            var normalAuto = localStorage.getItem("normalUsedAutoComplete") === "true";
+            lNormal.classList.add(normalAuto ? "is-yellow" : "is-green");
+          }
+        }
+        if (lRover) {
+          lRover.classList.remove("is-green", "is-yellow");
+          if (localStorage.getItem("roverCompleted") === "true") {
+            lRover.classList.add("is-green");
+          }
+        }
+      }
+
+      function updateStatus() {
+        if (matchedCount === 4) {
+          localStorage.setItem("kidCompleted", "true");
+          hintEl.textContent = "太棒了！全部配對成功！點擊圖片可查看進程說明，或點擊右側按鈕查看技能章合格標準。";
+          unlockLink.classList.add("is-visible");
+        }
+        updateStageLights();
+      }
+      updateStageLights();
+
+      unlockLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        var isOpen = standardsEl.classList.toggle("is-open");
+
+        if (isOpen) {
+          document.body.style.overflowY = "auto";
+          document.body.style.height = "auto";
+          unlockLink.textContent = "收起技能章合格標準";
+          standardsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          document.body.style.overflowY = "hidden";
+          document.body.style.height = "100vh";
+          unlockLink.textContent = "查看技能章合格標準";
+        }
+      });
+
+      function clearSelection() {
+        if (selectedPlate) {
+          selectedPlate.classList.remove("is-selected");
+          selectedPlate = null;
+        }
+      }
+
+      function tryPlace(plate, slot) {
+        if (!plate || !slot || slot.classList.contains("is-filled")) return false;
+        var name = plate.getAttribute("data-name");
+        var target = slot.getAttribute("data-target");
+        if (name === target) {
+          slot.textContent = name;
+          slot.classList.add("is-filled");
+          var card = slot.closest(".kid-card");
+          if (card) card.classList.add("is-unlocked");
+          plate.remove();
+          clearSelection();
+          matchedCount += 1;
+          hintEl.textContent = "答對了！「" + name + "」放好囉！點擊圖片可查看該級別進程說明。";
+          updateStatus();
+          return true;
+        } else {
+          hintEl.textContent = "再想想看，「" + name + "」不是這個小隊喔！";
+          return false;
+        }
+      }
+
+      function findHoveredSlot(clientX, clientY) {
+        var hit = null;
+        slots.forEach(function (slot) {
+          if (slot.classList.contains("is-filled")) return;
+          var r = slot.getBoundingClientRect();
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            hit = slot;
+          }
+        });
+        return hit;
+      }
+
+      function createNameplates() {
+        floor.querySelectorAll(".kid-nameplate").forEach(function (el) { el.remove(); });
+        clearSelection();
+
+        if (localStorage.getItem("kidCompleted") === "true") {
+          slots.forEach(function (slot) {
+            var target = slot.getAttribute("data-target");
+            slot.textContent = target;
+            slot.classList.add("is-filled");
+            var card = slot.closest(".kid-card");
+            if (card) card.classList.add("is-unlocked");
+          });
+          matchedCount = 4;
+          var autoBtn = document.getElementById("kid-auto-match-btn");
+          if (autoBtn) {
+            autoBtn.disabled = true;
+            autoBtn.textContent = "已全部配對";
+          }
+          updateStatus();
+          return;
+        }
+
+        floor.querySelectorAll(".kid-nameplate").forEach(function (el) { el.remove(); });
+        slots.forEach(function (slot) {
+          slot.classList.remove("is-filled", "is-over");
+          slot.textContent = "放入名牌";
+          var card = slot.closest(".kid-card");
+          if (card) card.classList.remove("is-unlocked");
+        });
+        matchedCount = 0;
+        clearSelection();
+        unlockLink.classList.remove("is-visible");
+        hintEl.textContent = "請把下方的英文名牌放到黑板對應的動物下方，配對後點擊圖片可查看進程；操作童軍小人走到最右側可進入童軍頁面。";
+        updateStatus();
+
+        var shuffled = shuffle(names);
+        var fw = floor.clientWidth || 1000;
+        var isSmall = fw < 640;
+
+        var positions = isSmall
+          ? [
+              { x: "8%", y: "18%" },
+              { x: "52%", y: "18%" },
+              { x: "8%", y: "56%" },
+              { x: "52%", y: "56%" }
+            ]
+          : [
+              { x: "18%", y: "20%" },
+              { x: "36%", y: "48%" },
+              { x: "54%", y: "18%" },
+              { x: "72%", y: "44%" }
+            ];
+
+        shuffled.forEach(function (name, idx) {
+          var plate = document.createElement("div");
+          plate.className = "kid-nameplate";
+          plate.setAttribute("data-name", name);
+          plate.textContent = name;
+          plate.style.left = positions[idx].x;
+          plate.style.top = positions[idx].y;
+
+          plate.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            var rect = plate.getBoundingClientRect();
+            dragging = {
+              plate: plate,
+              startX: e.clientX,
+              startY: e.clientY,
+              origLeft: plate.style.left,
+              origTop: plate.style.top,
+              offsetX: e.clientX - rect.left,
+              offsetY: e.clientY - rect.top,
+              moved: false
+            };
+            plate.setPointerCapture(e.pointerId);
+            plate.classList.add("is-dragging");
+          });
+
+          plate.addEventListener("pointermove", function (e) {
+            if (!dragging || dragging.plate !== plate) return;
+            var dx = Math.abs(e.clientX - dragging.startX);
+            var dy = Math.abs(e.clientY - dragging.startY);
+            if (dx > 5 || dy > 5) dragging.moved = true;
+
+            var fRect = floor.getBoundingClientRect();
+            plate.style.left = (e.clientX - fRect.left - dragging.offsetX) + "px";
+            plate.style.top = (e.clientY - fRect.top - dragging.offsetY) + "px";
+
+            var hit = findHoveredSlot(e.clientX, e.clientY);
+            slots.forEach(function (s) {
+              s.classList.toggle("is-over", s === hit);
+            });
+          });
+
+          plate.addEventListener("pointerup", function (e) {
+            if (!dragging || dragging.plate !== plate) return;
+            plate.releasePointerCapture(e.pointerId);
+            plate.classList.remove("is-dragging");
+            slots.forEach(function (s) { s.classList.remove("is-over"); });
+
+            if (dragging.moved) {
+              var hit = findHoveredSlot(e.clientX, e.clientY);
+              if (!tryPlace(plate, hit)) {
+                plate.style.left = dragging.origLeft;
+                plate.style.top = dragging.origTop;
+              }
+            } else {
+              if (selectedPlate === plate) {
+                clearSelection();
+              } else {
+                clearSelection();
+                selectedPlate = plate;
+                plate.classList.add("is-selected");
+                hintEl.textContent = "已選取「" + name + "」，請點擊黑板上的「放入名牌」格子。";
+              }
+            }
+            dragging = null;
+          });
+
+          floor.appendChild(plate);
+        });
+      }
+
+      slots.forEach(function (slot) {
+        slot.addEventListener("click", function () {
+          if (slot.classList.contains("is-filled")) {
+            openBadgeModal(slot.getAttribute("data-target"));
+          } else if (selectedPlate) {
+            tryPlace(selectedPlate, slot);
+          }
+        });
+      });
+
+      document.querySelectorAll(".kid-card .kid-photo-box").forEach(function (box) {
+        box.addEventListener("click", function () {
+          var card = box.closest(".kid-card");
+          if (card && card.classList.contains("is-unlocked")) {
+            openBadgeModal(card.getAttribute("data-card"));
+          }
+        });
+      });
+
+      // 黑板右上角「一鍵配對」按鈕
+      var autoMatchBtn = document.getElementById("kid-auto-match-btn");
+      if (autoMatchBtn) {
+        autoMatchBtn.addEventListener("click", function () {
+          localStorage.setItem("kidUsedAutoComplete", "true");
+
+          slots.forEach(function (slot) {
+            if (slot.classList.contains("is-filled")) return;
+            var target = slot.getAttribute("data-target");
+            var plate = floor.querySelector('.kid-nameplate[data-name="' + target + '"]');
+            if (plate) {
+              tryPlace(plate, slot);
+            }
+          });
+          autoMatchBtn.disabled = true;
+          autoMatchBtn.textContent = "已全部配對";
+        });
+      }
+
+      // 初始化產生英文名牌
+      createNameplates();
+    })();
+
+    // 童軍小人移動 + 小隊徽章顯示 + 走到最右側進入 normal.html
+    (function () {
+      var scene = document.getElementById("kid-scene");
+      var floor = document.getElementById("kid-floor");
+      var scout = document.getElementById("scout-actor");
+      var door = document.getElementById("kid-door-link");
+      var leftExitTriggered = false;
+      var marker = document.getElementById("click-marker");
+
+      var x = 100;
+      var y = 0;
+      var targetX = null;
+      var targetY = null;
+      var keys = {};
+
+      function getBounds() {
+        var sRect = scene.getBoundingClientRect();
+        var fRect = floor.getBoundingClientRect();
+        return {
+          minX: 28,
+          maxX: sRect.width - 28,
+          minY: fRect.top - sRect.top + 38,
+          maxY: fRect.bottom - sRect.top - 22
+        };
+      }
+
+      function initPos() {
+        var b = getBounds();
+        if (!window._kidPosInitialized) {
+        window._kidPosInitialized = true;
+        if (localStorage.getItem("kidCompleted") === "true") {
+          var doorX = b.maxX - 55;
+          if (door) {
+            var sRectInit = scene.getBoundingClientRect();
+            var dRectInit = door.getBoundingClientRect();
+            doorX = dRectInit.left - sRectInit.left + dRectInit.width / 2;
+          }
+          x = Math.min(Math.max(doorX, b.minX), b.maxX);
+          y = b.minY + 12;
+        } else {
+          x = Math.min(Math.max(x, b.minX), b.maxX);
+          y = b.maxY - 6;
+        }
+      } else {
+        x = Math.min(Math.max(x, b.minX), b.maxX);
+        y = Math.min(Math.max(y, b.minY), b.maxY);
+      }
+        scout.style.left = x + "px";
+        scout.style.top = y + "px";
+      }
+
+      initPos();
+      window.addEventListener("resize", initPos);
+
+      window.addEventListener("keydown", function (e) {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d", "W", "A", "S", "D", "Shift"].indexOf(e.key) !== -1) {
+          keys[e.key.toLowerCase()] = true;
+          targetX = null;
+          targetY = null;
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      floor.addEventListener("click", function (e) {
+        if (e.target.closest(".kid-nameplate")) return;
+        var sRect = scene.getBoundingClientRect();
+        var fRect = floor.getBoundingClientRect();
+        targetX = e.clientX - sRect.left;
+        targetY = e.clientY - sRect.top;
+        marker.style.left = (e.clientX - fRect.left) + "px";
+        marker.style.top = (e.clientY - fRect.top) + "px";
+        marker.classList.add("visible");
+        setTimeout(function () { marker.classList.remove("visible"); }, 450);
+      });
+
+      var lastTime = performance.now();
+      function loop(now) {
+        var dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        var b = getBounds();
+        var dx = 0;
+        var dy = 0;
+        var isRun = !!keys["shift"];
+        var speed = isRun ? 320 : 200;
+
+        if (keys["arrowleft"] || keys["a"]) dx -= 1;
+        if (keys["arrowright"] || keys["d"]) dx += 1;
+        if (keys["arrowup"] || keys["w"]) dy -= 1;
+        if (keys["arrowdown"] || keys["s"]) dy += 1;
+
+        var moving = false;
+        if (dx !== 0 || dy !== 0) {
+          var len = Math.hypot(dx, dy);
+          x += (dx / len) * speed * dt;
+          y += (dy / len) * speed * dt;
+          moving = true;
+          if (dx < 0) scout.classList.add("face-left");
+          if (dx > 0) scout.classList.remove("face-left");
+        } else if (targetX !== null && targetY !== null) {
+          var tx = targetX - x;
+          var ty = targetY - y;
+          var dist = Math.hypot(tx, ty);
+          if (dist > 6) {
+            x += (tx / dist) * speed * dt;
+            y += (ty / dist) * speed * dt;
+            moving = true;
+            if (tx < -2) scout.classList.add("face-left");
+            if (tx > 2) scout.classList.remove("face-left");
+          } else {
+            targetX = null;
+            targetY = null;
+          }
+        }
+
+        x = Math.min(Math.max(x, b.minX), b.maxX);
+        y = Math.min(Math.max(y, b.minY), b.maxY);
+
+        scout.style.left = x + "px";
+        scout.style.top = y + "px";
+        scout.classList.toggle("is-walking", moving && !isRun);
+        scout.classList.toggle("is-running", moving && isRun);
+        if (!leftExitTriggered && moving && (dx < 0 || (targetX !== null && targetX < x)) && x <= b.minX + 2) {
+          leftExitTriggered = true;
+          sessionStorage.setItem("inGameNavTo", "baby");
+          window.location.href = "baby.html";
+        }
+
+        // 靠近木門發光效果
+        if (door) {
+          var nearRight = x >= b.maxX - 130;
+          door.classList.toggle("is-near", nearRight);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

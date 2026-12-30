@@ -1,0 +1,2216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知名歌曲</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 僅作用於 song.html（使用 sg- 前綴，避免影響導覽列與其他頁面） */
+    body.sg-body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background-color: #232C3D;
+      color: #1F2D4A;
+    }
+
+    #site-navbar {
+      position: relative;
+      z-index: 9990;
+    }
+
+    /* 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    .sg-viewport {
+      position: relative;
+      width: 100%;
+      height: calc((100vh - 45px) / 0.8);
+      min-height: 520px;
+      overflow: hidden;
+      background: #232C3D;
+      cursor: pointer;
+      user-select: none;
+      zoom: 0.8; /* 在 100% 視窗下呈現原本 80% 的比例 */
+    }
+
+    /* 置中縮放的簡易舞廳舞台（960 × 540） */
+    .sg-stage {
+      position: relative;
+      left: 50%;
+      top: 50%;
+      width: 960px;
+      height: 540px;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      overflow: visible;
+      background-color: #593E2D;
+    }
+
+    /* ===== 簡易舞廳：素雅牆面 + 踢腳板 + 拼花木質舞池 ===== */
+    .sg-wall {
+      position: absolute;
+      left: -100vw;
+      right: -100vw;
+      top: 0;
+      height: 162px;
+      background-color: #4A5A70;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 118px,
+          rgba(31, 45, 74, 0.24) 118px,
+          rgba(31, 45, 74, 0.24) 120px
+        ),
+        linear-gradient(
+          to bottom,
+          #445368 0px,
+          #4E5F76 82px,
+          #3E4D62 82px,
+          #3E4D62 86px,
+          #6B7E96 86px,
+          #6B7E96 89px,
+          #3A475A 89px,
+          #3A475A 144px,
+          #1F2D4A 144px,
+          #1F2D4A 147px,
+          #7D5940 147px,
+          #7D5940 151px,
+          #593E2D 151px,
+          #593E2D 159px,
+          #1F2D4A 159px,
+          #1F2D4A 162px
+        );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 外圍深木走道地板 */
+    .sg-floor-outer {
+      position: absolute;
+      left: -100vw;
+      right: -100vw;
+      top: 162px;
+      bottom: -100vh;
+      background-color: #6E4A32;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(31, 45, 74, 0.14) 0px,
+          rgba(31, 45, 74, 0.14) 2px,
+          transparent 2px,
+          transparent 20px
+        ),
+        linear-gradient(to bottom, #5B3C29 0%, #6E4A32 18%, #593E2D 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 中央主舞池（經典雙色拼花木地板 + 淡斜向反光） */
+    .sg-dance-floor {
+      position: absolute;
+      left: 74px;
+      right: 74px;
+      top: 184px;
+      bottom: 24px;
+      border: 3px solid #1F2D4A;
+      outline: 4px solid #C4A974;
+      outline-offset: -7px;
+      background-color: #C7A174;
+      background-image:
+        linear-gradient(
+          118deg,
+          rgba(255, 248, 224, 0) 0%,
+          rgba(255, 248, 224, 0.18) 20%,
+          rgba(255, 248, 224, 0) 32%,
+          rgba(255, 248, 224, 0) 56%,
+          rgba(255, 248, 224, 0.14) 68%,
+          rgba(255, 248, 224, 0) 80%
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(89, 62, 45, 0.08) 0px,
+          rgba(89, 62, 45, 0.08) 1px,
+          transparent 1px,
+          transparent 12px
+        ),
+        conic-gradient(
+          #B58C5E 0deg 90deg,
+          #CFA97B 90deg 180deg,
+          #B58C5E 180deg 270deg,
+          #CFA97B 270deg 360deg
+        );
+      background-size: 100% 100%, 100% 100%, 96px 96px;
+      box-shadow:
+        inset 0 6px 14px rgba(31, 45, 74, 0.22),
+        inset 0 -4px 10px rgba(31, 45, 74, 0.16);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .sg-dance-floor::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 2px solid rgba(125, 89, 64, 0.38);
+      pointer-events: none;
+    }
+
+    /* 頂部操作提示 / 返回按鈕 / 右上角徽章 HUD */
+    .sg-viewport .stage-hint {
+      z-index: 1500;
+    }
+
+    .sg-back-chip {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1F2D4A;
+      background-color: #DCE5F5;
+      border: 2px solid #1F2D4A;
+      box-shadow: 3px 3px 0 rgba(31, 45, 74, 0.45);
+      text-decoration: none;
+    }
+
+    .sg-back-chip:hover {
+      color: #FFFFFF;
+      background-color: #7E91AB;
+      text-decoration: none;
+    }
+
+    .sg-patrol-hud {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background-color: #FAF8F2;
+      border: 2px solid #1F2D4A;
+      box-shadow: 3px 3px 0 rgba(31, 45, 74, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1F2D4A;
+      pointer-events: none;
+    }
+
+    .sg-patrol-swatch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sg-patrol-swatch svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 底部狀態通知（點擊播放按鈕時顯示） */
+    .sg-toast {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 1600;
+      max-width: 92%;
+      padding: 8px 18px;
+      background-color: #FAF8F2;
+      color: #1F2D4A;
+      border: 3px solid #1F2D4A;
+      box-shadow: 4px 4px 0 rgba(31, 45, 74, 0.42);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .sg-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 舞台上的點擊移動框與小童軍尺寸覆蓋 */
+    .sg-stage .click-marker {
+      z-index: 40;
+    }
+
+    .sg-stage .scout-actor {
+      width: 60px;
+      height: 75px;
+      pointer-events: none;
+    }
+
+    .sg-stage .scout-shadow {
+      width: 42px;
+      height: 10px;
+      bottom: -3px;
+    }
+
+    /* 七台音樂播放裝置 */
+    .sg-devices-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .sg-device {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sg-device-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      width: 92%;
+      height: 11px;
+      transform: translateX(-50%);
+      background-color: rgba(31, 45, 74, 0.28);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .sg-device-body {
+      position: relative;
+      display: block;
+      transition: transform 0.12s steps(2);
+    }
+
+    .sg-device:hover .sg-device-body,
+    .sg-device.is-nearby .sg-device-body {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 0 0 #1F2D4A) drop-shadow(0 0 6px rgba(255, 240, 194, 0.85));
+    }
+
+    .sg-device-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 播放中／試播動畫 */
+    .sg-device.is-playing .sg-device-body {
+      animation: sg-device-groove 0.42s steps(2) infinite;
+    }
+
+    @keyframes sg-device-groove {
+      0% { transform: translateY(0) scaleY(1); }
+      100% { transform: translateY(-3px) scaleY(1.03); }
+    }
+
+    /* 靠近裝置時跳出的互動選項：▶ -播放XX？ */
+    .sg-prompt {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) translateY(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 6px;
+      background-color: #FAF8F2;
+      color: #1F2D4A;
+      border: 2px solid #1F2D4A;
+      box-shadow: 3px 3px 0 rgba(31, 45, 74, 0.48);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .sg-prompt::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -4px) rotate(45deg);
+      background-color: #FAF8F2;
+      border-right: 2px solid #1F2D4A;
+      border-bottom: 2px solid #1F2D4A;
+    }
+
+    .sg-device.is-nearby .sg-prompt,
+    .sg-device.is-playing .sg-prompt {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .sg-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1;
+      color: #1F2D4A;
+      background-color: #E8C36A;
+      border: 2px solid #1F2D4A;
+      box-shadow: 1px 1px 0 #1F2D4A;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sg-play-btn:hover {
+      background-color: #F5DC93;
+    }
+
+    .sg-play-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .sg-device.is-playing .sg-play-btn {
+      color: #FFFFFF;
+      background-color: #D9453A;
+    }
+
+    .sg-prompt-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 640px) {
+      .sg-viewport .stage-hint {
+        top: 52px;
+        font-size: 12px;
+        padding: 4px 10px;
+      }
+
+      .sg-back-chip,
+      .sg-patrol-hud {
+        top: 10px;
+        font-size: 12px;
+        padding: 4px 9px;
+      }
+    }
+
+    /* 右上角成就解鎖提示框 */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+
+</head>
+
+<body class="sg-body">
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <main id="sg-viewport" class="sg-viewport">
+    <a class="sg-back-chip" href="index.html">← 返回營地</a>
+
+    <div id="sg-hint" class="stage-hint">方向鍵 / WASD 或點擊地板移動｜按住 Shift 加速｜點擊播放裝置直接播放</div>
+
+    <!-- 右上角同步顯示 whitewave 領取的小隊徽章 -->
+    <div id="sg-patrol-hud" class="sg-patrol-hud" aria-live="polite">
+      <span id="sg-patrol-swatch" class="sg-patrol-swatch" aria-hidden="true"></span>
+      <span id="sg-patrol-text">目前徽章：尚未領取</span>
+    </div>
+
+    <!-- 置中舞廳舞台（960 × 540） -->
+    <div id="sg-stage" class="sg-stage" aria-label="簡易舞廳">
+      <div class="sg-wall" aria-hidden="true"></div>
+      <div class="sg-floor-outer" aria-hidden="true"></div>
+      <div class="sg-dance-floor" aria-hidden="true"></div>
+
+      <!-- 點擊地面標記 -->
+      <div id="click-marker" class="click-marker"></div>
+
+      <!-- 七台音樂播放裝置層（由本頁內嵌 script 產生） -->
+      <div id="sg-devices-layer" class="sg-devices-layer"></div>
+
+      <!-- 小童軍與胸口五瓣小花徽章 -->
+      <div id="scout-actor" class="scout-actor" aria-label="像素小童軍">
+        <div class="scout-shadow"></div>
+        <div class="scout-sprite">
+          <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+            <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+            <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+            <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+            <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+            <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <g class="arm-left">
+              <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <g class="arm-right">
+              <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+            <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+            <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+            <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+            <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+            <!-- 別在胸口的五瓣小花徽章（由本頁內嵌 script 依 localStorage 上色顯示） -->
+            <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+              <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+                <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+                <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+                <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+                <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+                <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+                <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+              </g>
+            </g>
+            <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+            <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+            <g class="leg-left">
+              <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+            <g class="leg-right">
+              <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 播放按鈕提示訊息 -->
+    <div id="sg-toast" class="sg-toast" role="status" aria-live="polite"></div>
+
+    <!-- 右上角成就解鎖提示框（黑色唱片圖示） -->
+    <div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+      <div id="ach-toast-icon" class="ach-toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <path fill="#14161D" d="M3,0h6v1h-6z M1,1h10v1h-10z M0,3h12v6h-12z M1,10h10v1h-10z M3,11h6v1h-6z"/>
+          <path fill="#2F3640" d="M4,1h4v1h-4z M2,2h8v1h-8z M1,4h10v4h-10z M2,9h8v1h-8z M4,10h4v1h-4z"/>
+          <path fill="#6B7280" d="M3,2h2v1h-2z M2,3h2v1h-2z M1,4h1v2h-1z M8,8h2v1h-2z M7,9h2v1h-2z"/>
+          <rect x="4" y="4" width="4" height="4" fill="#D9453A"/>
+          <rect x="5" y="5" width="2" height="2" fill="#FFF4A8"/>
+        </svg>
+      </div>
+      <div class="ach-toast-text">
+        <span class="ach-toast-label">獲得成就</span>
+        <span class="ach-toast-name">我是冠軍</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script>
+(function () {
+  "use strict";
+
+  function initSongHall() {
+    var viewport = document.getElementById("sg-viewport");
+    var stage = document.getElementById("sg-stage");
+    var devicesLayer = document.getElementById("sg-devices-layer");
+    var scout = document.getElementById("scout-actor");
+    var marker = document.getElementById("click-marker");
+    var hintEl = document.getElementById("sg-hint");
+    var toastEl = document.getElementById("sg-toast") || document.querySelector(".sg-toast");
+
+    // 胸口五瓣小花徽章節點（與 whitewave.html 相同）
+    var badgePin = document.getElementById("scout-badge-pin");
+    var badgeFill = document.getElementById("scout-badge-fill");
+    var badgeShine = document.getElementById("scout-badge-shine");
+    var badgeDark = document.getElementById("scout-badge-dark");
+    var badgeCenter = document.getElementById("scout-badge-center");
+    var badgeCenterLight = document.getElementById("scout-badge-center-light");
+    var hudSwatch = document.getElementById("sg-patrol-swatch");
+    var hudText = document.getElementById("sg-patrol-text");
+
+    if (!viewport || !stage || !devicesLayer || !scout) return;
+
+    var STAGE_W = 960;
+    var STAGE_H = 540;
+    var PIXEL_SCALE = 3;
+    var WALK_SPEED = 205;
+    var SPRINT_MULTIPLIER = 1.65;
+    var TRIGGER_DIST = 90;
+
+    // 舞池可行走邊界（腳底錨點）
+    var BOUNDS = { minX: 96, maxX: 864, minY: 196, maxY: 492 };
+
+    // ===== 0. 動態注入歌名牌、進度條、音量條與歌詞展開面板樣式 =====
+    function injectAddonStyles() {
+      if (document.getElementById("sg-addon-styles")) return;
+      var style = document.createElement("style");
+      style.id = "sg-addon-styles";
+      style.textContent = [
+        ".sg-device { overflow: visible; }",
+        ".sg-plaque {",
+        "  box-sizing: border-box;",
+        "  position: absolute;",
+        "  top: calc(100% + 8px);",
+        "  left: 50%;",
+        "  transform: translateX(-50%);",
+        "  display: inline-flex;",
+        "  align-items: center;",
+        "  justify-content: center;",
+        "  gap: 5px;",
+        "  padding: 4px 10px;",
+        "  min-width: 72px;",
+        "  max-width: 176px;",
+        "  background-color: #FAF8F2;",
+        "  color: #1F2D4A;",
+        "  border: 2px solid #1F2D4A;",
+        "  box-shadow: 0 3px 0 #1F2D4A;",
+        '  font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;',
+        "  font-size: 13px;",
+        "  font-weight: 700;",
+        "  line-height: 1.25;",
+        "  text-align: center;",
+        "  white-space: nowrap;",
+        "  letter-spacing: 0.5px;",
+        "  cursor: pointer;",
+        "  z-index: 2;",
+        "}",
+        ".sg-plaque::before, .sg-plaque::after {",
+        '  content: "";',
+        "  width: 4px;",
+        "  height: 4px;",
+        "  background-color: #1F2D4A;",
+        "  opacity: 0.35;",
+        "  flex-shrink: 0;",
+        "}",
+        ".sg-device.is-playing .sg-plaque {",
+        "  background-color: #FFF2C2;",
+        "  box-shadow: 0 3px 0 #1F2D4A, 0 0 0 2px #F2B705;",
+        "}",
+        ".sg-device.is-playing .sg-plaque::before {",
+        '  content: "♪";',
+        "  width: auto;",
+        "  height: auto;",
+        "  background: none;",
+        "  opacity: 1;",
+        "  color: #C97A00;",
+        "  font-size: 12px;",
+        "  line-height: 1;",
+        "}",
+        /* Toast 播放器主容器 */
+        "#sg-toast.sg-toast-open {",
+        "  display: flex !important;",
+        "  flex-direction: column;",
+        "  align-items: stretch;",
+        "  gap: 8px;",
+        "  white-space: normal;",
+        "  opacity: 1 !important;",
+        "  visibility: visible !important;",
+        "  pointer-events: auto !important;",
+        "}",
+        "#sg-toast.sg-has-controls {",
+        "  width: min(400px, 92%);",
+        "  box-sizing: border-box;",
+        "}",
+        /* 可展開歌詞區塊（向上展開） */
+        ".sg-toast-lyrics {",
+        "  display: none;",
+        "  box-sizing: border-box;",
+        "  width: 100%;",
+        "  max-height: 180px;",
+        "  overflow-y: auto;",
+        "  padding: 10px 12px;",
+        "  background-color: #FFFDF7;",
+        "  color: #1F2D4A;",
+        "  border: 2px solid #1F2D4A;",
+        "  text-align: center;",
+        '  font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;',
+        "  font-size: 13px;",
+        "  line-height: 1.75;",
+        "  white-space: pre-line;",
+        "  word-break: break-word;",
+        "}",
+        ".sg-toast-lyrics.is-open {",
+        "  display: block;",
+        "}",
+        ".sg-toast-lyrics.is-empty {",
+        "  color: #6B7B93;",
+        "  font-size: 12px;",
+        "  line-height: 1.6;",
+        "}",
+        ".sg-toast-lyrics::-webkit-scrollbar {",
+        "  width: 6px;",
+        "}",
+        ".sg-toast-lyrics::-webkit-scrollbar-track {",
+        "  background: #EAE4D3;",
+        "}",
+        ".sg-toast-lyrics::-webkit-scrollbar-thumb {",
+        "  background: #1F2D4A;",
+        "}",
+        ".sg-toast-msg {",
+        '  font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;',
+        "  font-weight: 700;",
+        "  color: inherit;",
+        "  text-align: center;",
+        "  line-height: 1.35;",
+        "}",
+        /* 控制區：進度條 + 音量與歌詞小三角形 */
+        ".sg-toast-controls {",
+        "  box-sizing: border-box;",
+        "  display: flex;",
+        "  flex-direction: column;",
+        "  gap: 8px;",
+        "  width: 100%;",
+        "  padding-top: 8px;",
+        "  border-top: 2px dashed rgba(31, 45, 74, 0.25);",
+        "}",
+        ".sg-toast-seek {",
+        "  box-sizing: border-box;",
+        "  display: flex;",
+        "  align-items: center;",
+        "  gap: 8px;",
+        "  width: 100%;",
+        "}",
+        ".sg-seek-time {",
+        "  min-width: 34px;",
+        '  font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;',
+        "  font-size: 11px;",
+        "  font-weight: 700;",
+        "  color: inherit;",
+        "  font-variant-numeric: tabular-nums;",
+        "  line-height: 1;",
+        "  flex-shrink: 0;",
+        "}",
+        ".sg-seek-current { text-align: left; }",
+        ".sg-seek-duration { text-align: right; }",
+        ".sg-toast-vol {",
+        "  box-sizing: border-box;",
+        "  display: flex;",
+        "  align-items: center;",
+        "  gap: 8px;",
+        "  width: 100%;",
+        "}",
+        ".sg-vol-btn, .sg-lyrics-btn {",
+        "  box-sizing: border-box;",
+        "  width: 28px;",
+        "  height: 28px;",
+        "  margin: 0;",
+        "  padding: 0;",
+        "  display: inline-flex;",
+        "  align-items: center;",
+        "  justify-content: center;",
+        "  background-color: #FAF8F2;",
+        "  color: #1F2D4A;",
+        "  border: 2px solid #1F2D4A;",
+        "  box-shadow: 0 2px 0 #1F2D4A;",
+        "  font-size: 14px;",
+        "  line-height: 1;",
+        "  cursor: pointer;",
+        "  flex-shrink: 0;",
+        "}",
+        ".sg-vol-btn:active, .sg-lyrics-btn:active {",
+        "  transform: translateY(2px);",
+        "  box-shadow: none;",
+        "}",
+        ".sg-lyrics-btn.is-open {",
+        "  background-color: #FFF2C2;",
+        "}",
+        ".sg-lyrics-tri {",
+        "  display: inline-block;",
+        "  width: 0;",
+        "  height: 0;",
+        "  border-left: 5px solid transparent;",
+        "  border-right: 5px solid transparent;",
+        "  border-bottom: 8px solid #1F2D4A;",
+        "  transition: transform 0.16s ease;",
+        "}",
+        ".sg-lyrics-btn.is-open .sg-lyrics-tri {",
+        "  transform: rotate(180deg);",
+        "}",
+        /* 共用像素風滑桿（進度條與音量條） */
+        ".sg-vol-slider, .sg-seek-slider {",
+        "  box-sizing: border-box;",
+        "  -webkit-appearance: none;",
+        "  appearance: none;",
+        "  flex: 1;",
+        "  min-width: 60px;",
+        "  height: 10px;",
+        "  margin: 0;",
+        "  padding: 0;",
+        "  border: 2px solid #1F2D4A;",
+        "  cursor: pointer;",
+        "  outline: none;",
+        "}",
+        ".sg-seek-slider {",
+        "  background: linear-gradient(to right, #E6B800 0%, #E6B800 var(--seek-pct, 0%), #DCE2EC var(--seek-pct, 0%), #DCE2EC 100%);",
+        "}",
+        ".sg-seek-slider:disabled {",
+        "  opacity: 0.55;",
+        "  cursor: not-allowed;",
+        "}",
+        ".sg-vol-slider {",
+        "  background: linear-gradient(to right, #1F2D4A 0%, #1F2D4A var(--vol-pct, 70%), #DCE2EC var(--vol-pct, 70%), #DCE2EC 100%);",
+        "}",
+        ".sg-vol-slider::-webkit-slider-thumb, .sg-seek-slider::-webkit-slider-thumb {",
+        "  -webkit-appearance: none;",
+        "  appearance: none;",
+        "  width: 14px;",
+        "  height: 18px;",
+        "  background-color: #FAF8F2;",
+        "  border: 2px solid #1F2D4A;",
+        "  box-shadow: 0 2px 0 #1F2D4A;",
+        "  cursor: pointer;",
+        "}",
+        ".sg-vol-slider::-moz-range-track, .sg-seek-slider::-moz-range-track {",
+        "  background: transparent;",
+        "  border: none;",
+        "}",
+        ".sg-vol-slider::-moz-range-thumb, .sg-seek-slider::-moz-range-thumb {",
+        "  width: 14px;",
+        "  height: 18px;",
+        "  border-radius: 0;",
+        "  background-color: #FAF8F2;",
+        "  border: 2px solid #1F2D4A;",
+        "  box-shadow: 0 2px 0 #1F2D4A;",
+        "  cursor: pointer;",
+        "}",
+        ".sg-vol-percent {",
+        "  min-width: 38px;",
+        "  text-align: right;",
+        '  font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;',
+        "  font-size: 12px;",
+        "  font-weight: 700;",
+        "  color: inherit;",
+        "  font-variant-numeric: tabular-nums;",
+        "  flex-shrink: 0;",
+        "}"
+      ].join("\n");
+      document.head.appendChild(style);
+    }
+
+    // ===== 1. 沿用 whitewave.js 的小隊小花徽章 =====
+    var STORAGE_KEY = "whitewave_patrol_badge";
+
+    var FLOWER_OUTLINE = "M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z";
+    var FLOWER_LIGHT = "M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z";
+    var FLOWER_MAIN = "M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z";
+    var FLOWER_DARK = "M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z";
+    var FLOWER_CENTER = "M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z";
+    var FLOWER_CENTER_LIGHT = "M7,6h1v1h-1z";
+
+    var PATROLS = {
+      wolf: {
+        name: "狼小隊", colorName: "藍色",
+        color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C",
+        center: "#FFD84D", centerLight: "#FFF4A8"
+      },
+      raven: {
+        name: "烏鴉小隊", colorName: "紅色",
+        color: "#D9453A", light: "#F5897E", dark: "#91261F",
+        center: "#FFD84D", centerLight: "#FFF4A8"
+      },
+      bull: {
+        name: "公牛小隊", colorName: "綠色",
+        color: "#3FA35C", light: "#85D89B", dark: "#266B3B",
+        center: "#FFD84D", centerLight: "#FFF4A8"
+      },
+      curlew: {
+        name: "鷸小隊", colorName: "黃色",
+        color: "#E6B800", light: "#FFE66D", dark: "#9C7B00",
+        center: "#8C5327", centerLight: "#C27E43"
+      }
+    };
+
+    function buildFlowerSvg(patrol, size) {
+      var light = patrol ? patrol.light : "#E5E7EB";
+      var main = patrol ? patrol.color : "#D1D5DB";
+      var dark = patrol ? patrol.dark : "#9CA3AF";
+      var center = patrol ? patrol.center : "#E5E7EB";
+      var centerLight = patrol ? patrol.centerLight : "#F3F4F6";
+      var outline = patrol ? "#1F2D4A" : "#6B7280";
+      return (
+        '<svg viewBox="0 0 14 14" width="' + size + '" height="' + size + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+        '<path fill="' + outline + '" d="' + FLOWER_OUTLINE + '"/>' +
+        '<path fill="' + light + '" d="' + FLOWER_LIGHT + '"/>' +
+        '<path fill="' + main + '" d="' + FLOWER_MAIN + '"/>' +
+        '<path fill="' + dark + '" d="' + FLOWER_DARK + '"/>' +
+        '<path fill="' + center + '" d="' + FLOWER_CENTER + '"/>' +
+        '<path fill="' + centerLight + '" d="' + FLOWER_CENTER_LIGHT + '"/>' +
+        "</svg>"
+      );
+    }
+
+    function applySavedBadge() {
+      var saved = null;
+      try {
+        saved = localStorage.getItem(STORAGE_KEY);
+      } catch (err) {
+        saved = null;
+      }
+      var p = saved && PATROLS[saved] ? PATROLS[saved] : null;
+      if (!p) {
+        if (badgePin) badgePin.style.display = "none";
+        if (hudSwatch) hudSwatch.innerHTML = buildFlowerSvg(null, 16);
+        if (hudText) hudText.textContent = "目前徽章：尚未領取";
+        return;
+      }
+      if (badgePin && badgeFill && badgeShine && badgeDark) {
+        badgePin.style.display = "block";
+        badgeFill.setAttribute("fill", p.color);
+        badgeShine.setAttribute("fill", p.light);
+        badgeDark.setAttribute("fill", p.dark);
+        if (badgeCenter) badgeCenter.setAttribute("fill", p.center);
+        if (badgeCenterLight) badgeCenterLight.setAttribute("fill", p.centerLight);
+      }
+      if (hudSwatch) hudSwatch.innerHTML = buildFlowerSvg(p, 16);
+      if (hudText) hudText.textContent = "目前徽章：" + p.name + "（" + p.colorName + "）";
+    }
+
+    // ===== 2. 七台像素音樂播放裝置繪製工具 =====
+    function mirrorRow(left) {
+      return left + left.split("").reverse().join("");
+    }
+
+    function buildPixelSvg(palette, rows) {
+      var h = rows.length;
+      var w = rows[0].length;
+      var buckets = {};
+      for (var y = 0; y < h; y++) {
+        var row = rows[y];
+        var x = 0;
+        while (x < w) {
+          var ch = row.charAt(x);
+          if (ch === ".") {
+            x++;
+            continue;
+          }
+          var x2 = x + 1;
+          while (x2 < w && row.charAt(x2) === ch) x2++;
+          if (!buckets[ch]) buckets[ch] = [];
+          buckets[ch].push("M" + x + "," + y + "h" + (x2 - x) + "v1h-" + (x2 - x) + "z");
+          x = x2;
+        }
+      }
+      var paths = "";
+      for (var key in buckets) {
+        if (Object.prototype.hasOwnProperty.call(buckets, key) && palette[key]) {
+          paths += '<path fill="' + palette[key] + '" d="' + buckets[key].join(" ") + '"/>';
+        }
+      }
+      return {
+        w: w,
+        h: h,
+        svg: '<svg class="sg-device-svg" viewBox="0 0 ' + w + " " + h + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' + paths + "</svg>"
+      };
+    }
+
+    var DEVICE_SPRITES = {
+      gramophone: buildPixelSvg(
+        {
+          O: "#1F2D4A", G: "#E8C36A", Y: "#F5DC93", B: "#C29A45",
+          K: "#8F6B28", W: "#8B6244", L: "#A67954", D: "#593E2D",
+          V: "#2F3640", S: "#7E91AB"
+        },
+        [
+          "...OOOOOOO..............",
+          "..OYYYYYGGOO............",
+          ".OYYGGGGGGGBO...........",
+          "OYYGKKKKKKKGGO..........",
+          "OYGKKDDDDDDKGBO.........",
+          "OYGKKDDDDDDKGGO.........",
+          "OYGKKKDDDDKKGGOO........",
+          ".OYYGKKKKKKGGBBBO.......",
+          "..OOYYGGGGGGGBBBO.......",
+          "....OOOOOYYGGGGGOO......",
+          ".........OOYGGGBGGO.....",
+          "...........OOBBGGGO.....",
+          "............OBBGGOO.....",
+          "...........OYGGBO.......",
+          "..........OBGGGO........",
+          "..OOOOOOOOOBGGOOOOO.....",
+          ".OVVVSVVVVVOGGVVVVVO....",
+          ".OVSVVVVVVVYGGVVVVVO....",
+          "OOOOOOOOOOOOOOOOOOOOO...",
+          "OLLLLLLLLLLLLLLLLLLLO...",
+          "OWWWWWWWWWWWWWWWWWWWO...",
+          "OWWWLLLLLLLLLLLLWWWWO.O.",
+          "OWWWDLLLLLLLLLLDWWWWOOYO",
+          "OWWWDDDDDDDDDDDDWWWWOOO.",
+          "OWWWWWWWWWWWWWWWWWWWO...",
+          "OODDDDDDDDDDDDDDDDDOO...",
+          "ODDDDDDDDDDDDDDDDDDDO...",
+          "OOOOOOOOOOOOOOOOOOOOO..."
+        ]
+      ),
+      boombox: buildPixelSvg(
+        {
+          O: "#1F2D4A", A: "#AEC2E6", B: "#82A3D9", S: "#D8E0E8",
+          M: "#7E91AB", D: "#4A5A70", K: "#2C3848", R: "#D9453A",
+          Y: "#E8C36A", C: "#FAF8F2"
+        },
+        [
+          "....OOOOOOOOOOOOOOOOOO....",
+          "...OOSSSSSSSSSSSSSSSSOO...",
+          "...OOM..............MOO...",
+          "...OO................OO...",
+          ".OOOOOOOOOOOOOOOOOOOOOOOO.",
+          ".OSSSSSSSRSSSSSMMSSSSSSSO.",
+          ".OMMMMMMMBMMMMMBBMMMMMMMO.",
+          ".OAAAAAAAAAAAAAAAAAAAAAAO.",
+          ".OAOOOOOAAOOOOOOAAOOOOOAO.",
+          ".OODDDDOOACCCCCCAOODDDDOO.",
+          ".OODKKDOOAYMMMMYAOODKKDOO.",
+          ".OODKKDOOACCCCCCAOODKKDOO.",
+          ".OODDDDOOAOOMMOOAOODDDDOO.",
+          ".OAOOOOOAAOOOOOOAAOOOOOAO.",
+          ".OAAASSSAAABBBBAAASSSAAAO.",
+          ".OAAAAAAAAAAAAAAAAAAAAAAO.",
+          ".OMMMMMMMMMMMMMMMMMMMMMMO.",
+          ".OODDDDDDDDDDDDDDDDDDDDOO.",
+          "..OO..OOOOOOOOOOOOOO..OO.."
+        ]
+      ),
+      turntable: buildPixelSvg(
+        {
+          O: "#1F2D4A", W: "#A67954", L: "#C4A974", D: "#7D5940",
+          S: "#D8E0E8", M: "#7E91AB", V: "#2F3640", P: "#4B5563",
+          R: "#D9453A", G: "#3FA35C", C: "#FAF8F2"
+        },
+        [
+          "....OOOOOOOOOOOOOOOO....",
+          "...OCCLLLLLLLLLLLLCCO...",
+          "..OCWCCCCCCCCCCCCCCWCO..",
+          "..OLLLLLLLLLLLLLLLLLLO..",
+          ".OOOOOOOOOOOOOOOOOOOOOO.",
+          ".OLLSSSSSSVVVVVVSSMMLLO.",
+          ".OLSSVVVVPPPPVVVVSSCOLO.",
+          ".OLSVVPPPRRRRPPPVVSCOLO.",
+          ".OLSVVPPPRCCRPPPVVSMOLO.",
+          ".OLSVVPPPPVVPPPPVVSMOLO.",
+          ".OLSSVVVVVVVVVVVVSSMLLO.",
+          ".OWWWSSSSSSSSSSSSSSSWWO.",
+          ".OOOOOOOOOOOOOOOOOOOOOO.",
+          ".OWWWWWWWWWWWWWWWWWWWWO.",
+          ".ODDDDDDGGDDDDDDSSDDDDO.",
+          ".ODDDDDDDDDDDDDDSSDDDDO.",
+          ".OODDDDDDDDDDDDDDDDDDOO.",
+          "..OO................OO.."
+        ]
+      ),
+      jukebox: buildPixelSvg(
+        {
+          O: "#1F2D4A", R: "#D9453A", P: "#F5897E", Y: "#E8C36A",
+          C: "#FFF0C2", W: "#FAF8F2", S: "#D8E0E8", M: "#7E91AB",
+          B: "#82A3D9", D: "#593E2D", K: "#8B6244"
+        },
+        [
+          mirrorRow("......OOOOO"),
+          mirrorRow("....OOCYYYY"),
+          mirrorRow("...OYYPPPPP"),
+          mirrorRow("..OYYPPRRRR"),
+          mirrorRow("..OYYPPRSSS"),
+          mirrorRow(".OYYPPRSSBB"),
+          mirrorRow(".OYYPPRSBWW"),
+          mirrorRow(".OYBPRRSBWW"),
+          mirrorRow(".OYBPRRSBCC"),
+          mirrorRow(".OYBPRRSSBB"),
+          mirrorRow(".OYBPRRRSSS"),
+          mirrorRow(".OSSSSSSSSS"),
+          mirrorRow(".OMWWWWWWWW"),
+          mirrorRow(".OBWYWWYWWY"),
+          mirrorRow(".OBWWWWWWWW"),
+          mirrorRow(".OSSSSSSSSS"),
+          mirrorRow(".OYBPRRSSMS"),
+          mirrorRow(".OYBPRRSSDS"),
+          mirrorRow(".OYBPRRSSMS"),
+          mirrorRow(".OYBPRRSSDS"),
+          mirrorRow(".OYBPRRSSMS"),
+          mirrorRow(".OYBPRRSSDS"),
+          mirrorRow(".OYYPPRSSSS"),
+          mirrorRow(".OKKKRRRRRR"),
+          mirrorRow(".OKKKRRRRRR"),
+          mirrorRow(".ODDDDDDDDD"),
+          mirrorRow(".OODDDDDDDD"),
+          mirrorRow("OOOOOOOOOOO")
+        ]
+      ),
+      suitcase: buildPixelSvg(
+        {
+          O: "#1F2D4A", G: "#3FA35C", L: "#85D89B", D: "#266B3B",
+          W: "#FAF8F2", C: "#E8D5A7", Y: "#E8C36A", B: "#C29A45",
+          V: "#2F3640", P: "#6B7280", R: "#E07A5F", S: "#D8E0E8"
+        },
+        [
+          "...OOOOOOOOOOOOOOOOOO...",
+          "..OGGGGGGGGGGGGGGGGGGO..",
+          "..OGWWWWWWWWWWWWWWWWGO..",
+          "..OGWCCCCCCCCCCCCCCWGO..",
+          "..OGWCGGGGGGGGGGGGCWGO..",
+          "..OGWCGGLLGGGLLGGGCWGO..",
+          "..OGWCCCCCCCCCCCCCCWGO..",
+          "..OGWCCCCCCCCCCCCCCWGO..",
+          "..OGWWWWWWWWWWWWWWWWGO..",
+          "..OOOOOOOOOOOOOOOOOOOO..",
+          ".OOWWWVVVVVVVVWWWSSSOWO.",
+          ".OWWVVPPPPPPPPVVWWSWCWO.",
+          ".OWVVPPPRRRRPPPVVWSWCWO.",
+          ".OWVVPPPRWWRPPPVVWSWCWO.",
+          ".OWWVVPPPPPPPPVVWWCWCWO.",
+          ".OOWWWVVVVVVVVWWWCCCCOO.",
+          ".OOOOOOOOOOOOOOOOOOOOOO.",
+          ".OGGYBGGLLLLLLLLGGBYGGO.",
+          ".OGGGGGGGOOOOOOOGGGGGGO.",
+          ".ODDDDDDDOYYYYOODDDDDDO.",
+          ".OODDDDDDDYYYYDDDDDDDOO.",
+          "..OOOOOOOOOOOOOOOOOOOO.."
+        ]
+      ),
+      speaker: buildPixelSvg(
+        {
+          O: "#1F2D4A", W: "#8B6244", L: "#A67954", D: "#593E2D",
+          K: "#2C3848", M: "#4A5A70", S: "#7E91AB", C: "#E07A5F",
+          Y: "#F2B86B", G: "#E8C36A"
+        },
+        [
+          ".OOOOOOOOOOOOOOOOOO.",
+          ".OLLGGGGLLLLLLLLLLO.",
+          ".OWWWWWWWWWWWWWWWWO.",
+          ".OODDDDDDDDDDDDDDOO.",
+          ".ODWSSSSSSSSSSSSWDO.",
+          ".ODWSKKMMMMMMKKSWDO.",
+          ".ODWSKMMCCCCMMKSWDO.",
+          ".ODWSKMCCYYCCMKSWDO.",
+          ".ODWSKMMCCCCMMKSWDO.",
+          ".ODWSKKMMMMMMKKSWDO.",
+          ".ODWSSSSSSSSSSSSWDO.",
+          ".ODDDDDDDDDDDDDDDDO.",
+          ".ODWWSSSSSSSSSSWWDO.",
+          ".ODWSSKKMMMMKKSSWDO.",
+          ".ODWSKKMMMMMMKKSWDO.",
+          ".ODWSKMMCCCCMMKSWDO.",
+          ".ODWSKMCYYYYCMKSWDO.",
+          ".ODWSKMCCYYCCMKSWDO.",
+          ".ODWSKMMCCCCMMKSWDO.",
+          ".ODWSKKMMMMMMKKSWDO.",
+          ".ODWSSKKMMMMKKSSWDO.",
+          ".ODWWSSSSSSSSSSWWDO.",
+          ".ODDDDDDDDDDDDDDDDO.",
+          ".OWWSSSSSSGGSSSSWWO.",
+          ".OWWWWWWWWWWWWWWWWO.",
+          ".ODDDDDDDDDDDDDDDDO.",
+          ".OODDDDDDDDDDDDDDOO.",
+          ".OO..OOOOOOOOOO..OO."
+        ]
+      ),
+      reel: buildPixelSvg(
+        {
+          O: "#1F2D4A", W: "#7D5940", L: "#A67954", D: "#593E2D",
+          S: "#D8E0E8", M: "#7E91AB", C: "#FAF8F2", K: "#2F3640",
+          Y: "#F2B86B", R: "#D9453A", G: "#3FA35C"
+        },
+        [
+          mirrorRow(".OOOOOOOOOOO"),
+          mirrorRow(".OLLWWWWWWWW"),
+          mirrorRow(".OWWSSOOOSSS"),
+          mirrorRow(".OWWSOCCCOSS"),
+          mirrorRow(".OWWOCKCKCOS"),
+          mirrorRow(".OWWOCCMCCOS"),
+          mirrorRow(".OWWOCMKMCOS"),
+          mirrorRow(".OWWOCKCKCOS"),
+          mirrorRow(".OWWSOCCCOSS"),
+          mirrorRow(".OWWSSOOOSSS"),
+          mirrorRow(".OWWSSSSSSSS"),
+          mirrorRow(".OWWSSKSSKSM"),
+          mirrorRow(".OWWSOKKKKKK"),
+          mirrorRow(".OWWSMMMOOKK"),
+          mirrorRow(".OWWSSSSSSSS"),
+          mirrorRow(".OWWSOOOOOOS"),
+          mirrorRow(".OWWSOYYYYOS"),
+          mirrorRow(".OWWSOYYRYOS"),
+          mirrorRow(".OWWSOOOOOOS"),
+          mirrorRow(".OWWSMMMMMMM"),
+          ".OWWSGGSSRRSSMMSSMMSWWO.",
+          mirrorRow(".OWWSSSSSSSS"),
+          mirrorRow(".ODDDDDDDDDD"),
+          mirrorRow(".OODDDDDDDDD"),
+          mirrorRow("..OOOOOOOOOO")
+        ]
+      )
+    };
+
+    var SONGS = [
+      {
+        id: "scout-anthem",
+        title: "中華民國童軍歌",
+        device: "gramophone",
+        x: 135, y: 262,
+        audioSrc: "audio/roc.mp3",
+        lyrics: "中華童軍, 童軍, 童軍,\n我們, 我們, 我們是中華民族的新生命,\n年紀雖小, 志氣真,\n獻此身, 獻此心, 獻此力, 為人群.\n忠孝仁愛信義和平, 充實我們行動的精神,\n大家團結向前進, 前進, 前進,\n青天高, 白日明."
+      },
+      {
+        id: "patrol-ba",
+        title: "小隊峇",
+        device: "boombox",
+        x: 355, y: 238,
+        audioSrc: "audio/lilsquad.mp3",
+        lyrics: "我們是小麋鹿   快樂的小麋鹿\n今日事今日畢   我心中沒掛念\n在萬籟無聲的星夜裡\n回到溫暖可愛的小隊峇\n啊 山水雲霧 回味無窮的綠蔭深處"
+      },
+      {
+        id: "grace-song",
+        title: "謝飯歌",
+        device: "turntable",
+        x: 605, y: 238,
+        audioSrc: "audio/thanksrice.mp3",
+        lyrics: "我們感謝上蒼 因上蒼對我好\n衪賜給我生活所需\n有陽光雨水和食物\n我們真誠謝上蒼"
+      },
+      {
+        id: "scout-light",
+        title: "小童軍光芒",
+        device: "jukebox",
+        x: 825, y: 262,
+        audioSrc: "audio/ray.mp3",
+        lyrics: "( 一 ) 小小的童軍光芒 我要他照耀\n小小的童軍光芒 我要他照耀\n小小的童軍光芒 我要他照耀\n讓他照 讓他照 永遠照\n( 二 ) 請不要遮蔽這小小光 我要他照耀\n小小的童軍光芒 我要他照耀\n小小的童軍光芒 我要他照耀\n讓他照 讓他照 永遠照\n( 三 ) 發揚這光芒到全世界 我要他照耀\n小小的童軍光芒 我要他照耀\n小小的童軍光芒 我要他照耀\n讓他照 讓他照 永遠照"
+      },
+      {
+        id: "wild-daisy",
+        title: "小野菊",
+        device: "suitcase",
+        x: 155, y: 472,
+        audioSrc: "audio/flower.mp3",
+        lyrics: "1.哈薩呀奇, 哈薩呀奇, 一朵小野菊.\n迎風搖曳, 嬌小美麗, 使我想起你.\n輕輕摘下, 送給了你, 你是否歡喜.\n哈薩呀奇, 哈薩呀奇, 一朵小野菊.\n2.如果妳沒, 忘記了我, 請妳告訴我.\n不要等我, 問妳時候, 妳才回答我.\n想妳想妳, 想妳想妳, 妳是否歡喜.\n哈薩呀奇, 哈薩呀奇, 一朵小野菊."
+      },
+      {
+        id: "campfire",
+        title: "營火燒著",
+        device: "speaker",
+        x: 480, y: 472,
+        audioSrc: "audio/campfire.mp3",
+        lyrics: "營火燒著, 營火燒著,\n快快來, 快快來,\n我們高歌, 我們高歌,\n唱著跳著."
+      },
+      {
+        id: "embers",
+        title: "餘燼",
+        device: "reel",
+        x: 805, y: 472,
+        audioSrc: "audio/afterfire.mp3",
+        lyrics: "營火已經成為餘燼, 耳邊猶聞歡樂聲,\n今後更當精誠相愛, 願君為我我為君.\n餘火瑩瑩催人入夢, 滿心歡喜不言中,\n今晚鑄成無邊友情, 願君安睡到天明."
+      }
+    ];
+
+
+    var deviceEls = {};
+    var playBtnEls = {};
+    var activeDeviceId = null;
+
+    // ===== 4. 音量記憶、進度條、歌詞展開面板與 Toast 提示 =====
+    var VOLUME_STORAGE_KEY = "whitewave_song_volume";
+    var DEFAULT_VOLUME = 0.7;
+
+    function clampVolume(value) {
+      var num = Number(value);
+      if (!isFinite(num)) return DEFAULT_VOLUME;
+      return Math.min(1, Math.max(0, num));
+    }
+
+    function loadSavedVolume() {
+      try {
+        var raw = localStorage.getItem(VOLUME_STORAGE_KEY);
+        if (raw === null || raw === "") return DEFAULT_VOLUME;
+        return clampVolume(raw);
+      } catch (err) {
+        return DEFAULT_VOLUME;
+      }
+    }
+
+    function saveVolume(value) {
+      try {
+        localStorage.setItem(VOLUME_STORAGE_KEY, String(clampVolume(value)));
+      } catch (err) {
+        // 忽略私密瀏覽或儲存空間限制錯誤
+      }
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      var total = Math.floor(sec);
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      var sStr = s < 10 ? "0" + s : String(s);
+      if (h > 0) {
+        var mStr = m < 10 ? "0" + m : String(m);
+        return h + ":" + mStr + ":" + sStr;
+      }
+      return m + ":" + sStr;
+    }
+
+    function getSongLyricsText(song) {
+      if (!song || !song.lyrics) return "";
+      if (Array.isArray(song.lyrics)) return song.lyrics.join("\n").trim();
+      return String(song.lyrics).trim();
+    }
+
+    var currentVolume = loadSavedVolume();
+    var lastNonZeroVolume = currentVolume > 0 ? currentVolume : DEFAULT_VOLUME;
+
+    var audioPlayer = new Audio();
+    audioPlayer.volume = currentVolume;
+    var playingSongId = null;
+    var walkingToPlayingDevice = false; // 點擊遠處播放器走過去的途中，暫不觸發遠離停止
+    var demoTimer = null;
+
+    var toastTimer = null;
+    var currentHideDelay = 2400;
+    var keepToastOpen = false;
+    var isHoveringToast = false;
+    var isDraggingVol = false;
+    var isDraggingSeek = false;
+    var pendingSeekTime = null;
+    var isLyricsOpen = false;
+
+    function getVolumeIcon(vol) {
+      if (vol <= 0) return "🔇";
+      if (vol < 0.5) return "🔉";
+      return "🔊";
+    }
+
+    function syncToastVolumeUI() {
+      if (!toastEl) return;
+      var pct = Math.round(currentVolume * 100);
+      var slider = toastEl.querySelector(".sg-vol-slider");
+      var percentEl = toastEl.querySelector(".sg-vol-percent");
+      var muteBtn = toastEl.querySelector(".sg-vol-btn");
+
+      if (slider) {
+        slider.value = String(currentVolume);
+        slider.style.setProperty("--vol-pct", pct + "%");
+      }
+      if (percentEl) percentEl.textContent = pct + "%";
+      if (muteBtn) muteBtn.textContent = getVolumeIcon(currentVolume);
+    }
+
+    function syncToastSeekUI(overrideTime) {
+      if (!toastEl) return;
+      var seekSlider = toastEl.querySelector(".sg-seek-slider");
+      var curEl = toastEl.querySelector(".sg-seek-current");
+      var durEl = toastEl.querySelector(".sg-seek-duration");
+      if (!seekSlider || !curEl || !durEl) return;
+
+      var dur = audioPlayer.duration;
+      var hasDur = isFinite(dur) && dur > 0;
+      var cur = typeof overrideTime === "number"
+        ? overrideTime
+        : (isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0);
+
+      if (hasDur) {
+        var clamped = Math.min(dur, Math.max(0, cur));
+        var pct = (clamped / dur) * 100;
+        seekSlider.disabled = false;
+        seekSlider.max = String(dur);
+        if (typeof overrideTime === "number" || !isDraggingSeek) {
+          seekSlider.value = String(clamped);
+        }
+        seekSlider.style.setProperty("--seek-pct", pct + "%");
+        curEl.textContent = formatTime(clamped);
+        durEl.textContent = formatTime(dur);
+      } else {
+        seekSlider.disabled = true;
+        seekSlider.max = "100";
+        seekSlider.value = "0";
+        seekSlider.style.setProperty("--seek-pct", "0%");
+        curEl.textContent = "0:00";
+        durEl.textContent = "0:00";
+      }
+    }
+
+    function seekTo(targetSec) {
+      var dur = audioPlayer.duration;
+      if (!isFinite(dur) || dur <= 0) return;
+      var clamped = Math.min(dur, Math.max(0, Number(targetSec)));
+      if (!isFinite(clamped)) return;
+      try {
+        audioPlayer.currentTime = clamped;
+      } catch (err) {
+        // 忽略尚未就緒時的跳轉錯誤
+      }
+      syncToastSeekUI(clamped);
+    }
+
+    function syncLyricsPanelUI(song) {
+      if (!toastEl) return;
+      var panel = toastEl.querySelector(".sg-toast-lyrics");
+      var btn = toastEl.querySelector(".sg-lyrics-btn");
+      if (!panel || !btn) return;
+
+      var text = getSongLyricsText(song);
+      if (text) {
+        panel.textContent = text;
+        panel.classList.remove("is-empty");
+      } else {
+        var titleName = song ? song.title : "此歌曲";
+        panel.textContent = "尚未填入「" + titleName + "」的歌詞\n（可在 song.html 的 SONGS 陣列填入 lyrics 欄位）";
+        panel.classList.add("is-empty");
+      }
+
+      panel.classList.toggle("is-open", isLyricsOpen);
+      btn.classList.toggle("is-open", isLyricsOpen);
+      btn.setAttribute("aria-expanded", isLyricsOpen ? "true" : "false");
+      btn.setAttribute("aria-label", isLyricsOpen ? "收合歌詞" : "展開歌詞");
+      btn.title = isLyricsOpen ? "收合歌詞" : "展開歌詞";
+    }
+
+    function applyVolume(nextValue) {
+      currentVolume = clampVolume(nextValue);
+      if (currentVolume > 0) {
+        lastNonZeroVolume = currentVolume;
+      }
+      audioPlayer.volume = currentVolume;
+      saveVolume(currentVolume);
+      syncToastVolumeUI();
+    }
+
+    function hideToast() {
+      if (!toastEl) return;
+      toastEl.classList.remove("visible");
+      toastEl.classList.remove("sg-toast-open");
+      toastEl.classList.remove("sg-has-controls");
+    }
+
+    function scheduleToastHide(delay) {
+      currentHideDelay = typeof delay === "number" ? delay : currentHideDelay;
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      if (
+        !toastEl ||
+        (keepToastOpen && playingSongId !== null) ||
+        isLyricsOpen ||
+        isHoveringToast ||
+        isDraggingVol ||
+        isDraggingSeek ||
+        currentHideDelay <= 0
+      ) {
+        return;
+      }
+      toastTimer = setTimeout(function () {
+        hideToast();
+        toastTimer = null;
+      }, currentHideDelay);
+    }
+
+    function bindToastEventsOnce() {
+      if (!toastEl || toastEl.dataset.volBound === "1") return;
+      toastEl.dataset.volBound = "1";
+
+      toastEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+      toastEl.addEventListener("mouseenter", function () {
+        isHoveringToast = true;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      });
+      toastEl.addEventListener("mouseleave", function () {
+        isHoveringToast = false;
+        scheduleToastHide(currentHideDelay);
+      });
+
+      function endDrag() {
+        var changed = false;
+        if (isDraggingVol) {
+          isDraggingVol = false;
+          changed = true;
+        }
+        if (isDraggingSeek) {
+          isDraggingSeek = false;
+          if (pendingSeekTime !== null) {
+            var target = pendingSeekTime;
+            pendingSeekTime = null;
+            seekTo(target);
+          }
+          changed = true;
+        }
+        if (changed) scheduleToastHide(currentHideDelay);
+      }
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+      window.addEventListener("mouseup", endDrag);
+      window.addEventListener("touchend", endDrag);
+    }
+
+    function bindSliderDragStart(el, flagSetter) {
+      function onStart(e) {
+        e.stopPropagation();
+        flagSetter(true);
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      }
+      el.addEventListener("pointerdown", onStart);
+      el.addEventListener("mousedown", onStart);
+      el.addEventListener("touchstart", function (e) {
+        e.stopPropagation();
+        flagSetter(true);
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      }, { passive: true });
+    }
+
+    function showToast(message, duration, options) {
+      if (!toastEl) return;
+      bindToastEventsOnce();
+
+      var ms = typeof duration === "number" ? duration : 2400;
+      var showVolume = Boolean(options && (options.showVolume || options.showControls));
+      var currentSong = options && options.song ? options.song : null;
+
+      keepToastOpen = showVolume;
+      toastEl.innerHTML = "";
+      toastEl.classList.toggle("sg-has-controls", showVolume);
+
+      if (showVolume) {
+        var lyricsPanel = document.createElement("div");
+        lyricsPanel.className = "sg-toast-lyrics";
+        toastEl.appendChild(lyricsPanel);
+      }
+
+      var msgEl = document.createElement("div");
+      msgEl.className = "sg-toast-msg";
+      msgEl.textContent = message;
+      toastEl.appendChild(msgEl);
+
+      if (showVolume) {
+        var controlsWrap = document.createElement("div");
+        controlsWrap.className = "sg-toast-controls";
+
+        var seekWrap = document.createElement("div");
+        seekWrap.className = "sg-toast-seek";
+
+        var seekCurEl = document.createElement("span");
+        seekCurEl.className = "sg-seek-time sg-seek-current";
+        seekCurEl.textContent = "0:00";
+
+        var seekSlider = document.createElement("input");
+        seekSlider.type = "range";
+        seekSlider.className = "sg-seek-slider";
+        seekSlider.min = "0";
+        seekSlider.max = "100";
+        seekSlider.step = "0.1";
+        seekSlider.value = "0";
+        seekSlider.setAttribute("aria-label", "調整播放進度");
+        bindSliderDragStart(seekSlider, function (val) { isDraggingSeek = val; });
+        seekSlider.addEventListener("input", function () {
+          var targetSec = Number(seekSlider.value);
+          pendingSeekTime = targetSec;
+          syncToastSeekUI(targetSec);
+          if (!isDraggingSeek) {
+            pendingSeekTime = null;
+            seekTo(targetSec);
+          }
+        });
+        seekSlider.addEventListener("change", function () {
+          var targetSec = Number(seekSlider.value);
+          pendingSeekTime = null;
+          seekTo(targetSec);
+        });
+
+        var seekDurEl = document.createElement("span");
+        seekDurEl.className = "sg-seek-time sg-seek-duration";
+        seekDurEl.textContent = "0:00";
+
+        seekWrap.appendChild(seekCurEl);
+        seekWrap.appendChild(seekSlider);
+        seekWrap.appendChild(seekDurEl);
+
+        var volWrap = document.createElement("div");
+        volWrap.className = "sg-toast-vol";
+
+        var muteBtn = document.createElement("button");
+        muteBtn.type = "button";
+        muteBtn.className = "sg-vol-btn";
+        muteBtn.setAttribute("aria-label", "靜音或恢復音量");
+        muteBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (currentVolume > 0) {
+            lastNonZeroVolume = currentVolume;
+            applyVolume(0);
+          } else {
+            applyVolume(lastNonZeroVolume > 0 ? lastNonZeroVolume : DEFAULT_VOLUME);
+          }
+          scheduleToastHide(currentHideDelay);
+        });
+
+        var volSlider = document.createElement("input");
+        volSlider.type = "range";
+        volSlider.className = "sg-vol-slider";
+        volSlider.min = "0";
+        volSlider.max = "1";
+        volSlider.step = "0.01";
+        volSlider.setAttribute("aria-label", "調整音量");
+        bindSliderDragStart(volSlider, function (val) { isDraggingVol = val; });
+        volSlider.addEventListener("input", function () {
+          applyVolume(volSlider.value);
+          if (!isDraggingVol) scheduleToastHide(currentHideDelay);
+        });
+
+        volSlider.addEventListener("change", function () {
+          applyVolume(volSlider.value);
+        });
+
+        var percentEl = document.createElement("span");
+        percentEl.className = "sg-vol-percent";
+
+        var lyricsBtn = document.createElement("button");
+        lyricsBtn.type = "button";
+        lyricsBtn.className = "sg-lyrics-btn";
+        lyricsBtn.innerHTML = '<span class="sg-lyrics-tri" aria-hidden="true"></span>';
+        lyricsBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          isLyricsOpen = !isLyricsOpen;
+          syncLyricsPanelUI(currentSong);
+          scheduleToastHide(currentHideDelay);
+        });
+
+        volWrap.appendChild(muteBtn);
+        volWrap.appendChild(volSlider);
+        volWrap.appendChild(percentEl);
+        volWrap.appendChild(lyricsBtn);
+
+        controlsWrap.appendChild(seekWrap);
+        controlsWrap.appendChild(volWrap);
+        toastEl.appendChild(controlsWrap);
+
+        syncToastSeekUI();
+        syncToastVolumeUI();
+        syncLyricsPanelUI(currentSong);
+      }
+
+      toastEl.classList.add("visible");
+      toastEl.classList.add("sg-toast-open");
+
+      scheduleToastHide(showVolume ? Math.max(ms, 4500) : ms);
+    }
+
+    function setPlayingVisual(songId) {
+      SONGS.forEach(function (song) {
+        var isThis = song.id === songId;
+        var el = deviceEls[song.id];
+        var btn = playBtnEls[song.id];
+        if (el) el.classList.toggle("is-playing", isThis);
+        if (btn) {
+          btn.textContent = isThis ? "■" : "▶";
+          btn.setAttribute("aria-label", (isThis ? "停止" : "播放") + song.title);
+        }
+      });
+    }
+
+    function stopCurrentPlayback() {
+      if (demoTimer) {
+        clearTimeout(demoTimer);
+        demoTimer = null;
+      }
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+      playingSongId = null;
+      walkingToPlayingDevice = false;
+      keepToastOpen = false;
+      isLyricsOpen = false;
+      pendingSeekTime = null;
+      setPlayingVisual(null);
+    }
+
+    audioPlayer.addEventListener("loadedmetadata", function () {
+      audioPlayer.volume = currentVolume;
+      syncToastSeekUI();
+    });
+    audioPlayer.addEventListener("durationchange", function () {
+      syncToastSeekUI();
+    });
+    audioPlayer.addEventListener("timeupdate", function () {
+      if (!isDraggingSeek) syncToastSeekUI();
+    });
+    audioPlayer.addEventListener("seeked", function () {
+      if (!isDraggingSeek) syncToastSeekUI();
+    });
+    audioPlayer.addEventListener("play", function () {
+      audioPlayer.volume = currentVolume;
+      syncToastSeekUI();
+    });
+    audioPlayer.addEventListener("ended", function () {
+      playingSongId = null;
+      keepToastOpen = false;
+      isLyricsOpen = false;
+      setPlayingVisual(null);
+      syncToastSeekUI(0);
+      scheduleToastHide(1800);
+    });
+
+    // ===== 成就系統：我是冠軍（跨頁保留進度，本頁重新整理時重置計數） =====
+    var ACH_CHAMPION_ID = "im_champion";
+    var PLAYED_SONGS_KEY = "sg_played_song_ids";
+    var achToast = document.getElementById("ach-toast");
+    var achToastTimer = null;
+
+    function isPageReload() {
+      try {
+        var navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+        if (navEntries && navEntries.length > 0) {
+          return navEntries[0].type === "reload";
+        }
+        if (performance.navigation) {
+          return performance.navigation.type === 1;
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    function loadPlayedSongs() {
+      if (isPageReload()) {
+        try {
+          localStorage.removeItem(PLAYED_SONGS_KEY);
+        } catch (err) {}
+        return {};
+      }
+      try {
+        var raw = localStorage.getItem(PLAYED_SONGS_KEY);
+        var parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function savePlayedSongs() {
+      try {
+        localStorage.setItem(PLAYED_SONGS_KEY, JSON.stringify(playedSongIds));
+      } catch (err) {}
+    }
+
+    var playedSongIds = loadPlayedSongs();
+
+    function getAchievements() {
+      try {
+        var raw = localStorage.getItem("achievements");
+        var list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function showChampionToast() {
+      if (!achToast) return;
+      achToast.classList.add("is-show");
+      if (achToastTimer) clearTimeout(achToastTimer);
+      achToastTimer = setTimeout(function () {
+        achToast.classList.remove("is-show");
+      }, 3600);
+    }
+
+    function recordPlayedSong(songId) {
+      if (!songId) return;
+      playedSongIds[songId] = true;
+      savePlayedSongs();
+
+      var allPlayed = SONGS.every(function (s) {
+        return Boolean(playedSongIds[s.id]);
+      });
+      if (!allPlayed) return;
+
+      var list = getAchievements();
+      if (list.indexOf(ACH_CHAMPION_ID) !== -1) return;
+      list.push(ACH_CHAMPION_ID);
+      try {
+        localStorage.setItem("achievements", JSON.stringify(list));
+      } catch (err) {}
+      showChampionToast();
+    }
+
+    function handlePlaySong(song) {
+      if (!song) return;
+      recordPlayedSong(song.id);
+
+      if (playingSongId === song.id) {
+        stopCurrentPlayback();
+        showToast("已停止「" + song.title + "」", 1800);
+        return;
+      }
+
+      var wasLyricsOpen = isLyricsOpen;
+      stopCurrentPlayback();
+
+      if (song.audioSrc) {
+        audioPlayer.src = song.audioSrc;
+        audioPlayer.volume = currentVolume;
+        playingSongId = song.id;
+        isLyricsOpen = wasLyricsOpen;
+        setPlayingVisual(song.id);
+        audioPlayer.play().catch(function () {
+          stopCurrentPlayback();
+          showToast("無法播放「" + song.title + "」，請確認音檔路徑：" + song.audioSrc, 3200);
+        });
+        showToast("正在播放：「" + song.title + "」", 2400, { showVolume: true, song: song });
+      } else {
+        playingSongId = song.id;
+        setPlayingVisual(song.id);
+        showToast("已點擊播放「" + song.title + "」（之後在 song.html 填入 audioSrc 即可出聲）", 3200);
+        demoTimer = setTimeout(function () {
+          if (playingSongId === song.id) {
+            playingSongId = null;
+            setPlayingVisual(null);
+          }
+        }, 2200);
+      }
+    }
+
+    function buildDevices() {
+      devicesLayer.innerHTML = "";
+      SONGS.forEach(function (song) {
+        var sprite = DEVICE_SPRITES[song.device];
+        if (!sprite) return;
+
+        var wrap = document.createElement("div");
+        wrap.className = "sg-device";
+        wrap.dataset.songId = song.id;
+        wrap.style.left = song.x + "px";
+        wrap.style.top = song.y + "px";
+        wrap.style.zIndex = Math.round(song.y);
+        wrap.setAttribute("role", "group");
+        wrap.setAttribute("aria-label", song.title + " 播放裝置");
+
+        var bodyW = sprite.w * PIXEL_SCALE;
+        var bodyH = sprite.h * PIXEL_SCALE;
+
+        wrap.innerHTML =
+          '<div class="sg-device-shadow"></div>' +
+          '<div class="sg-device-body" style="width:' + bodyW + "px;height:" + bodyH + 'px;">' +
+            sprite.svg +
+          "</div>" +
+          '<div class="sg-prompt">' +
+            '<button type="button" class="sg-play-btn" aria-label="播放' + song.title + '">▶</button>' +
+            '<span class="sg-prompt-text">-播放' + song.title + "？</span>" +
+          "</div>";
+
+        var plaque = document.createElement("span");
+        plaque.className = "sg-plaque";
+        plaque.textContent = song.title;
+        wrap.appendChild(plaque);
+
+        var playBtn = wrap.querySelector(".sg-play-btn");
+        playBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          handlePlaySong(song);
+        });
+
+        var promptEl = wrap.querySelector(".sg-prompt");
+        promptEl.addEventListener("click", function (e) {
+          e.stopPropagation();
+        });
+
+        // 點擊播放器本體或歌名牌：即使人物還沒走到也直接播放，並計入成就條件
+        wrap.addEventListener("click", function (e) {
+          e.stopPropagation();
+          handlePlaySong(song);
+          if (playingSongId === song.id) {
+            var curDist = Math.hypot(song.x - currentX, song.y - currentY);
+            walkingToPlayingDevice = curDist > 115;
+          }
+          var standY = Math.min(BOUNDS.maxY, song.y + 42);
+          walkTo(song.x, standY, false);
+        });
+
+        devicesLayer.appendChild(wrap);
+        deviceEls[song.id] = wrap;
+        playBtnEls[song.id] = playBtn;
+      });
+    }
+
+    // ===== 5. 舞台自適應縮放（配合 zoom: 0.8 與 45px 導覽列） =====
+    var stageScale = 1;
+    function adjustViewportHeight() {
+      var nav = document.querySelector("#site-navbar nav");
+      var navH = nav ? Math.round(nav.getBoundingClientRect().height) : 45;
+      viewport.style.height = "calc((100vh - " + navH + "px) / 0.8)";
+    }
+
+    function updateStageScale() {
+      adjustViewportHeight();
+      var vw = viewport.clientWidth || window.innerWidth;
+      var vh = viewport.clientHeight || 540;
+      stageScale = Math.min(vw / STAGE_W, vh / STAGE_H);
+      stageScale = Math.max(0.32, stageScale);
+      stage.style.transform = "translate(-50%, -50%) scale(" + stageScale + ")";
+    }
+
+    // ===== 6. 小童軍移動、深度排序與靠近互動偵測 =====
+    var currentX = 480;
+    var currentY = 336;
+    var targetX = currentX;
+    var targetY = currentY;
+    var moving = false;
+    var lastTime = 0;
+    var rafId = null;
+    var keys = { up: false, down: false, left: false, right: false, shift: false };
+
+    function clampPos(x, y) {
+      return {
+        x: Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, x)),
+        y: Math.max(BOUNDS.minY, Math.min(BOUNDS.maxY, y))
+      };
+    }
+
+    function updateSprintUI(sprinting) {
+      scout.classList.toggle("is-running", sprinting);
+      if (hintEl) hintEl.classList.toggle("is-sprinting", sprinting);
+    }
+
+    function updateProximity() {
+      var bestId = null;
+      var bestDist = Infinity;
+      SONGS.forEach(function (song) {
+        var d = Math.hypot(song.x - currentX, song.y - currentY);
+        if (d <= TRIGGER_DIST && d < bestDist) {
+          bestDist = d;
+          bestId = song.id;
+        }
+      });
+
+      activeDeviceId = bestId;
+      SONGS.forEach(function (song) {
+        var el = deviceEls[song.id];
+        if (!el) return;
+        var isNear = song.id === bestId;
+        el.classList.toggle("is-nearby", isNear);
+        el.style.zIndex = isNear ? 1200 : Math.round(song.y);
+      });
+		activeDeviceId = bestId;
+      SONGS.forEach(function (song) {
+        var el = deviceEls[song.id];
+        if (!el) return;
+        var isNear = song.id === bestId;
+        el.classList.toggle("is-nearby", isNear);
+        el.style.zIndex = isNear ? 1200 : Math.round(song.y);
+      });
+
+      // 遠離正在播放的播放器時，自動關閉音樂
+      if (playingSongId) {
+        var playingSong = SONGS.filter(function (s) { return s.id === playingSongId; })[0];
+        if (playingSong) {
+          var playDist = Math.hypot(playingSong.x - currentX, playingSong.y - currentY);
+          if (walkingToPlayingDevice) {
+            if (playDist <= 115) {
+              walkingToPlayingDevice = false; // 已走到範圍內，之後離開就會自動關閉
+            }
+          } else if (playDist > 115) {
+            stopCurrentPlayback();
+            showToast("已離開「" + playingSong.title + "」範圍，自動停止播放", 1800);
+          }
+        }
+      }
+    }
+
+    function renderScout() {
+      scout.style.left = Math.round(currentX) + "px";
+      scout.style.top = Math.round(currentY) + "px";
+      scout.style.zIndex = Math.round(currentY);
+      updateProximity();
+    }
+
+    function showMarker(x, y) {
+      if (!marker) return;
+      marker.style.left = Math.round(x) + "px";
+      marker.style.top = Math.round(y) + "px";
+      marker.classList.add("visible");
+    }
+
+    function hideMarker() {
+      if (marker) marker.classList.remove("visible");
+    }
+
+    function ensureLoop() {
+      if (rafId !== null) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(step);
+    }
+
+    function walkTo(sx, sy, showClickBox) {
+      var c = clampPos(sx, sy);
+      targetX = c.x;
+      targetY = c.y;
+      moving = true;
+      if (showClickBox) showMarker(targetX, targetY);
+      else hideMarker();
+      ensureLoop();
+    }
+
+    function step(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      var hasKey = kx !== 0 || ky !== 0;
+      var speed = WALK_SPEED * (keys.shift ? SPRINT_MULTIPLIER : 1);
+
+      if (hasKey) {
+        moving = false;
+        hideMarker();
+        var kLen = Math.hypot(kx, ky);
+        var next = clampPos(
+          currentX + (kx / kLen) * speed * dt,
+          currentY + (ky / kLen) * speed * dt
+        );
+        currentX = next.x;
+        currentY = next.y;
+        if (kx < 0) scout.classList.add("face-left");
+        else if (kx > 0) scout.classList.remove("face-left");
+        scout.classList.add("is-walking");
+        updateSprintUI(keys.shift);
+        renderScout();
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      if (moving) {
+        var dx = targetX - currentX;
+        var dy = targetY - currentY;
+        var dist = Math.hypot(dx, dy);
+        if (targetX < currentX - 2) scout.classList.add("face-left");
+        else if (targetX > currentX + 2) scout.classList.remove("face-left");
+
+        if (dist <= speed * dt || dist < 1.5) {
+          currentX = targetX;
+          currentY = targetY;
+          moving = false;
+          hideMarker();
+          scout.classList.remove("is-walking");
+          updateSprintUI(false);
+          renderScout();
+          rafId = null;
+          return;
+        }
+        currentX += (dx / dist) * speed * dt;
+        currentY += (dy / dist) * speed * dt;
+        scout.classList.add("is-walking");
+        updateSprintUI(keys.shift);
+        renderScout();
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      scout.classList.remove("is-walking");
+      updateSprintUI(false);
+      rafId = null;
+    }
+
+    function getDirectionKey(e) {
+      var k = e.key;
+      if (k === "ArrowUp" || k === "w" || k === "W") return "up";
+      if (k === "ArrowDown" || k === "s" || k === "S") return "down";
+      if (k === "ArrowLeft" || k === "a" || k === "A") return "left";
+      if (k === "ArrowRight" || k === "d" || k === "D") return "right";
+      return null;
+    }
+
+    window.addEventListener("keydown", function (e) {
+      var isFormEl = e.target && e.target.closest && e.target.closest("input, textarea, select");
+      if (isFormEl) return;
+
+      if (e.key === "Shift") keys.shift = true;
+      var dir = getDirectionKey(e);
+      if (dir) {
+        e.preventDefault();
+        keys[dir] = true;
+        ensureLoop();
+        return;
+		  walkingToPlayingDevice = false;
+      }
+      if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") {
+        if (e.repeat) return;
+        if (e.target && e.target.closest && e.target.closest("a, button")) return;
+        if (activeDeviceId) {
+          e.preventDefault();
+          var targetSong = SONGS.filter(function (s) { return s.id === activeDeviceId; })[0];
+          handlePlaySong(targetSong);
+        }
+      }
+    });
+
+    window.addEventListener("keyup", function (e) {
+      if (e.key === "Shift") keys.shift = false;
+      else keys.shift = Boolean(e.shiftKey);
+      var dir = getDirectionKey(e);
+      if (dir) keys[dir] = false;
+      if (!keys.shift) updateSprintUI(false);
+    });
+
+    window.addEventListener("blur", function () {
+      keys.up = keys.down = keys.left = keys.right = keys.shift = false;
+      updateSprintUI(false);
+    });
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === STORAGE_KEY) applySavedBadge();
+      if (e.key === VOLUME_STORAGE_KEY) {
+        currentVolume = loadSavedVolume();
+        if (currentVolume > 0) lastNonZeroVolume = currentVolume;
+        audioPlayer.volume = currentVolume;
+        syncToastVolumeUI();
+      }
+    });
+
+    viewport.addEventListener("click", function (e) {
+      var rect = stage.getBoundingClientRect();
+      var zoomFactor = 0.8;
+      var sx = (e.clientX - rect.left) / (stageScale * zoomFactor);
+      var sy = (e.clientY - rect.top) / (stageScale * zoomFactor);
+		walkingToPlayingDevice = false;
+      walkTo(sx, sy, true);
+    });
+
+    window.addEventListener("resize", updateStageScale);
+    window.addEventListener("load", updateStageScale);
+
+    // 初始化
+    injectAddonStyles();
+    buildDevices();
+    applySavedBadge();
+    updateStageScale();
+    renderScout();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSongHall);
+  } else {
+    initSongHall();
+  }
+})();
+  </script>
+</body>
+</html>
+```[cite: 20]

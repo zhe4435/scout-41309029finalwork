@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>finalwork</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+	<style>
+    /* 1. 消除垂直與水平滾輪，讓頁面剛好塞滿視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列格式與其他頁面（ROC / whitewave / strong）保持一致 */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 移除 zoom，改回 1:1 座標，避免距離判斷與點擊位置錯位 */
+    #scout-stage {
+      height: calc(100vh - 45px) !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+		/* 4. 縮小靠近雕像後跳出的對話框 */
+    #statue-bubble {
+      transform: scale(0.8);
+      transform-origin: center bottom;
+    }
+		/* 5. 營火熄滅樣式（達成消防隊成就時觸發） */
+    #camp-fire.is-extinguished .flame-outer,
+    #camp-fire.is-extinguished .flame-mid,
+    #camp-fire.is-extinguished .flame-core,
+    #camp-fire.is-extinguished .spark-1,
+    #camp-fire.is-extinguished .spark-2,
+    #camp-fire.is-extinguished .campfire-glow {
+      display: none !important;
+    }
+		/* 6. 右上角成就解鎖提示框（與 secret.html 相同） */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 第一步完成的共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 第二步：中央營地互動場景 -->
+  <main id="scout-stage" class="scout-stage">
+    <div class="stage-hint">點草地移動｜點帳篷、營火或小童軍互動</div>
+    <div id="click-marker" class="click-marker"></div>
+    <div id="scout-bubble" class="scout-bubble"></div>
+	  <div class="camp-clearing"></div>
+    <div id="forest-layer" class="forest-layer" aria-hidden="true"></div>
+    <div id="statues-layer" class="statues-layer"></div>
+    <div id="statue-bubble" class="statue-bubble" role="dialog" aria-live="polite"></div>
+
+    <!-- 像素帳篷 -->
+    <div id="camp-tent" class="camp-prop camp-tent" role="button" aria-label="帳篷">
+      <div class="prop-shadow"></div>
+      <svg viewBox="0 0 28 22" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <path fill="#1F2D4A" d="M13,0h1v1h-1z M13,1h1v1h-1z M13,2h1v1h-1z M13,3h1v1h-1z M12,4h4v1h-4z M12,5h1v1h-1z M15,5h1v1h-1z M11,6h1v1h-1z M16,6h1v1h-1z M10,7h1v1h-1z M17,7h1v1h-1z M9,8h1v1h-1z M18,8h1v1h-1z M8,9h1v1h-1z M19,9h1v1h-1z M7,10h1v1h-1z M13,10h2v1h-2z M20,10h1v1h-1z M6,11h1v1h-1z M13,11h2v1h-2z M21,11h1v1h-1z M5,12h1v1h-1z M12,12h4v1h-4z M22,12h1v1h-1z M4,13h1v1h-1z M12,13h4v1h-4z M23,13h1v1h-1z M3,14h1v1h-1z M11,14h6v1h-6z M24,14h1v1h-1z M2,15h1v1h-1z M11,15h6v1h-6z M25,15h1v1h-1z M1,16h1v1h-1z M10,16h8v1h-8z M26,16h1v1h-1z M1,17h1v1h-1z M10,17h2v1h-2z M16,17h2v1h-2z M26,17h1v1h-1z M1,18h1v1h-1z M9,18h3v1h-3z M16,18h3v1h-3z M26,18h1v1h-1z M1,19h26v1h-26z"/>
+        <path fill="#82A3D9" d="M14,0h4v1h-4z M14,2h2v1h-2z M2,16h7v1h-7z"/>
+        <path fill="#AEC2E6" d="M14,1h3v1h-3z M13,6h1v1h-1z M12,7h2v1h-2z M11,8h3v1h-3z M10,9h4v1h-4z M9,10h3v1h-3z M8,11h4v1h-4z M7,12h4v1h-4z M6,13h5v1h-5z M5,14h5v1h-5z M4,15h6v1h-6z M3,17h6v1h-6z M3,18h5v1h-5z"/>
+        <path fill="#DCE5F5" d="M13,5h2v1h-2z M12,6h1v1h-1z M11,7h1v1h-1z M10,8h1v1h-1z M9,9h1v1h-1z M8,10h1v1h-1z M12,10h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M6,12h1v1h-1z M11,12h1v1h-1z M5,13h1v1h-1z M11,13h1v1h-1z M4,14h1v1h-1z M10,14h1v1h-1z M3,15h1v1h-1z M10,15h1v1h-1z M9,16h1v1h-1z M2,17h1v1h-1z M9,17h1v1h-1z M2,18h1v1h-1z M8,18h1v1h-1z"/>
+        <path fill="#7E91AB" d="M14,6h2v1h-2z M14,7h3v1h-3z M14,8h4v1h-4z M14,9h5v1h-5z M16,10h4v1h-4z M16,11h5v1h-5z M17,12h5v1h-5z M17,13h6v1h-6z M18,14h6v1h-6z M18,15h7v1h-7z M19,17h7v1h-7z M20,18h6v1h-6z"/>
+        <path fill="#D8E0E8" d="M15,10h1v1h-1z M15,11h1v1h-1z M16,12h1v1h-1z M16,13h1v1h-1z M17,14h1v1h-1z M17,15h1v1h-1z M18,16h1v1h-1z M18,17h1v1h-1z M19,18h1v1h-1z"/>
+        <path fill="#A8B7C9" d="M19,16h7v1h-7z M1,20h26v1h-26z"/>
+        <path fill="#76706E" d="M0,17h1v1h-1z M27,17h1v1h-1z M0,18h1v1h-1z M27,18h1v1h-1z M0,19h1v1h-1z M27,19h1v1h-1z"/>
+        <path fill="#D5D4D2" d="M12,17h4v1h-4z"/>
+        <path fill="#ACA9A6" d="M12,18h4v1h-4z"/>
+      </svg>
+    </div>
+
+    <!-- 像素營火 -->
+    <div id="camp-fire" class="camp-prop camp-fire" role="button" aria-label="營火">
+      <div class="campfire-glow"></div>
+      <div class="prop-shadow"></div>
+      <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- 木柴 -->
+        <rect x="3" y="12" width="12" height="2" fill="#76706E"/>
+        <rect x="4" y="11" width="10" height="1" fill="#ACA9A6"/>
+        <rect x="2" y="12" width="1" height="2" fill="#1F2D4A"/>
+        <rect x="15" y="12" width="1" height="2" fill="#1F2D4A"/>
+        <rect x="2" y="14" width="14" height="1" fill="#1F2D4A"/>
+        <!-- 火苗（三層跳動 + 火星） -->
+        <g class="flame-outer">
+          <rect x="8" y="3" width="2" height="2" fill="#E07A5F"/>
+          <rect x="7" y="5" width="4" height="2" fill="#E07A5F"/>
+          <rect x="6" y="7" width="6" height="2" fill="#E07A5F"/>
+          <rect x="5" y="9" width="8" height="3" fill="#E07A5F"/>
+          <rect x="4" y="11" width="10" height="2" fill="#E07A5F"/>
+        </g>
+        <g class="flame-mid">
+          <rect x="8" y="6" width="2" height="2" fill="#F2B86B"/>
+          <rect x="7" y="8" width="4" height="2" fill="#F2B86B"/>
+          <rect x="6" y="10" width="6" height="3" fill="#F2B86B"/>
+        </g>
+        <g class="flame-core">
+          <rect x="8" y="10" width="2" height="2" fill="#FFF0C2"/>
+          <rect x="7" y="11" width="4" height="2" fill="#FFF0C2"/>
+        </g>
+        <rect class="spark-1" x="5" y="3" width="1" height="1" fill="#F2B86B"/>
+        <rect class="spark-2" x="12" y="5" width="1" height="1" fill="#FFF0C2"/>
+        <!-- 石頭圍圈 -->
+        <rect x="3" y="13" width="2" height="2" fill="#ACA9A6"/>
+        <rect x="3" y="13" width="1" height="1" fill="#D5D4D2"/>
+        <rect x="13" y="13" width="2" height="2" fill="#ACA9A6"/>
+        <rect x="13" y="13" width="1" height="1" fill="#D5D4D2"/>
+        <rect x="2" y="15" width="3" height="2" fill="#ACA9A6"/>
+        <rect x="3" y="15" width="1" height="1" fill="#D5D4D2"/>
+        <rect x="13" y="15" width="3" height="2" fill="#ACA9A6"/>
+        <rect x="14" y="15" width="1" height="1" fill="#D5D4D2"/>
+        <rect x="5" y="15" width="8" height="2" fill="#D5D4D2"/>
+        <rect x="6" y="16" width="6" height="1" fill="#ACA9A6"/>
+        <rect x="1" y="15" width="1" height="2" fill="#1F2D4A"/>
+        <rect x="16" y="15" width="1" height="2" fill="#1F2D4A"/>
+        <rect x="2" y="17" width="14" height="1" fill="#1F2D4A"/>
+      </svg>
+    </div>
+
+    <!-- 可互動的小童軍 -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/scout.js"></script>
+	<div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+    <div class="ach-toast-icon" aria-hidden="true">
+      <svg viewBox="0 0 11 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <path fill="#E84B1A" d="M5,0h1v2h-1z M4,2h2v1h-2z M8,2h1v2h-1z M3,3h3v1h-3z M7,4h2v1h-2z M2,4h5v2h-5z M1,6h9v3h-9z M2,9h7v1h-7z M3,10h5v1h-5z"/>
+        <path fill="#FFA62B" d="M4,4h2v1h-2z M3,5h4v2h-4z M8,5h1v2h-1z M2,7h7v2h-7z M3,9h5v1h-5z"/>
+        <path fill="#FFF08A" d="M5,6h1v1h-1z M4,7h3v2h-3z M5,9h1v1h-1z"/>
+      </svg>
+    </div>
+    <div class="ach-toast-text">
+      <span class="ach-toast-label">獲得成就</span>
+      <span class="ach-toast-name">消防隊</span>
+    </div>
+  </div>
+</body>
+</html>

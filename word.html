@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>word</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 長版捲動頁面設定 */
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 100%;
+      overflow-x: clip;
+      background-color: #EFE5D1;
+    }
+
+    /* 2. 讓最外層導覽列容器固定在視窗最上方（與 creator_2.html 相同） */
+    #site-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+    }
+
+    /* 導覽列尺寸縮小成 80% 視覺比例（與 ROC / marker 頁面一致） */
+    .scout-navbar {
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 長版舞台區 */
+    .word-stage {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      background-color: #EFE5D1;
+    }
+
+    /* 4. 左側：直向地毯條與童軍小人區 */
+    .left-track {
+      position: relative;
+      flex: 0 0 220px;
+      display: flex;
+      justify-content: center;
+      background-color: #E7DAC0;
+      border-right: 4px solid #1F2D4A;
+    }
+
+    /* 直向地毯條（沿用 marker.html 的藍底金邊樣式，改為直向鋪設） */
+    .vertical-runner {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      background-color: #2E4A70;
+      border-left: 6px solid #E8C36A;
+      border-right: 6px solid #E8C36A;
+      box-shadow: 0 0 0 3px #1F2D4A;
+    }
+
+    /* 放在舞台內的絕對定位小童軍（參考 creator.html，移動時帶動視窗捲動） */
+    #scout-actor {
+      position: absolute !important;
+      left: 110px !important;
+      top: 86px;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.9) !important;
+      transform-origin: center center !important;
+      z-index: 10;
+      cursor: default !important;
+      pointer-events: none;
+    }
+
+    /* 按住 Shift 加速時的步伐動畫 */
+    #scout-actor.is-walking.is-running .arm-left,
+    #scout-actor.is-walking.is-running .arm-right,
+    #scout-actor.is-walking.is-running .leg-left,
+    #scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s !important;
+    }
+
+    /* 5. 右側：文字展示區 */
+    .right-content {
+      flex: 1;
+      padding: 64px 48px 96px;
+      color: #1F2D4A;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+    }
+
+    /* 每個區塊（放寬寬度讓最長那一句不換行） */
+    .word-section {
+      position: relative;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* 三個標題的名牌樣式（只有這三句做成名牌） */
+    .board-nameplate {
+      display: inline-block;
+      margin-bottom: 28px;
+      background-color: #2E4A70;
+      color: #FFF4CC;
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      padding: 8px 28px;
+      border: 4px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 2px #E8C36A,
+        0 4px 0 rgba(31, 45, 74, 0.25);
+      white-space: nowrap;
+    }
+
+    /* 每一句與左側空白正方形（統一為「四、仁愛...」單行不換行的大小） */
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 0 0 32px;
+      font-size: clamp(15.5px, 1.4vw, 20px);
+      font-weight: 700;
+      line-height: 1.65;
+      color: #1F2D4A;
+      white-space: nowrap;
+    }
+
+    .check-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 空白方格 */
+    .check-box {
+      position: relative;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      background-color: #FFFFFF;
+      border: 4px solid #1F2D4A;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 打勾後填滿綠底 */
+    .check-line.is-checked .check-box {
+      background-color: #17A535;
+    }
+
+    /* 綠底中的白色像素風勾勾（參考範例圖左下角） */
+    .check-line.is-checked .check-box::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      display: block;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23FFFFFF' d='M9,2h1v1h-1z M8,3h2v1h-2z M7,4h2v1h-2z M1,5h2v1h-2z M6,5h2v1h-2z M1,6h3v1h-3z M5,6h2v1h-2z M2,7h4v1h-4z M3,8h2v1h-2z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+	  /* 6. 右上角成就解鎖提示框 */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 長版內容舞台 -->
+  <main id="word-stage" class="word-stage">
+    <!-- 左側直向地毯條與童軍小人 -->
+    <aside class="left-track" aria-hidden="true">
+      <div class="vertical-runner"></div>
+    </aside>
+
+    <!-- 角色改放於 stage 內以 absolute 定位（參考 creator.html） -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 別在胸口的五瓣小花徽章（與白浪島 whitewave.html 完全一致） -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 右側文字區 -->
+    <section class="right-content">
+      <!-- 中華民國童軍諾言 -->
+      <article class="word-section">
+        <div id="start-nameplate" class="board-nameplate">中華民國童軍諾言</div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>憑我的榮譽，我願盡力遵守童軍規律，終身奉行下列三事：</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>第一：敬天樂群，做一個堂堂正正的好國民。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>第二：隨時隨地扶助他人，服務社會。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>第三：力求自己智識、品德、體格之健全。</span></div>
+      </article>
+
+      <!-- 中華民國童軍規律 -->
+      <article class="word-section">
+        <div class="board-nameplate">中華民國童軍規律</div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>一、誠實 為人之道，首在誠實，無論做事、說話、居心，均須真實不欺。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>二、忠孝 對國家須盡忠，對父母應盡孝。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>三、助人 盡己之力，扶助他人，每日至少行一善事，不受酬，不居功。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>四、仁愛 待朋友須親愛，待眾人須和善，對生命要尊重，對社會要關心，對大自然要維護。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>五、禮節 對人須有禮貌，凡應對進退，均應合乎規矩。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>六、公平 明事理、辨是非，待人公正，處事和平。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>七、負責 信守承諾，克盡職責，遵守團體紀律，服從國家法令。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>八、快樂 心常愉快，時露笑容，無論遇何困難，均應處之泰然。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>九、勤儉 好學力行，刻苦耐勞，不浪費時間，不妄用金錢。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>十、勇敢 義所當為，毅然為之，不為利誘，不為威屈，成敗在所不計。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>十一、整潔 身體、服裝、住所、用具須整齊清潔，言語須謹慎，心地須光明。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>十二、公德 愛惜公物，重視環保，勿因個人便利，妨害公眾。</span></div>
+      </article>
+
+      <!-- 中華民國童軍銘言 -->
+      <article class="word-section">
+        <div class="board-nameplate">中華民國童軍銘言</div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>一、準備。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>二、日行一善。</span></div>
+        <div class="check-line"><span class="check-box" aria-hidden="true"></span><span>三、人生以服務為目的。</span></div>
+      </article>
+    </section>
+  </main>
+	<!-- 右上角成就解鎖提示框（白底綠勾勾） -->
+  <div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+    <div class="ach-toast-icon" aria-hidden="true">
+      <svg viewBox="0 0 11 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="11" height="11" fill="#FFFFFF" stroke="#1F2D4A" stroke-width="1"/>
+        <path fill="#17A535" d="M9,2h1v1h-1z M8,3h2v1h-2z M7,4h2v1h-2z M1,5h2v1h-2z M6,5h2v1h-2z M1,6h3v1h-3z M5,6h2v1h-2z M2,7h4v1h-4z M3,8h2v1h-2z"/>
+      </svg>
+    </div>
+    <div class="ach-toast-text">
+      <span class="ach-toast-label">獲得成就</span>
+      <span class="ach-toast-name">良好童軍</span>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      var stage = document.getElementById("word-stage");
+      var scout = document.getElementById("scout-actor");
+      var startPlate = document.getElementById("start-nameplate");
+      var checkLines = document.querySelectorAll(".check-line");
+      if (!stage || !scout) return;
+
+      // 1. 同步讀取白浪島獲得的小隊徽章（與 ROC / marker 頁面一致）
+      var BADGE_PALETTE = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        blue:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        red:    { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        green:  { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" },
+        yellow: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {
+          savedKey = null;
+        }
+
+        if (!savedKey && window.PatrolBadge && typeof window.PatrolBadge.get === "function") {
+          savedKey = window.PatrolBadge.get();
+        }
+
+        var p = savedKey ? BADGE_PALETTE[savedKey] : null;
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      applySavedPatrolBadge();
+
+      // 2. 參考 creator.html：角色在舞台內上下移動，按住 Shift 加速，並帶動視窗捲動跟隨
+      var SPEED = 260;
+      var SPRINT_MULTIPLIER = 1.75;
+      var ACTOR_HALF_H = 40;
+      var currentY = 86;
+      var keys = { up: false, down: false, shift: false };
+      var isNavigating = false;
+      var rafId = null;
+      var lastTime = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function getBounds() {
+        var stageH = stage.clientHeight || document.body.scrollHeight;
+        return {
+          minY: ACTOR_HALF_H + 4,
+          maxY: Math.max(ACTOR_HALF_H + 4, stageH - ACTOR_HALF_H)
+        };
+      }
+
+      function followActor() {
+        var stageTop = stage.getBoundingClientRect().top + window.scrollY;
+        var actorPageY = stageTop + currentY;
+        var desiredScrollY = actorPageY - window.innerHeight * 0.45;
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, clamp(desiredScrollY, 0, maxScroll));
+      }
+
+      // 成就輔助函式
+      var achToast = document.getElementById("ach-toast");
+      var achToastTimer = null;
+
+      function getAchievements() {
+        try {
+          var raw = localStorage.getItem("achievements");
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function showAchievementToast() {
+        if (!achToast) return;
+        achToast.classList.add("is-show");
+        if (achToastTimer) clearTimeout(achToastTimer);
+        achToastTimer = setTimeout(function () {
+          achToast.classList.remove("is-show");
+        }, 3600);
+      }
+
+      var isWaitingAchRedirect = false;
+
+      function unlockAchievement(id) {
+        var list = getAchievements();
+        if (list.indexOf(id) === -1) {
+          list.push(id);
+          try {
+            localStorage.setItem("achievements", JSON.stringify(list));
+          } catch (err) {}
+          showAchievementToast();
+          return true; // 這次是第一次解鎖
+        }
+        return false; // 之前已經解鎖過
+      }
+
+      // 雙向判斷：往下對齊/經過時打勾，往上倒退時取消打勾回到空白
+      function updateCheckmarks() {
+        var stageTop = stage.getBoundingClientRect().top + window.scrollY;
+        var actorPageY = stageTop + currentY;
+        var checkedCount = 0;
+
+        checkLines.forEach(function (line) {
+          var rect = line.getBoundingClientRect();
+          var lineCenterY = rect.top + window.scrollY + rect.height * 0.5;
+          var isChecked = actorPageY >= lineCenterY - 16;
+          line.classList.toggle("is-checked", isChecked);
+          if (isChecked) checkedCount++;
+        });
+
+        // 當頁面內所有勾勾都打完時，解鎖「良好童軍」成就
+        if (checkLines.length > 0 && checkedCount === checkLines.length) {
+          var isFirstUnlock = unlockAchievement("good_scout");
+          if (isFirstUnlock) {
+            isWaitingAchRedirect = true;
+            // 停在原地 2.2 秒，讓你看清楚右上角的成就文字
+            setTimeout(function () {
+              isWaitingAchRedirect = false;
+              var b = getBounds();
+              // 若 2.2 秒後使用者仍按著 S 且人在最底部，直接自動跳轉；
+              // 若已經放開手，則留在原地直到再次按下 S 鍵
+              if (keys.down && currentY >= b.maxY && !isNavigating) {
+                isNavigating = true;
+                window.location.href = "3rule.html";
+              }
+            }, 2200);
+          }
+        }
+      }
+
+      
+	
+      function render(shouldFollow) {
+        scout.style.top = currentY + "px";
+        updateCheckmarks();
+        if (shouldFollow) {
+          followActor();
+        }
+      }
+
+      function alignToStartNameplate() {
+        if (!startPlate) return;
+        var stageRect = stage.getBoundingClientRect();
+        var plateRect = startPlate.getBoundingClientRect();
+        currentY = (plateRect.top - stageRect.top) + plateRect.height * 0.5;
+        render(true);
+      }
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        if (!isNavigating) {
+          var b = getBounds();
+          var dirY = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+          var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+          if (dirY !== 0) {
+            currentY = clamp(currentY + dirY * activeSpeed * dt, b.minY, b.maxY);
+            scout.classList.add("is-walking");
+            scout.classList.toggle("is-running", keys.shift);
+            render(true);
+
+            if (dirY < 0 && currentY <= b.minY) {
+              isNavigating = true;
+              window.location.href = "marker.html";
+              return;
+            }
+            if (dirY > 0 && currentY >= b.maxY) {
+              if (isWaitingAchRedirect) {
+                // 剛解鎖成就還在顯示提示框時，先擋住不跳轉
+                scout.classList.remove("is-walking", "is-running");
+                rafId = null;
+                return;
+              }
+              isNavigating = true;
+              window.location.href = "3rule.html";
+              return;
+            }
+
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+        }
+
+        scout.classList.remove("is-walking", "is-running");
+        rafId = null;
+      }
+
+      function ensureLoop() {
+        if (rafId !== null || isNavigating) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("keydown", function (e) {
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "w" || k === "arrowup" || k === "up") {
+          e.preventDefault();
+          keys.up = true;
+          ensureLoop();
+        } else if (k === "s" || k === "arrowdown" || k === "down") {
+          e.preventDefault();
+          keys.down = true;
+          ensureLoop();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "w" || k === "arrowup" || k === "up") keys.up = false;
+        if (k === "s" || k === "arrowdown" || k === "down") keys.down = false;
+      });
+
+      window.addEventListener("blur", function () {
+        keys.up = false;
+        keys.down = false;
+        keys.shift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      window.addEventListener("resize", function () {
+        var b = getBounds();
+        currentY = clamp(currentY, b.minY, b.maxY);
+        render(false);
+      });
+
+      alignToStartNameplate();
+      window.addEventListener("load", alignToStartNameplate);
+    })();
+  </script>
+</body>
+</html>

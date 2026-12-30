@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>童軍徽</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 徹底消除滾輪，讓會館場景剛好塞滿整個視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列尺寸縮小成 80% 視覺比例（與 ROC 頁面一致） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 會館室內舞台區 */
+    .hall-stage {
+      position: relative;
+      height: calc(100vh - 45px) !important;
+      min-height: 0 !important;
+      background-color: #EFE5D1 !important;
+      overflow: hidden !important;
+    }
+
+    /* 天花板木樑 */
+    .hall-ceiling {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10%;
+      background-color: #5C4030;
+      border-bottom: 6px solid #1F2D4A;
+      z-index: 1;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+    }
+
+    /* 天花板垂吊暖色小燈 */
+    .ceiling-lamp {
+      position: relative;
+      width: 44px;
+      height: 22px;
+      margin-bottom: -18px;
+      background-color: #2C3A52;
+      border: 3px solid #1F2D4A;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .ceiling-lamp::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -28px;
+      width: 4px;
+      height: 28px;
+      transform: translateX(-50%);
+      background-color: #1F2D4A;
+    }
+
+    .ceiling-lamp::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 18px;
+      height: 8px;
+      transform: translateX(-50%);
+      background-color: #FFE680;
+      border-radius: 0 0 9px 9px;
+      box-shadow: 0 8px 28px 10px rgba(255, 224, 112, 0.35);
+    }
+
+    /* 4. 會館主展示牆 */
+    .hall-wall {
+      position: absolute;
+      top: 10%;
+      bottom: 24%;
+      left: 0;
+      right: 0;
+      background-color: #F3EAD6;
+      background-image:
+        linear-gradient(to right, rgba(130, 102, 76, 0.08) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(130, 102, 76, 0.08) 2px, transparent 2px);
+      background-size: 64px 64px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 4vw 16px;
+    }
+
+    /* 牆面腰線護牆板（增加會館質感） */
+    .hall-wainscot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24%;
+      background-color: #C7A882;
+      border-top: 5px solid #1F2D4A;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent 76px,
+        rgba(31, 45, 74, 0.16) 76px,
+        rgba(31, 45, 74, 0.16) 80px
+      );
+      pointer-events: none;
+    }
+
+    /* 展示板與左右柱子的外層排列容器 */
+    .board-stage-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(20px, 3vw, 48px);
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* 展示牆上的大型框體（左右收窄、上下拉寬，維持置中） */
+    .display-board {
+      position: relative;
+      align-self: center;
+      width: min(820px, 76vw);
+      height: min(460px, 90%);
+      background-color: #FAF6EC;
+      border: 6px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 6px #D7C2A3,
+        8px 8px 0 rgba(31, 45, 74, 0.2);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      padding: 34px 28px 24px;
+      margin-top: 12px;
+    }
+
+    /* 展示牆正上方的名牌：中華民國童軍徽（維持原樣） */
+    .board-nameplate {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #2E4A70;
+      color: #FFF4CC;
+      font-size: clamp(16px, 1.6vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      padding: 6px 26px;
+      border: 4px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 2px #E8C36A,
+        0 4px 0 rgba(31, 45, 74, 0.25);
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    /* 展板四個角的像素圖釘 */
+    .board-pin {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background-color: #D9453A;
+      border: 3px solid #1F2D4A;
+      z-index: 3;
+    }
+    .board-pin.tl { top: 10px; left: 10px; }
+    .board-pin.tr { top: 10px; right: 10px; }
+    .board-pin.bl { bottom: 10px; left: 10px; }
+    .board-pin.br { bottom: 10px; right: 10px; }
+
+    /* 展板內部內容區：左圖右文 */
+    .display-board-content {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    /* 左側圖片框 */
+    .board-image-box {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+      border: 4px solid #1F2D4A;
+      box-shadow: 5px 5px 0 rgba(31, 45, 74, 0.18);
+      padding: 12px;
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+    }
+
+    .board-image-box img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* 右側文字區（左右放小三角形，移除滾輪與底部按鈕列） */
+    .board-text-box {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: #FFFFFF;
+      border: 4px solid #1F2D4A;
+      box-shadow: 5px 5px 0 rgba(31, 45, 74, 0.18);
+      padding: 18px 10px;
+      color: #1F2D4A;
+      text-align: left;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 文字左右的小三角形切換鈕 */
+    .pager-arrow {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: #2E4A70;
+      font-size: 20px;
+      line-height: 1;
+      transition: transform 0.1s ease, color 0.15s ease;
+    }
+
+    .pager-arrow:hover:not(:disabled) {
+      color: #D9453A;
+      transform: scale(1.18);
+    }
+
+    .pager-arrow:disabled {
+      color: #C7D0DC;
+      cursor: not-allowed;
+    }
+
+    .board-pages-wrap {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .board-page {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .board-page.is-active {
+      display: flex;
+    }
+
+    .board-text-title {
+      font-size: clamp(15px, 1.3vw, 19px);
+      font-weight: 800;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 3px dashed #7E91AB;
+      color: #1F2D4A;
+      flex-shrink: 0;
+    }
+
+    .board-text-lines {
+      font-size: clamp(12.5px, 1.05vw, 15.5px);
+      font-weight: 600;
+      line-height: 1.78;
+      color: #2B3B55;
+      margin: 0;
+    }
+
+    /* 5. 會館木質地板 */
+    .hall-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24%;
+      background-color: #8C6444;
+      border-top: 6px solid #1F2D4A;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 34px,
+          rgba(31, 45, 74, 0.22) 34px,
+          rgba(31, 45, 74, 0.22) 38px
+        ),
+        repeating-linear-gradient(
+          to right,
+          transparent 0,
+          transparent 140px,
+          rgba(31, 45, 74, 0.14) 140px,
+          rgba(31, 45, 74, 0.14) 144px
+        );
+      z-index: 2;
+    }
+
+    /* 地板上的紅藍地毯條（營造會館氛圍） */
+    .hall-runner {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 28%;
+      height: 44%;
+      background-color: #2E4A70;
+      border-top: 4px solid #E8C36A;
+      border-bottom: 4px solid #E8C36A;
+      box-shadow: 0 4px 0 rgba(31, 45, 74, 0.25);
+    }
+
+    /* 6. 可在地板左右移動的小童軍 */
+    #scout-actor {
+      position: fixed !important;
+      left: 50%;
+      top: 79% !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.85) !important;
+      transform-origin: center center !important;
+      z-index: 10;
+      cursor: default !important;
+    }
+
+    /* 按住 Shift 加速時的步伐動畫 */
+    #scout-actor.is-walking.is-running .arm-left,
+    #scout-actor.is-walking.is-running .arm-right,
+    #scout-actor.is-walking.is-running .leg-left,
+    #scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 會館舞台區 -->
+  <main id="hall-stage" class="hall-stage">
+
+    <!-- 天花板與暖色吊燈 -->
+    <div class="hall-ceiling" aria-hidden="true">
+      <div class="ceiling-lamp"></div>
+      <div class="ceiling-lamp"></div>
+      <div class="ceiling-lamp"></div>
+    </div>
+
+    <!-- 會館主牆面 -->
+    <section class="hall-wall" aria-label="會館展示牆">
+      <div class="hall-wainscot" aria-hidden="true"></div>
+
+      <div class="board-stage-row">
+
+        <!-- 展示牆板：上方名牌 + 左側圖片 + 右側 3 頁文字 -->
+        <div id="display-board" class="display-board">
+          <div class="board-nameplate">中華民國童軍徽</div>
+          <span class="board-pin tl" aria-hidden="true"></span>
+          <span class="board-pin tr" aria-hidden="true"></span>
+          <span class="board-pin bl" aria-hidden="true"></span>
+          <span class="board-pin br" aria-hidden="true"></span>
+
+          <div id="display-board-content" class="display-board-content">
+            <!-- 左側圖片：marker.jpg -->
+            <div class="board-image-box">
+              <img src="images/marker.jpg" alt="中華民國童軍徽">
+            </div>
+
+            <!-- 右側文字區：左右各一個小三角形按鈕 -->
+            <div class="board-text-box">
+              <button id="pager-prev" class="pager-arrow" type="button" aria-label="上一頁" disabled>◀</button>
+
+              <div class="board-pages-wrap">
+                <!-- 第 1 頁 -->
+                <div class="board-page is-active" data-page="1">
+                  <h2 class="board-text-title">指北箭頭（1 / 3）</h2>
+                  <p class="board-text-lines">
+                    中華民國童軍徽的形狀，<br>
+                    是一個在地圖或羅盤上用的指北箭頭，<br>
+                    意指示童軍朝著正確的方位，<br>
+                    向上進取。
+                  </p>
+                </div>
+
+                <!-- 第 2 頁 -->
+                <div class="board-page" data-page="2">
+                  <h2 class="board-text-title">百合花與明星（2 / 3）</h2>
+                  <p class="board-text-lines">
+                    徽章的形狀，又像一朵象徵純潔及和平的百合花<br>
+                    花有三辦代表童軍諾言的三項要素，即是世界童軍運動的基本原則<br>
+                    中間束帶，代表童軍三條諾言，應該緊密維繫，不可鬆弛。<br>
+                    兩旁的兩顆明星，代表真理與知識<br>
+                    又表示童軍一雙明亮的眼睛，時時留心觀察和學習。
+                  </p>
+                </div>
+
+                <!-- 第 3 頁 -->
+                <div class="board-page" data-page="3">
+                  <h2 class="board-text-title">摺帶與日行一善結（3 / 3）</h2>
+                  <p class="board-text-lines">
+                    下面有條摺帶，兩端向上摺疊，形如笑口。<br>
+                    表示童軍要活潑愉快，時露笑容；不論遇何困難，均應處之泰然。<br>
+                    帶子上面有「智仁勇」三個字，這是我國童軍做人做事的基本精神。<br>
+                    帶子下面垂著一個八字結，叫做「日行一善」結<br>
+                    表示童軍每日至少行一善事。
+                  </p>
+                </div>
+              </div>
+
+              <button id="pager-next" class="pager-arrow" type="button" aria-label="下一頁">▶</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 木質地板與地毯 -->
+    <div class="hall-floor" aria-hidden="true">
+      <div class="hall-runner"></div>
+    </div>
+
+    <!-- 可互動的小童軍（已配戴白浪島徽章） -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 別在胸口的五瓣小花徽章（與白浪島 whitewave.html 完全一致） -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      // 1. 同步讀取白浪島獲得的小隊徽章（與 ROC 頁面完全一致）
+      var BADGE_PALETTE = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        blue:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        red:    { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        green:  { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" },
+        yellow: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {
+          savedKey = null;
+        }
+
+        if (!savedKey && window.PatrolBadge && typeof window.PatrolBadge.get === "function") {
+          savedKey = window.PatrolBadge.get();
+        }
+
+        var p = savedKey ? BADGE_PALETTE[savedKey] : null;
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      applySavedPatrolBadge();
+
+      // 2. 展示牆右側文字 3 頁切換（左右小三角形）
+      var pages = document.querySelectorAll(".board-page");
+      var prevBtn = document.getElementById("pager-prev");
+      var nextBtn = document.getElementById("pager-next");
+      var currentPage = 1;
+      var totalPages = pages.length;
+
+      function goToPage(pageNum) {
+        if (pageNum < 1 || pageNum > totalPages) return;
+        currentPage = pageNum;
+
+        pages.forEach(function (el) {
+          el.classList.toggle("is-active", Number(el.dataset.page) === currentPage);
+        });
+        if (prevBtn) prevBtn.disabled = currentPage === 1;
+        if (nextBtn) nextBtn.disabled = currentPage === totalPages;
+      }
+
+      if (prevBtn) prevBtn.addEventListener("click", function () { goToPage(currentPage - 1); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { goToPage(currentPage + 1); });
+
+      // 3. 小童軍在會館地板左右移動控制（A / D 或左右方向鍵 + 按住 Shift 加速）
+      var scout = document.getElementById("scout-actor");
+      if (!scout) return;
+
+      var xPercent = 50;           // 初始位置在畫面中央（50%）
+      var SPEED = 28;              // 每秒移動百分比
+      var SPRINT_MULTIPLIER = 1.75; // 按住 Shift 加速倍率
+      var isHoldingLeft = false;
+      var isHoldingRight = false;
+      var isHoldingShift = false;
+      var isNavigating = false;    // 避免重複觸發跳轉
+      var lastTime = performance.now();
+
+      scout.style.left = xPercent + "%";
+
+      window.addEventListener("keydown", function (e) {
+        isHoldingShift = Boolean(e.shiftKey || e.key === "Shift");
+        if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") isHoldingLeft = true;
+        if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") isHoldingRight = true;
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") isHoldingShift = false;
+        else isHoldingShift = Boolean(e.shiftKey);
+        if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") isHoldingLeft = false;
+        if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") isHoldingRight = false;
+      });
+
+      window.addEventListener("blur", function () {
+        isHoldingLeft = false;
+        isHoldingRight = false;
+        isHoldingShift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        if (!isNavigating) {
+          var activeSpeed = isHoldingShift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+          if (isHoldingRight && !isHoldingLeft) {
+            xPercent = Math.min(92, xPercent + activeSpeed * dt);
+            scout.style.left = xPercent + "%";
+            scout.classList.remove("face-left");
+            scout.classList.add("is-walking");
+            scout.classList.toggle("is-running", isHoldingShift);
+
+            if (xPercent >= 92) {
+              isNavigating = true;
+              window.location.href = "word.html";
+              return;
+            }
+          } else if (isHoldingLeft && !isHoldingRight) {
+            xPercent = Math.max(8, xPercent - activeSpeed * dt);
+            scout.style.left = xPercent + "%";
+            scout.classList.add("face-left");
+            scout.classList.add("is-walking");
+            scout.classList.toggle("is-running", isHoldingShift);
+
+            if (xPercent <= 8) {
+              isNavigating = true;
+              window.location.href = "ROC.html";
+              return;
+            }
+          } else {
+            scout.classList.remove("is-walking", "is-running");
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

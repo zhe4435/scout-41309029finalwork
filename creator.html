@@ -1,0 +1,2241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>製作團隊</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    :root {
+      /* 參考 color.png 的主配色 */
+      --blue-light: #DCE5F5;
+      --blue-mid:   #AEC2E6;
+      --blue-deep:  #82A3D9;
+      --slate-light:#D8E0E8;
+      --slate-mid:  #A8B7C9;
+      --slate-deep: #7E91AB;
+      --gray-light: #D5D4D2;
+      --gray-mid:   #ACA9A6;
+      --gray-deep:  #76706E;
+      --pixel-ink:  #1F2D4A;
+    }
+
+    #site-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+    }
+
+    /* 導覽列格式與其他頁面保持一致（80% 視覺比例） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    body {
+      background-color: var(--blue-light);
+      color: var(--pixel-ink);
+      image-rendering: pixelated;
+    }
+
+    /* 窄長型主舞台，讓小人上下攀爬時帶動頁面瀏覽 */
+    .creator-stage {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      height: 2400px;
+      margin: 0 auto;
+      background-color: var(--slate-light);
+      border-top: 4px solid var(--pixel-ink);
+      border-left: 4px solid var(--pixel-ink);
+      border-right: 4px solid var(--pixel-ink);
+      overflow: hidden;
+    }
+
+    /* 像素地面 */
+    .pixel-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background-color: var(--gray-mid);
+      border-top: 4px solid var(--pixel-ink);
+      box-shadow: inset 0 6px 0 var(--gray-light);
+      z-index: 1;
+    }
+
+    /* 畫面左側像素繩索（含繩結，底部懸空） */
+    .climb-rope {
+      position: absolute;
+      left: 65px;
+      top: 0;
+      bottom: 100px; /* 懸空距離地面 (100 - 28 = 72px) */
+      width: 24px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .climb-rope svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 外層容器：置於繩索與右邊界的正中央（包含相框與下方文字） */
+    .creator-profile {
+      position: absolute;
+      left: calc(50% + 44.5px);
+      transform: translateX(-50%);
+      top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: calc(100% - 140px);
+      z-index: 2;
+    }
+
+    /* 純照片像素相框 */
+    .pixel-photo-frame {
+      width: 280px;
+      max-width: 100%;
+      padding: 10px;
+      background-color: var(--blue-light);
+      border: 4px solid var(--pixel-ink);
+      box-shadow: 6px 6px 0 var(--slate-deep);
+    }
+
+    .pixel-photo-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid var(--pixel-ink);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 相框外的文字資訊 */
+    .creator-info {
+      margin-top: 18px;
+      text-align: center;
+      line-height: 1.7;
+      color: var(--pixel-ink);
+    }
+
+    .creator-name {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background-color: var(--blue-light);
+      border: 3px solid var(--pixel-ink);
+      box-shadow: 3px 3px 0 var(--slate-deep);
+    }
+
+    .creator-info .creator-school {
+      margin: 4px 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .creator-info .creator-copyright {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--gray-deep);
+      white-space: nowrap;
+    }
+
+    /* 簡易像素編織繩索裝飾框 */
+    .creator-rope-box {
+      position: relative;
+      max-width: 420px;
+      margin: 14px auto;
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      text-align: justify;
+      color: var(--pixel-ink);
+      background-color: var(--blue-light);
+      border: 2px solid var(--pixel-ink);
+      box-shadow:
+        0 0 0 6px #C9A66B,
+        0 0 0 8px var(--pixel-ink),
+        4px 4px 0 8px rgba(31, 45, 74, 0.2);
+      outline: 4px dashed #8C6A3A;
+      outline-offset: 1px;
+    }
+
+    /* 四個角落的小繩結裝飾 */
+    .creator-rope-box::before,
+    .creator-rope-box::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #D9B97E;
+      border: 2px solid var(--pixel-ink);
+      box-shadow: inset -2px -2px 0 #8C6A3A;
+      pointer-events: none;
+    }
+
+    .creator-rope-box::before {
+      top: -10px;
+      left: -10px;
+    }
+
+    .creator-rope-box::after {
+      bottom: -10px;
+      right: -10px;
+    }
+
+    /* ===== 直式加寬、織布質感的深藍黃邊榮譽帶（肩帶） ===== */
+    .merit-sash {
+      position: absolute;
+      left: calc(50% + 44.5px);
+      transform: translateX(-50%);
+      top: 740px;
+      width: 390px;
+      max-width: calc(100% - 130px);
+      background-color: #1B2163;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(90deg, rgba(10, 12, 42, 0.45) 0%, transparent 18%, transparent 82%, rgba(10, 12, 42, 0.45) 100%);
+      border-top: 4px solid var(--pixel-ink);
+      border-left: 16px solid #F2D024;
+      border-right: 16px solid #F2D024;
+      box-shadow:
+        inset 3px 0 0 #B8930C,
+        inset -3px 0 0 #B8930C,
+        -4px 0 0 var(--pixel-ink),
+        4px 0 0 var(--pixel-ink),
+        10px 10px 0 rgba(31, 45, 74, 0.28);
+      padding: 44px 22px 60px;
+      box-sizing: border-box;
+      z-index: 1;
+    }
+
+    .merit-sash::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      left: 8px;
+      right: 8px;
+      border-left: 2px dashed rgba(242, 208, 36, 0.35);
+      border-right: 2px dashed rgba(242, 208, 36, 0.35);
+      pointer-events: none;
+    }
+
+    .sash-badges {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 44px 22px;
+      justify-items: center;
+      align-items: start;
+      z-index: 1;
+    }
+
+    .sash-badge-btn {
+      position: relative;
+      width: 150px;
+      height: 130px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 0 rgba(12, 14, 48, 0.65)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .sash-badge-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      filter: drop-shadow(0 10px 0 rgba(12, 14, 48, 0.55)) drop-shadow(0 0 12px rgba(255, 224, 92, 0.65));
+    }
+
+    .sash-badge-btn:focus {
+      outline: none;
+    }
+
+    .badge-tri-outer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(155deg, #FFF08A 0%, #F2C91D 45%, #B88E0B 100%);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 8px 7px;
+      box-sizing: border-box;
+    }
+
+    .badge-tri-mid {
+      width: 100%;
+      height: 100%;
+      background-color: #1F2D4A;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      box-sizing: border-box;
+    }
+
+    .badge-tri-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      background-color: #141840;
+      overflow: hidden;
+    }
+
+    .badge-tri-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .badge-tri-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .sash-badge-btn.is-wide {
+      grid-column: 1 / -1;
+      width: 100%;
+      max-width: 268px;
+      height: auto;
+    }
+
+    .badge-rect-outer {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(155deg, #FFF08A 0%, #F2C91D 45%, #B88E0B 100%);
+      padding: 7px;
+      box-sizing: border-box;
+      border-radius: 4px;
+    }
+
+    .badge-rect-mid {
+      width: 100%;
+      background-color: #1F2D4A;
+      padding: 3px;
+      box-sizing: border-box;
+    }
+
+    .badge-rect-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #141840;
+      overflow: hidden;
+    }
+
+    .badge-rect-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .badge-rect-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, transparent 45%, rgba(0, 0, 0, 0.2) 100%);
+      pointer-events: none;
+    }
+
+    /* 點擊徽章後放大的燈箱彈窗 */
+    .badge-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 45, 74, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .badge-lightbox.is-open {
+      display: flex;
+    }
+
+    .badge-lightbox-box {
+      position: relative;
+      max-width: 820px;
+      width: 92vw;
+      padding: 16px;
+      background-color: var(--blue-light);
+      border: 4px solid var(--pixel-ink);
+      box-shadow: 8px 8px 0 var(--pixel-ink);
+      text-align: center;
+    }
+
+    .badge-lightbox-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--pixel-ink);
+      background-color: var(--slate-light);
+      color: var(--pixel-ink);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .badge-lightbox-img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      margin: 0 auto 12px;
+      border: 3px solid var(--pixel-ink);
+      object-fit: contain;
+      background-color: #fff;
+      image-rendering: auto;
+    }
+
+    .badge-lightbox-desc {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--pixel-ink);
+    }
+
+    /* ===== 底部右側：簡單像素風成就台 ===== */
+    .achievement-pedestal-btn {
+      position: absolute;
+      right: 26px;
+      bottom: 24px;
+      width: 88px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .achievement-pedestal-btn:hover {
+      transform: translateY(-3px);
+      filter: drop-shadow(0 0 6px rgba(220, 229, 245, 0.9));
+    }
+
+    .achievement-pedestal-btn:focus {
+      outline: none;
+    }
+
+    .achievement-pedestal-svg {
+      width: 88px;
+      height: 52px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    /* 飛到石台上停留並漂浮的橘色像素愛心（勇敢之心） */
+    .pedestal-brave-heart {
+      position: absolute;
+      left: 50%;
+      top: -42px;
+      width: 36px;
+      height: 32px;
+      transform: translateX(-50%);
+      display: none;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 145, 43, 0.9));
+      animation: pedestal-heart-float 2.2s ease-in-out infinite;
+    }
+
+    .pedestal-brave-heart.is-visible {
+      display: block;
+    }
+
+    .pedestal-brave-heart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    @keyframes pedestal-heart-float {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -7px); }
+    }
+
+    /* 飛行動畫用愛心元素 */
+    .flying-brave-heart {
+      position: absolute;
+      width: 36px;
+      height: 32px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 20;
+      filter: drop-shadow(0 0 12px rgba(255, 165, 65, 1));
+    }
+
+    .flying-brave-heart.is-focused {
+      filter: drop-shadow(0 0 18px rgba(255, 190, 80, 1)) drop-shadow(0 0 32px rgba(242, 140, 40, 0.95));
+      transition: transform 0.16s ease;
+    }
+
+    .flying-brave-heart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    /* ===== 同頁彈出的成就系統視窗 ===== */
+    .achievement-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 25, 44, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10000;
+    }
+
+    .achievement-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .achievement-modal {
+      position: relative;
+      width: min(640px, 95vw);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #FAF8F2;
+      color: var(--pixel-ink);
+      border: 6px solid var(--pixel-ink);
+      box-shadow:
+        0 0 0 3px #D9D2C0,
+        8px 8px 0 0 rgba(15, 23, 42, 0.4);
+      overflow: visible;
+      padding-top: 22px;
+    }
+
+    /* 視窗頂端中央名牌 */
+    .achievement-nameplate {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 28px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      text-indent: 6px;
+      border: 4px solid var(--pixel-ink);
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        0 4px 0 rgba(15, 23, 42, 0.35);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    /* 四角小紅點裝飾 */
+    .achievement-corner-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #C92A2A;
+      border: 2px solid var(--pixel-ink);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .achievement-corner-dot.tl { top: 8px; left: 8px; }
+    .achievement-corner-dot.tr { top: 8px; right: 8px; }
+    .achievement-corner-dot.bl { bottom: 8px; left: 8px; }
+    .achievement-corner-dot.br { bottom: 8px; right: 8px; }
+
+    .achievement-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 22px 8px;
+      flex-shrink: 0;
+    }
+
+    .achievement-modal-close {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--pixel-ink);
+      background-color: #FFF2C2;
+      color: var(--pixel-ink);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* ===== 使用者代碼輸入視窗 ===== */
+    .code-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 25, 44, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10001;
+    }
+
+    .code-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .code-modal-wrap {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      max-width: 95vw;
+    }
+
+    .code-modal {
+      position: relative;
+      width: min(320px, 92vw);
+      padding: 30px 24px 22px;
+      background-color: #FAF8F2;
+      color: var(--pixel-ink);
+      border: 5px solid var(--pixel-ink);
+      box-shadow: 8px 8px 0 rgba(15, 23, 42, 0.45);
+      text-align: center;
+    }
+
+    /* 尚未獲得勇敢之心（半透明長橢圓形提示） */
+    .code-detect-banner {
+      display: none;
+      margin: 2px auto 12px;
+      padding: 7px 22px;
+      background-color: rgba(0, 0, 0, 0.52);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      border: none;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .code-detect-banner.is-visible {
+      display: block;
+    }
+
+    .code-history-panel {
+      display: none;
+      width: min(176px, 92vw);
+      max-height: 220px;
+      padding: 12px;
+      background-color: #EFE4CA;
+      color: var(--pixel-ink);
+      border: 5px solid var(--pixel-ink);
+      box-shadow: 8px 8px 0 rgba(15, 23, 42, 0.45);
+      flex-direction: column;
+    }
+
+    .code-history-panel.is-visible {
+      display: flex;
+    }
+
+    .code-history-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .code-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      background-color: #FFFDF7;
+      border: 2px solid var(--pixel-ink);
+    }
+
+    .code-history-guess {
+      letter-spacing: 2px;
+    }
+
+    .code-history-ab {
+      padding: 1px 6px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 2px solid var(--pixel-ink);
+      font-size: 12px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0 10px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-align: center;
+      color: var(--pixel-ink);
+      background-color: #FFFFFF;
+      border: 3px solid var(--pixel-ink);
+      outline: none;
+    }
+
+    .code-error {
+      min-height: 20px;
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #C92A2A;
+    }
+
+    .code-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .code-btn {
+      padding: 6px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pixel-ink);
+      background-color: #FFE885;
+      border: 3px solid var(--pixel-ink);
+      box-shadow: 0 3px 0 var(--pixel-ink);
+      cursor: pointer;
+    }
+
+    .code-btn.is-cancel {
+      background-color: #D8E0E8;
+    }
+
+    .code-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .achievement-modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      background-color: #EFE4CA;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(31, 45, 74, 0.03) 0px,
+          rgba(31, 45, 74, 0.03) 4px,
+          transparent 4px,
+          transparent 10px
+        );
+    }
+
+    .achievement-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .achievement-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--pixel-ink);
+      background-color: #FFFDF7;
+      border: 3px solid var(--pixel-ink);
+      box-shadow: 3px 3px 0 rgba(31, 45, 74, 0.25);
+    }
+
+    .achievement-row-icon {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+      border: 3px solid var(--pixel-ink);
+      box-sizing: border-box;
+    }
+
+    .achievement-row-icon svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .achievement-row-name {
+      flex: 1 1 auto;
+      text-align: center;
+      /* 扣除圖示寬度的一點偏移，讓文字視覺上保持置中 */
+      padding-right: 12px;
+    }
+
+    /* 未達成：更暗淡，圖示改為黑底像素問號 */
+    .achievement-row.is-locked {
+      background-color: #2F333B;
+      color: #7D8390;
+      border-color: #1B1E24;
+      box-shadow: none;
+      opacity: 0.72;
+    }
+
+    .achievement-row.is-locked .achievement-row-icon {
+      background-color: #111318;
+      border-color: #000000;
+    }
+
+    /* 外層包覆：讓展開的小方塊能緊貼在條目正下方 */
+    .achievement-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 已解鎖的成就才顯示可點擊游標 */
+    .achievement-row.is-unlocked {
+      cursor: pointer;
+    }
+
+    .achievement-row.is-unlocked:hover {
+      background-color: #FFF6D6;
+    }
+
+    /* 從底下展開的觸發條件小方塊 */
+    .achievement-desc {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--pixel-ink);
+      background-color: #FFF8DC;
+      border-left: 3px solid var(--pixel-ink);
+      border-right: 3px solid var(--pixel-ink);
+      border-bottom: 0 solid var(--pixel-ink);
+      transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease, border-bottom-width 0.18s ease;
+    }
+
+    .achievement-item.is-open .achievement-desc {
+      max-height: 80px;
+      opacity: 1;
+      padding: 8px 12px;
+      border-bottom-width: 3px;
+    }
+
+    /* 攀爬 / 行走中的小童軍 */
+    .climber-actor {
+      position: absolute;
+      left: 77px;
+      top: 240px;
+      width: 64px;
+      height: 80px;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .climber-actor.face-left svg {
+      transform: scaleX(-1);
+    }
+
+    .climber-actor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .climber-actor .arm-left,
+    .climber-actor .arm-right,
+    .climber-actor .leg-left,
+    .climber-actor .leg-right {
+      transform-box: fill-box;
+      transform-origin: center top;
+    }
+
+    .climber-actor.is-climbing .arm-left {
+      animation: climb-move-a 0.35s steps(2) infinite;
+    }
+    .climber-actor.is-climbing .arm-right {
+      animation: climb-move-b 0.35s steps(2) infinite;
+    }
+    .climber-actor.is-climbing .leg-left {
+      animation: climb-move-b 0.35s steps(2) infinite;
+    }
+    .climber-actor.is-climbing .leg-right {
+      animation: climb-move-a 0.35s steps(2) infinite;
+    }
+
+    .climber-actor.is-walking .arm-left {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+    .climber-actor.is-walking .arm-right {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .climber-actor.is-walking .leg-left {
+      animation: walk-swing-b 0.36s steps(2) infinite;
+    }
+    .climber-actor.is-walking .leg-right {
+      animation: walk-swing-a 0.36s steps(2) infinite;
+    }
+
+    .climber-actor.is-climbing.is-running .arm-left,
+    .climber-actor.is-climbing.is-running .arm-right,
+    .climber-actor.is-climbing.is-running .leg-left,
+    .climber-actor.is-climbing.is-running .leg-right,
+    .climber-actor.is-walking.is-running .arm-left,
+    .climber-actor.is-walking.is-running .arm-right,
+    .climber-actor.is-walking.is-running .leg-left,
+    .climber-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s;
+    }
+
+    .climber-actor.is-falling .arm-left,
+    .climber-actor.is-falling .arm-right {
+      transform: translateY(-2px);
+    }
+
+    @keyframes climb-move-a {
+      0%   { transform: translateY(-1.5px); }
+      50%  { transform: translateY(1.5px); }
+      100% { transform: translateY(-1.5px); }
+    }
+
+    @keyframes climb-move-b {
+      0%   { transform: translateY(1.5px); }
+      50%  { transform: translateY(-1.5px); }
+      100% { transform: translateY(1.5px); }
+    }
+
+    @keyframes walk-swing-a {
+      0%   { transform: translateX(-1px); }
+      50%  { transform: translateX(1px); }
+      100% { transform: translateX(-1px); }
+    }
+
+    @keyframes walk-swing-b {
+      0%   { transform: translateX(1px); }
+      50%  { transform: translateX(-1px); }
+      100% { transform: translateX(1px); }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列（與 index.html 相同） -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 像素風格窄長主區塊 -->
+  <main id="creator-stage" class="creator-stage">
+    <!-- 左側繩索（編織紋理 + 繩結，底部懸空） -->
+    <div id="climb-rope" class="climb-rope" aria-hidden="true"></div>
+
+    <!-- 上半段繩索右側的像素化照片與相框外作者資訊 -->
+    <div id="creator-profile" class="creator-profile">
+      <div class="pixel-photo-frame">
+        <canvas id="creator-photo-1" class="pixel-photo-canvas" data-src="images/1468849990532.jpg" aria-label="製作者像素照片"></canvas>
+      </div>
+      <div class="creator-info">
+        <div class="creator-name">張哲</div>
+        <p class="creator-school">國立臺灣體育運動大學 運動資訊與傳播學系</p>
+        <p class="creator-mail">41309029@gm.ntus.edu.tw</p>
+        <div class="creator-rope-box">
+          這是我第一次在短時間內與AI對話那麼多次<br>
+          很感謝這堂課能讓我接觸到網頁設計的軟體<br>
+          讓我能把心裏所想的功能都實現出來<br>
+          整個過程最無法適應的仍是除錯的環節<br>
+          要讓網頁能互動要考慮的點太多了<br>
+          謝謝這幾天熬夜的自己願意把每個細節都雕好<br>
+          謝謝老師幫我建立對於網頁的邏輯與基礎。
+        </div>
+        <p class="creator-copyright">網頁設計課程 版權所有|轉載宣告</p>
+      </div>
+    </div>
+
+    <!-- 直式加寬、織布質感的深藍黃邊榮譽帶（肩帶） -->
+    <aside id="merit-sash" class="merit-sash" aria-label="童軍專科章肩帶">
+      <div class="sash-badges">
+        <button type="button" class="sash-badge-btn" data-src="images/1513414765540.jpg" data-desc="升旗前要先學會操作特定繩結" aria-label="查看徽章 1">
+          <div class="badge-tri-outer">
+            <div class="badge-tri-mid">
+              <div class="badge-tri-inner">
+                <img src="images/1513414765540.jpg" alt="徽章 1">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn" data-src="images/1526711882842.jpg" data-desc="自製透明葉脈書籤" aria-label="查看徽章 2">
+          <div class="badge-tri-outer">
+            <div class="badge-tri-mid">
+              <div class="badge-tri-inner">
+                <img src="images/1526711882842.jpg" alt="徽章 2">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn" data-src="images/1499688624938.jpg" data-desc="安全裝置下依靠繩索攀樹" aria-label="查看徽章 3">
+          <div class="badge-tri-outer">
+            <div class="badge-tri-mid">
+              <div class="badge-tri-inner">
+                <img src="images/1499688624938.jpg" alt="徽章 3">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn" data-src="images/IMG20170425173922.jpg" data-desc="幼童軍四級別晉級章" aria-label="查看徽章 4">
+          <div class="badge-tri-outer">
+            <div class="badge-tri-mid">
+              <div class="badge-tri-inner">
+                <img src="images/IMG20170425173922.jpg" alt="徽章 4">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1521269910123.jpg" data-desc="景新國小幼童軍團<(￣︶￣)>" aria-label="查看照片 5">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1521269910123.jpg" alt="照片 5">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/FB_IMG_1479251331707.jpg" data-desc="社區服務清掃街道" aria-label="查看照片 6">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/FB_IMG_1479251331707.jpg" alt="照片 6">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1468715244441.jpg" data-desc="睡帳篷初體驗" aria-label="查看照片 7">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1468715244441.jpg" alt="照片 7">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1482028083754.jpg" data-desc="學習手部包紮" aria-label="查看照片 8">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1482028083754.jpg" alt="照片 8">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1482028205456.jpg" data-desc="玩具弓箭體驗" aria-label="查看照片 9">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1482028205456.jpg" alt="照片 9">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1499663377530.jpg" data-desc="採葉拓印遊戲" aria-label="查看照片 10">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1499663377530.jpg" alt="照片 10">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1525529454818.jpg" data-desc="收國旗要兩人一起才捆得扎實" aria-label="查看照片 11">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1525529454818.jpg" alt="照片 11">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1526712137934.jpg" data-desc="繩結練習" aria-label="查看照片 12">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1526712137934.jpg" alt="照片 12">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/1486386952568.jpg" data-desc="捆睡袋(超難收)" aria-label="查看照片 13">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/1486386952568.jpg" alt="照片 13">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/IMG20161210073130.jpg" data-desc="參加北九大露營" aria-label="查看照片 14">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/IMG20161210073130.jpg" alt="照片 14">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/IMG20160930220119.jpg" data-desc="我的領巾圈(第二個是自己做的)" aria-label="查看照片 15">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/IMG20160930220119.jpg" alt="照片 15">
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="sash-badge-btn is-wide" data-src="images/IMG20180615130528.jpg" data-desc="我的活動布章" aria-label="查看照片 16">
+          <div class="badge-rect-outer">
+            <div class="badge-rect-mid">
+              <div class="badge-rect-inner">
+                <img src="images/IMG20180615130528.jpg" alt="照片 16">
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+
+    <!-- 底部右側：簡單像素風成就台 -->
+    <button type="button" id="achievement-pedestal-btn" class="achievement-pedestal-btn" aria-label="打開成就系統">
+      <span id="pedestal-brave-heart" class="pedestal-brave-heart" aria-hidden="true">
+        <svg viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <path fill="#F28C28" d="M2,0h2v1h-2z M7,0h2v1h-2z M1,1h4v1h-4z M6,1h4v1h-4z M0,2h11v3h-11z M1,5h9v1h-9z M2,6h7v1h-7z M3,7h5v1h-5z M4,8h3v1h-3z M5,9h1v1h-1z"/>
+          <path fill="#FFB866" d="M2,1h2v1h-2z M1,2h2v2h-2z"/>
+        </svg>
+      </span>
+      <svg class="achievement-pedestal-svg" viewBox="0 0 44 26" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- 台面 -->
+        <rect x="4" y="2" width="36" height="6" fill="#1F2D4A"/>
+        <rect x="6" y="4" width="32" height="2" fill="#DCE5F5"/>
+        <!-- 柱身 -->
+        <rect x="8" y="8" width="28" height="12" fill="#1F2D4A"/>
+        <rect x="10" y="9" width="24" height="10" fill="#A8B7C9"/>
+        <rect x="10" y="9" width="24" height="2" fill="#D8E0E8"/>
+        <!-- 底座 -->
+        <rect x="2" y="20" width="40" height="6" fill="#1F2D4A"/>
+        <rect x="4" y="22" width="36" height="2" fill="#7E91AB"/>
+      </svg>
+    </button>
+
+    <!-- 像素地面 -->
+    <div id="pixel-ground" class="pixel-ground" aria-hidden="true"></div>
+
+    <!-- 攀爬 / 地面移動的小童軍（含五瓣小花徽章） -->
+    <div id="climber-actor" class="climber-actor" aria-label="像素小童軍">
+      <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- 寬邊童軍帽 -->
+        <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+        <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+        <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+        <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+        <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+        <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+        <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+        <!-- 頭髮與臉 -->
+        <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+        <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+        <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+        <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+        <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+        <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+        <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+        <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+        <!-- 雙手 -->
+        <g class="arm-left">
+          <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+          <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+        </g>
+        <g class="arm-right">
+          <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+          <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+        </g>
+        <!-- 童軍襯衫與口袋 -->
+        <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+        <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+        <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+        <!-- 別在胸口的五瓣小花徽章 -->
+        <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+          <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+            <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+            <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+            <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+            <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+            <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+            <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+          </g>
+        </g>
+        <!-- 霧藍領巾與淺藍領巾圈 -->
+        <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+        <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+        <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+        <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+        <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+        <!-- 腰帶 -->
+        <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+        <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+        <!-- 藍灰短褲與雙腳 -->
+        <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+        <g class="leg-left">
+          <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+          <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+          <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+        </g>
+        <g class="leg-right">
+          <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+          <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+          <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- 徽章放大與說明彈窗 -->
+  <div id="badge-lightbox" class="badge-lightbox" aria-hidden="true">
+    <div class="badge-lightbox-box" role="dialog" aria-modal="true" aria-label="徽章照片與說明">
+      <button type="button" id="badge-lightbox-close" class="badge-lightbox-close" aria-label="關閉">×</button>
+      <img id="badge-lightbox-img" class="badge-lightbox-img" src="" alt="徽章放大照片">
+      <p id="badge-lightbox-desc" class="badge-lightbox-desc"></p>
+    </div>
+  </div>
+
+  <!-- 同頁彈出的成就系統視窗 -->
+  <div id="achievement-modal-backdrop" class="achievement-modal-backdrop" aria-hidden="true">
+    <div class="achievement-modal" role="dialog" aria-modal="true" aria-label="成就">
+      <div class="achievement-nameplate">成就</div>
+      
+      <div class="achievement-modal-header">
+        <button type="button" id="achievement-modal-close" class="achievement-modal-close" aria-label="關閉">×</button>
+      </div>
+      <div class="achievement-modal-body">
+        <ul id="achievement-list" class="achievement-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用者代碼輸入視窗（1A2B 猜密碼） -->
+  <div id="code-modal-backdrop" class="code-modal-backdrop" aria-hidden="true">
+    <div class="code-modal-wrap">
+      <div class="code-modal" role="dialog" aria-modal="true" aria-label="輸入使用者代碼">
+        <div class="achievement-nameplate" style="font-size:16px;letter-spacing:2px;text-indent:2px;padding:5px 18px;">使用者代碼</div>
+        <div id="code-detect-banner" class="code-detect-banner">尚未獲得 勇敢之心</div>
+        <input type="text" id="code-input" class="code-input" inputmode="numeric" maxlength="4" placeholder="____" autocomplete="off">
+        <p id="code-error" class="code-error"></p>
+        <div class="code-actions">
+          <button type="button" id="code-submit-btn" class="code-btn">確認</button>
+          <button type="button" id="code-cancel-btn" class="code-btn is-cancel">取消</button>
+        </div>
+      </div>
+
+      <aside id="code-history-panel" class="code-history-panel" aria-label="猜測紀錄">
+        <div id="code-history-list" class="code-history-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      var stage = document.getElementById("creator-stage");
+      var rope = document.getElementById("climb-rope");
+      var ground = document.getElementById("pixel-ground");
+      var climber = document.getElementById("climber-actor");
+      var profile = document.getElementById("creator-profile");
+      var sash = document.getElementById("merit-sash");
+      if (!stage || !rope || !ground || !climber) return;
+
+      // ===== 徽章燈箱與成就視窗元素 =====
+      var lightbox = document.getElementById("badge-lightbox");
+      var lightboxImg = document.getElementById("badge-lightbox-img");
+      var lightboxDesc = document.getElementById("badge-lightbox-desc");
+      var lightboxClose = document.getElementById("badge-lightbox-close");
+      var badgeBtns = document.querySelectorAll(".sash-badge-btn");
+
+      var pedestalBtn = document.getElementById("achievement-pedestal-btn");
+      var pedestalHeart = document.getElementById("pedestal-brave-heart");
+      var achBackdrop = document.getElementById("achievement-modal-backdrop");
+      var achClose = document.getElementById("achievement-modal-close");
+      var achList = document.getElementById("achievement-list");
+      var codeDetectBanner = document.getElementById("code-detect-banner");
+      var codeBackdrop = document.getElementById("code-modal-backdrop");
+
+      // ===== 攀爬 / 移動狀態（提前宣告供視窗鎖定函式使用） =====
+      var keys = { up: false, down: false, left: false, right: false, shift: false };
+      var heartFlying = false;
+
+      function isAnyModalOpen() {
+        return Boolean(
+          heartFlying ||
+          (achBackdrop && achBackdrop.classList.contains("is-open")) ||
+          (codeBackdrop && codeBackdrop.classList.contains("is-open")) ||
+          (lightbox && lightbox.classList.contains("is-open"))
+        );
+      }
+
+      function stopClimberMovement() {
+        keys.up = false;
+        keys.down = false;
+        keys.left = false;
+        keys.right = false;
+        keys.shift = false;
+        climber.classList.remove("is-climbing", "is-walking", "is-running");
+      }
+
+      var LOCKED_ICON_SVG =
+        '<svg viewBox="0 0 11 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<path fill="#DCE5F5" d="M3,1h5v1h-5z M2,2h2v1h-2z M7,2h2v1h-2z M7,3h2v2h-2z M6,5h2v1h-2z M5,6h2v1h-2z M5,7h1v1h-1z M5,9h2v2h-2z"/>' +
+        '</svg>';
+
+      var ACHIEVEMENTS = [
+        {
+          id: "fire_brigade",
+          name: "消防隊",
+          desc: "在首頁連續點擊營火十次",
+          iconSvg:
+            '<svg viewBox="0 0 11 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#E84B1A" d="M5,0h1v2h-1z M4,2h2v1h-2z M8,2h1v2h-1z M3,3h3v1h-3z M7,4h2v1h-2z M2,4h5v2h-5z M1,6h9v3h-9z M2,9h7v1h-7z M3,10h5v1h-5z"/>' +
+              '<path fill="#FFA62B" d="M4,4h2v1h-2z M3,5h4v2h-4z M8,5h1v2h-1z M2,7h7v2h-7z M3,9h5v1h-5z"/>' +
+              '<path fill="#FFF08A" d="M5,6h1v1h-1z M4,7h3v2h-3z M5,9h1v1h-1z"/>' +
+            '</svg>'
+        },
+        {
+          id: "all_patrols",
+          name: "我全都要",
+          desc: "四個小隊的徽章都配戴過",
+          iconSvg:
+            '<svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>' +
+              '<path fill="#FFFFFF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>' +
+              '<path fill="#EEF2F7" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>' +
+              '<path fill="#C5D0DF" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>' +
+              '<path fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>' +
+              '<path fill="#FFF4A8" d="M7,6h1v1h-1z"/>' +
+            '</svg>'
+        },
+        {
+          id: "back_to_future",
+          name: "回到未來",
+          desc: "看到我國童軍發展的未來",
+          iconSvg:
+            '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#A855F7" d="M11,1h3v1h-3z M13,2h3v1h-3z M15,3h2v1h-2z M16,4h2v1h-2z M17,5h2v1h-2z M18,6h1v2h-1z M19,8h1v3h-1z M19,11h1v2h-1z M18,13h1v2h-1z M17,15h1v1h-1z M15,16h2v1h-2z M12,17h3v1h-3z M10,16h2v1h-2z M9,15h1v1h-1z M8,13h1v2h-1z M8,11h1v2h-1z M9,10h1v1h-1z M10,9h3v1h-3z M13,10h1v1h-1z"/>' +
+              '<path fill="#A855F7" d="M10,22h3v1h-3z M8,21h3v1h-3z M7,20h2v1h-2z M6,19h2v1h-2z M5,18h2v1h-2z M5,16h1v2h-1z M4,13h1v3h-1z M4,11h1v2h-1z M5,9h1v2h-1z M6,8h1v1h-1z M7,7h2v1h-2z M9,6h3v1h-3z M12,7h2v1h-2z M14,8h1v1h-1z M15,9h1v2h-1z M15,11h1v2h-1z M14,13h1v1h-1z M11,14h3v1h-3z M10,13h1v1h-1z"/>' +
+              '<rect x="11" y="11" width="2" height="2" fill="#D8B4FE"/>' +
+            '</svg>'
+        },
+        {
+          id: "good_scout",
+          name: "良好童軍",
+          desc: "同意遵守諾言、規律、銘言",
+          iconSvg:
+            '<svg viewBox="0 0 11 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<rect x="0" y="0" width="11" height="11" fill="#FFFFFF" stroke="#1F2D4A" stroke-width="1"/>' +
+              '<path fill="#17A535" d="M9,2h1v1h-1z M8,3h2v1h-2z M7,4h2v1h-2z M1,5h2v1h-2z M6,5h2v1h-2z M1,6h3v1h-3z M5,6h2v1h-2z M2,7h4v1h-4z M3,8h2v1h-2z"/>' +
+            '</svg>'
+        },
+        {
+          id: "brave_heart",
+          name: "勇敢之心",
+          desc: "不走捷徑完成四個小遊戲後進入密室獲得",
+          iconSvg:
+            '<svg viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#F28C28" d="M2,0h2v1h-2z M7,0h2v1h-2z M1,1h4v1h-4z M6,1h4v1h-4z M0,2h11v3h-11z M1,5h9v1h-9z M2,6h7v1h-7z M3,7h5v1h-5z M4,8h3v1h-3z M5,9h1v1h-1z"/>' +
+              '<path fill="#FFB866" d="M2,1h2v1h-2z M1,2h2v2h-2z"/>' +
+            '</svg>'
+        },
+        {
+          id: "climb_high",
+          name: "登高望遠",
+          desc: "嘗試頂碎童軍大露營標題",
+          iconSvg:
+            '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<rect x="2" y="1" width="1" height="10" fill="#E8C36A"/>' +
+              '<rect x="3" y="1" width="1" height="10" fill="#C99A3B"/>' +
+              '<rect x="1" y="10" width="4" height="1" fill="#1F2D4A"/>' +
+              '<rect x="4" y="1" width="6" height="5" fill="#D9453A"/>' +
+              '<rect x="4" y="2" width="5" height="2" fill="#F5897E"/>' +
+              '<rect x="10" y="2" width="1" height="3" fill="#D9453A"/>' +
+            '</svg>'
+        },
+        {
+          id: "iron_head",
+          name: "鐵頭功",
+          desc: "累積破壞十個磚頭",
+          iconSvg:
+            '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<rect x="0" y="0" width="12" height="12" fill="#1F2D4A"/>' +
+              '<rect x="1" y="1" width="10" height="3" fill="#B87B56"/>' +
+              '<rect x="1" y="1" width="10" height="1" fill="#D9A684"/>' +
+              '<rect x="1" y="5" width="4" height="2" fill="#B87B56"/>' +
+              '<rect x="6" y="5" width="5" height="2" fill="#A06745"/>' +
+              '<rect x="1" y="8" width="10" height="3" fill="#B87B56"/>' +
+              '<rect x="1" y="10" width="10" height="1" fill="#8A5437"/>' +
+            '</svg>'
+        },
+        {
+          id: "im_champion",
+          name: "我是冠軍",
+          desc: "點擊過每一個音樂播放器",
+          iconSvg:
+            '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#14161D" d="M3,0h6v1h-6z M1,1h10v1h-10z M0,3h12v6h-12z M1,10h10v1h-10z M3,11h6v1h-6z"/>' +
+              '<path fill="#2F3640" d="M4,1h4v1h-4z M2,2h8v1h-8z M1,4h10v4h-10z M2,9h8v1h-8z M4,10h4v1h-4z"/>' +
+              '<path fill="#6B7280" d="M3,2h2v1h-2z M2,3h2v1h-2z M1,4h1v2h-1z M8,8h2v1h-2z M7,9h2v1h-2z"/>' +
+              '<rect x="4" y="4" width="4" height="4" fill="#D9453A"/>' +
+              '<rect x="5" y="5" width="2" height="2" fill="#FFF4A8"/>' +
+            '</svg>'
+        }
+      ];
+
+      function getAchievements() {
+        try {
+          var raw = localStorage.getItem("achievements");
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function hasBraveHeart() {
+        return getAchievements().indexOf("brave_heart") !== -1;
+      }
+
+      function renderAchievements() {
+        if (!achList) return;
+        var owned = getAchievements();
+        achList.innerHTML = ACHIEVEMENTS.map(function (item) {
+          var isUnlocked = owned.indexOf(item.id) !== -1;
+          var iconHtml = isUnlocked ? item.iconSvg : LOCKED_ICON_SVG;
+          var descHtml = isUnlocked
+            ? '<div class="achievement-desc">' + (item.desc || "") + '</div>'
+            : "";
+          return (
+            '<li class="achievement-item">' +
+              '<div class="achievement-row ' + (isUnlocked ? "is-unlocked" : "is-locked") + '">' +
+                '<span class="achievement-row-icon" aria-hidden="true">' + iconHtml + '</span>' +
+                '<span class="achievement-row-name">' + item.name + '</span>' +
+              '</div>' +
+              descHtml +
+            '</li>'
+          );
+        }).join("");
+
+        // 綁定已解鎖成就的點擊展開／收合事件
+        var items = achList.querySelectorAll(".achievement-item");
+        items.forEach(function (li) {
+          var row = li.querySelector(".achievement-row.is-unlocked");
+          if (!row) return;
+          row.addEventListener("click", function () {
+            li.classList.toggle("is-open");
+          });
+        });
+      }
+
+      function openAchievementModal() {
+        if (!achBackdrop) return;
+        stopClimberMovement();
+        renderAchievements();
+        achBackdrop.classList.add("is-open");
+        achBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeAchievementModal() {
+        if (!achBackdrop) return;
+        achBackdrop.classList.remove("is-open");
+        achBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      // ===== 勇敢之心從小童軍身上飛到石台的動畫（支援遠距離視角聚焦跟隨） =====
+      var HEART_PLACED_KEY = "brave_heart_placed";
+      var heartPlaced = false;
+      var pedestalPrompted = false;
+
+      function isHeartPlacedSaved() {
+        try {
+          return localStorage.getItem(HEART_PLACED_KEY) === "1";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function markHeartPlacedSaved() {
+        try {
+          localStorage.setItem(HEART_PLACED_KEY, "1");
+        } catch (err) {}
+      }
+
+      function scrollToStageY(stageY) {
+        var stageTop = stage.getBoundingClientRect().top + window.scrollY;
+        var targetScroll = stageTop + stageY - window.innerHeight * 0.5;
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, Math.max(0, Math.min(maxScroll, targetScroll)));
+      }
+
+      function playBraveHeartFlyAnimation(focusCamera) {
+        if (heartFlying || heartPlaced || !pedestalBtn || !stage || !climber) return;
+        heartFlying = true;
+        stopClimberMovement();
+
+        var stageRect = stage.getBoundingClientRect();
+        var climberRect = climber.getBoundingClientRect();
+        var pedRect = pedestalBtn.getBoundingClientRect();
+
+        var startX = climberRect.left - stageRect.left + climberRect.width * 0.5;
+        var startY = climberRect.top - stageRect.top + climberRect.height * 0.45;
+        var endX = pedRect.left - stageRect.left + pedRect.width * 0.5;
+        var endY = pedRect.top - stageRect.top - 26;
+
+        var dist = Math.hypot(endX - startX, endY - startY);
+
+        var flying = document.createElement("div");
+        flying.className = "flying-brave-heart" + (focusCamera ? " is-focused" : "");
+        flying.style.left = startX + "px";
+        flying.style.top = startY + "px";
+        flying.innerHTML =
+          '<svg viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+            '<path fill="#F28C28" d="M2,0h2v1h-2z M7,0h2v1h-2z M1,1h4v1h-4z M6,1h4v1h-4z M0,2h11v3h-11z M1,5h9v1h-9z M2,6h7v1h-7z M3,7h5v1h-5z M4,8h3v1h-3z M5,9h1v1h-1z"/>' +
+            '<path fill="#FFB866" d="M2,1h2v1h-2z M1,2h2v2h-2z"/>' +
+          '</svg>';
+        stage.appendChild(flying);
+
+        function startFlight() {
+          var duration = focusCamera
+            ? Math.max(1050, Math.min(2600, dist * 1.15))
+            : 850;
+          var animStart = performance.now();
+
+          function stepFly(now) {
+            var t = Math.min(1, (now - animStart) / duration);
+            var ease = focusCamera
+              ? (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+              : (1 - Math.pow(1 - t, 3));
+            var x = startX + (endX - startX) * ease;
+            var arcLift = Math.sin(t * Math.PI) * (focusCamera ? Math.min(110, Math.max(60, Math.abs(endX - startX) * 0.2)) : 78);
+            var y = startY + (endY - startY) * ease - arcLift;
+
+            flying.style.left = x + "px";
+            flying.style.top = y + "px";
+
+            if (focusCamera) {
+              var pulseScale = 1 + Math.sin(t * Math.PI) * 0.45;
+              flying.style.transform = "translate(-50%, -50%) scale(" + pulseScale.toFixed(3) + ")";
+              scrollToStageY(y);
+            }
+
+            if (t < 1) {
+              requestAnimationFrame(stepFly);
+            } else {
+              if (flying.parentNode) flying.parentNode.removeChild(flying);
+              heartFlying = false;
+              heartPlaced = true;
+              markHeartPlacedSaved();
+              if (pedestalHeart) pedestalHeart.classList.add("is-visible");
+              setTimeout(function () {
+                openAchievementModal();
+              }, 260);
+            }
+          }
+
+          requestAnimationFrame(stepFly);
+        }
+
+        if (focusCamera) {
+          // 先把視角平滑拉回小童軍身上的勇敢之心，停留一下再出發
+          var panStartScroll = window.scrollY;
+          var stageTopNow = stage.getBoundingClientRect().top + window.scrollY;
+          var maxScrollNow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          var panTargetScroll = Math.max(0, Math.min(maxScrollNow, stageTopNow + startY - window.innerHeight * 0.5));
+          var panDist = Math.abs(panTargetScroll - panStartScroll);
+
+          if (panDist > 12) {
+            var panDuration = Math.max(300, Math.min(750, panDist * 0.45));
+            var panStart = performance.now();
+
+            function stepPanToHeart(now) {
+              var t = Math.min(1, (now - panStart) / panDuration);
+              var ease = 1 - Math.pow(1 - t, 3);
+              window.scrollTo(0, panStartScroll + (panTargetScroll - panStartScroll) * ease);
+
+              var s = 1 + Math.sin(t * Math.PI) * 0.35;
+              flying.style.transform = "translate(-50%, -50%) scale(" + s.toFixed(3) + ")";
+
+              if (t < 1) {
+                requestAnimationFrame(stepPanToHeart);
+              } else {
+                flying.style.transform = "translate(-50%, -50%) scale(1.35)";
+                setTimeout(startFlight, 220);
+              }
+            }
+            requestAnimationFrame(stepPanToHeart);
+          } else {
+            flying.style.transform = "translate(-50%, -50%) scale(1.35)";
+            setTimeout(startFlight, 220);
+          }
+        } else {
+          startFlight();
+        }
+      }
+
+      // ===== 使用者代碼輸入視窗（1A2B 猜密碼） =====
+      var ACCESS_CODE = "1234";
+      var codeInput = document.getElementById("code-input");
+      var codeError = document.getElementById("code-error");
+      var codeSubmitBtn = document.getElementById("code-submit-btn");
+      var codeCancelBtn = document.getElementById("code-cancel-btn");
+      var codeHistoryList = document.getElementById("code-history-list");
+      var codeHistoryPanel = document.getElementById("code-history-panel");
+      var guessHistory = [];
+
+      function calcAB(guess, answer) {
+        var a = 0;
+        var b = 0;
+        var ansCount = {};
+        var gUnmatched = [];
+
+        for (var i = 0; i < answer.length; i++) {
+          if (guess[i] === answer[i]) {
+            a += 1;
+          } else {
+            ansCount[answer[i]] = (ansCount[answer[i]] || 0) + 1;
+            gUnmatched.push(guess[i]);
+          }
+        }
+
+        for (var j = 0; j < gUnmatched.length; j++) {
+          var ch = gUnmatched[j];
+          if (ansCount[ch] > 0) {
+            b += 1;
+            ansCount[ch] -= 1;
+          }
+        }
+        return { a: a, b: b };
+      }
+
+      function renderGuessHistory() {
+        if (!codeHistoryList) return;
+        if (guessHistory.length === 0) {
+          codeHistoryList.innerHTML = "";
+          if (codeHistoryPanel) codeHistoryPanel.classList.remove("is-visible");
+          return;
+        }
+        if (codeHistoryPanel) codeHistoryPanel.classList.add("is-visible");
+        codeHistoryList.innerHTML = guessHistory.map(function (item) {
+          return (
+            '<div class="code-history-item">' +
+              '<span class="code-history-guess">' + item.guess + '</span>' +
+              '<span class="code-history-ab">' + item.a + 'A' + item.b + 'B</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function openCodeModal(showMissingBanner) {
+        if (!codeBackdrop) return;
+        stopClimberMovement();
+        guessHistory = [];
+        renderGuessHistory();
+        if (codeDetectBanner) {
+          codeDetectBanner.classList.toggle("is-visible", Boolean(showMissingBanner));
+        }
+        if (codeInput) codeInput.value = "";
+        if (codeError) codeError.textContent = "";
+        codeBackdrop.classList.add("is-open");
+        codeBackdrop.setAttribute("aria-hidden", "false");
+        if (codeInput) {
+          setTimeout(function () { codeInput.focus(); }, 50);
+        }
+      }
+
+      function closeCodeModal() {
+        if (!codeBackdrop) return;
+        codeBackdrop.classList.remove("is-open");
+        codeBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      function submitCode() {
+        var val = codeInput ? codeInput.value.trim() : "";
+        if (!/^\d{4}$/.test(val)) {
+          if (codeError) codeError.textContent = "請輸入 4 位數字";
+          if (codeInput) codeInput.focus();
+          return;
+        }
+
+        if (val === ACCESS_CODE) {
+          closeCodeModal();
+          openAchievementModal();
+          return;
+        }
+
+        var res = calcAB(val, ACCESS_CODE);
+        guessHistory.unshift({ guess: val, a: res.a, b: res.b });
+        renderGuessHistory();
+        if (codeError) codeError.textContent = "結果：" + res.a + "A" + res.b + "B";
+        if (codeInput) {
+          codeInput.value = "";
+          codeInput.focus();
+        }
+      }
+
+      if (pedestalBtn) {
+        pedestalBtn.addEventListener("click", function () {
+          if (heartFlying) return;
+          if (hasBraveHeart()) {
+            if (!heartPlaced) {
+              pedestalPrompted = true;
+              playBraveHeartFlyAnimation(true);
+            } else {
+              openAchievementModal();
+            }
+          } else {
+            openCodeModal(true);
+          }
+        });
+      }
+      if (codeSubmitBtn) {
+        codeSubmitBtn.addEventListener("click", submitCode);
+      }
+      if (codeCancelBtn) {
+        codeCancelBtn.addEventListener("click", closeCodeModal);
+      }
+      if (codeInput) {
+        codeInput.addEventListener("input", function () {
+          codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 4);
+        });
+        codeInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitCode();
+          }
+        });
+      }
+      if (codeBackdrop) {
+        codeBackdrop.addEventListener("click", function (e) {
+          if (e.target === codeBackdrop) closeCodeModal();
+        });
+      }
+      if (achClose) {
+        achClose.addEventListener("click", closeAchievementModal);
+      }
+      if (achBackdrop) {
+        achBackdrop.addEventListener("click", function (e) {
+          if (e.target === achBackdrop) closeAchievementModal();
+        });
+      }
+
+      // ===== 偵測小童軍是否靠近石台 =====
+      function checkPedestalProximity() {
+        if (mode !== "ground" || !pedestalBtn || !stage) return;
+        var stageRect = stage.getBoundingClientRect();
+        var pedRect = pedestalBtn.getBoundingClientRect();
+        var pedCenterX = pedRect.left - stageRect.left + pedRect.width * 0.5;
+        var distX = Math.abs(currentX - pedCenterX);
+
+        var isCodeOpen = codeBackdrop && codeBackdrop.classList.contains("is-open");
+        var isAchOpen = achBackdrop && achBackdrop.classList.contains("is-open");
+
+        if (distX <= 92) {
+          if (hasBraveHeart()) {
+            if (!heartPlaced && !heartFlying) {
+              pedestalPrompted = true;
+              playBraveHeartFlyAnimation(false);
+            } else if (heartPlaced && !pedestalPrompted && !isAchOpen) {
+              pedestalPrompted = true;
+              stopClimberMovement();
+              openAchievementModal();
+            }
+          } else if (!pedestalPrompted && !isCodeOpen) {
+            pedestalPrompted = true;
+            stopClimberMovement();
+            openCodeModal(true);
+          }
+        } else if (distX > 130) {
+          pedestalPrompted = false;
+        }
+      }
+
+      // ===== 讓肩帶起點位於文字下方，並自動延伸網頁與繩索長度 =====
+      function positionSashBelowProfile() {
+        if (!profile || !sash) return;
+        var bottomY = profile.offsetTop + profile.offsetHeight;
+        var sashTop = bottomY + 36;
+        sash.style.top = sashTop + "px";
+
+        var sashBottom = sashTop + sash.offsetHeight;
+        var neededHeight = Math.max(2400, sashBottom + 96);
+        stage.style.height = neededHeight + "px";
+
+        buildRope();
+      }
+
+      // ===== 徽章點擊放大與說明視窗 =====
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        if (lightboxImg) lightboxImg.src = "";
+      }
+
+      badgeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var src = btn.getAttribute("data-src") || "";
+          var desc = btn.getAttribute("data-desc") || "";
+          if (!src || !lightbox || !lightboxImg || !lightboxDesc) return;
+          stopClimberMovement();
+          lightboxImg.src = src;
+          lightboxDesc.textContent = desc;
+          lightboxDesc.style.display = desc ? "block" : "none";
+          lightbox.classList.add("is-open");
+          lightbox.setAttribute("aria-hidden", "false");
+        });
+      });
+
+      if (lightboxClose) {
+        lightboxClose.addEventListener("click", closeLightbox);
+      }
+      if (lightbox) {
+        lightbox.addEventListener("click", function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      // ===== 將照片轉為較清晰的像素風 =====
+      function pixelatePhoto(canvasId, pixelSize) {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        var src = canvas.getAttribute("data-src");
+        if (!src) return;
+
+        var img = new Image();
+        img.onload = function () {
+          var targetW = 480;
+          var targetH = Math.round(targetW * (img.naturalHeight / img.naturalWidth));
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          var ctx = canvas.getContext("2d");
+          var smallW = Math.max(1, Math.floor(targetW / pixelSize));
+          var smallH = Math.max(1, Math.floor(targetH / pixelSize));
+
+          var offscreen = document.createElement("canvas");
+          offscreen.width = smallW;
+          offscreen.height = smallH;
+          var offCtx = offscreen.getContext("2d");
+          offCtx.drawImage(img, 0, 0, smallW, smallH);
+
+          ctx.imageSmoothingEnabled = false;
+          ctx.mozImageSmoothingEnabled = false;
+          ctx.webkitImageSmoothingEnabled = false;
+          ctx.drawImage(offscreen, 0, 0, smallW, smallH, 0, 0, targetW, targetH);
+
+          positionSashBelowProfile();
+        };
+        img.src = src;
+      }
+
+      // ===== 繪製像素風編織繩索與繩結 =====
+      function buildRope() {
+        var h = rope.clientHeight || 2200;
+        var svgW = 24;
+        var unit = 2;
+        var rows = Math.floor(h / unit);
+        var parts = [];
+
+        for (var r = 0; r < rows - 6; r++) {
+          var y = r * unit;
+          var phase = r % 4;
+          parts.push('<rect x="8" y="' + y + '" width="1" height="' + unit + '" fill="#1F2D4A"/>');
+          parts.push('<rect x="15" y="' + y + '" width="1" height="' + unit + '" fill="#1F2D4A"/>');
+          if (phase === 0) {
+            parts.push('<rect x="9" y="' + y + '" width="3" height="' + unit + '" fill="#D9B97E"/>');
+            parts.push('<rect x="12" y="' + y + '" width="3" height="' + unit + '" fill="#B88E4F"/>');
+          } else if (phase === 1) {
+            parts.push('<rect x="9" y="' + y + '" width="2" height="' + unit + '" fill="#C9A66B"/>');
+            parts.push('<rect x="11" y="' + y + '" width="3" height="' + unit + '" fill="#D9B97E"/>');
+            parts.push('<rect x="14" y="' + y + '" width="1" height="' + unit + '" fill="#8C6A3A"/>');
+          } else if (phase === 2) {
+            parts.push('<rect x="9" y="' + y + '" width="1" height="' + unit + '" fill="#8C6A3A"/>');
+            parts.push('<rect x="10" y="' + y + '" width="2" height="' + unit + '" fill="#C9A66B"/>');
+            parts.push('<rect x="12" y="' + y + '" width="3" height="' + unit + '" fill="#D9B97E"/>');
+          } else {
+            parts.push('<rect x="9" y="' + y + '" width="3" height="' + unit + '" fill="#B88E4F"/>');
+            parts.push('<rect x="12" y="' + y + '" width="2" height="' + unit + '" fill="#C9A66B"/>');
+            parts.push('<rect x="14" y="' + y + '" width="1" height="' + unit + '" fill="#8C6A3A"/>');
+          }
+        }
+
+        function drawKnot(ky) {
+          parts.push('<rect x="6" y="' + (ky + 2) + '" width="12" height="6" fill="#1F2D4A"/>');
+          parts.push('<rect x="5" y="' + (ky + 4) + '" width="14" height="2" fill="#1F2D4A"/>');
+          parts.push('<rect x="7" y="' + (ky + 2) + '" width="10" height="2" fill="#D9B97E"/>');
+          parts.push('<rect x="6" y="' + (ky + 4) + '" width="12" height="2" fill="#C9A66B"/>');
+          parts.push('<rect x="7" y="' + (ky + 6) + '" width="10" height="2" fill="#8C6A3A"/>');
+          parts.push('<rect x="8" y="' + (ky + 2) + '" width="2" height="2" fill="#F2DDA8"/>');
+          parts.push('<rect x="11" y="' + (ky + 4) + '" width="3" height="2" fill="#B88E4F"/>');
+        }
+
+        for (var ky = 70; ky < h - 60; ky += 110) {
+          drawKnot(ky);
+        }
+        var endY = (rows - 6) * unit;
+        drawKnot(endY - 6);
+        parts.push('<rect x="9" y="' + (endY + 2) + '" width="2" height="4" fill="#1F2D4A"/>');
+        parts.push('<rect x="13" y="' + (endY + 2) + '" width="2" height="4" fill="#1F2D4A"/>');
+        parts.push('<rect x="10" y="' + (endY + 2) + '" width="1" height="2" fill="#C9A66B"/>');
+        parts.push('<rect x="13" y="' + (endY + 2) + '" width="1" height="2" fill="#C9A66B"/>');
+
+        rope.innerHTML =
+          '<svg width="' + svgW + '" height="' + h + '" viewBox="0 0 ' + svgW + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          parts.join("") +
+          "</svg>";
+      }
+
+      // ===== 讀取並套用白浪島選擇的小隊徽章 =====
+      var PATROL_COLORS = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {}
+
+        var p = savedKey && PATROL_COLORS[savedKey];
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      // ===== 攀爬、掉落、地面左右移動、空白鍵重回繩索 + 畫面跟隨 =====
+      var SPEED = 220;
+      var SPRINT_MULTIPLIER = 1.75;
+      var GRAVITY = 1200;
+      var ACTOR_HALF_W = 32;
+      var ACTOR_HALF_H = 40;
+      var GRAB_RANGE_X = 48;
+
+      var ropeCenterX = 77;
+      var currentX = ropeCenterX;
+      var currentY = 0;
+      var fallVy = 0;
+      var mode = "rope";
+      var rafId = null;
+      var lastTime = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function getBounds() {
+        var stageW = stage.clientWidth || 780;
+        var stageH = stage.clientHeight || 2400;
+        var groundH = ground.offsetHeight || 28;
+        var ropeBottom = rope.offsetTop + rope.offsetHeight;
+        return {
+          minX: ACTOR_HALF_W,
+          maxX: Math.max(ACTOR_HALF_W, stageW - ACTOR_HALF_W),
+          minY: ACTOR_HALF_H + 4,
+          ropeEndY: ropeBottom - 16,
+          groundY: stageH - groundH - ACTOR_HALF_H
+        };
+      }
+
+      function followClimber() {
+        var stageTop = stage.getBoundingClientRect().top + window.scrollY;
+        var actorPageY = stageTop + currentY;
+        var desiredScrollY = actorPageY - window.innerHeight * 0.45;
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, clamp(desiredScrollY, 0, maxScroll));
+      }
+
+      function render(shouldFollow) {
+        climber.style.left = currentX + "px";
+        climber.style.top = currentY + "px";
+        if (shouldFollow) {
+          followClimber();
+        }
+        checkPedestalProximity();
+      }
+
+      function grabRope() {
+        var b = getBounds();
+        mode = "rope";
+        fallVy = 0;
+        currentX = ropeCenterX;
+        currentY = Math.min(b.ropeEndY, b.groundY);
+        climber.classList.remove("is-falling", "is-walking", "is-running", "face-left");
+        render(true);
+      }
+
+      function tick(now) {
+        if (isAnyModalOpen()) {
+          stopClimberMovement();
+          rafId = null;
+          return;
+        }
+
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        var b = getBounds();
+        var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+        var dirY = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        var dirX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+
+        if (mode === "falling") {
+          fallVy += GRAVITY * dt;
+          currentY += fallVy * dt;
+          if (currentY >= b.groundY) {
+            currentY = b.groundY;
+            fallVy = 0;
+            mode = "ground";
+            climber.classList.remove("is-falling");
+            render(true);
+            if (dirX !== 0) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              rafId = null;
+            }
+            return;
+          }
+          render(true);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        if (mode === "rope") {
+          if (dirY !== 0) {
+            currentY = Math.max(b.minY, currentY + dirY * activeSpeed * dt);
+            climber.classList.add("is-climbing");
+            climber.classList.toggle("is-running", keys.shift);
+
+            if (currentY > b.ropeEndY) {
+              mode = "falling";
+              fallVy = 60;
+              climber.classList.remove("is-climbing", "is-running");
+              climber.classList.add("is-falling");
+            }
+            render(true);
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+          climber.classList.remove("is-climbing", "is-running");
+          rafId = null;
+          return;
+        }
+
+        if (dirX !== 0) {
+          currentX = clamp(currentX + dirX * activeSpeed * dt, b.minX, b.maxX);
+          if (dirX < 0) climber.classList.add("face-left");
+          else climber.classList.remove("face-left");
+          climber.classList.add("is-walking");
+          climber.classList.toggle("is-running", keys.shift);
+          render(false);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        climber.classList.remove("is-walking", "is-running");
+        rafId = null;
+      }
+
+      function ensureLoop() {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function getMoveKey(e) {
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "arrowup" || k === "up" || k === "w") return "up";
+        if (k === "arrowdown" || k === "down" || k === "s") return "down";
+        if (k === "arrowleft" || k === "left" || k === "a") return "left";
+        if (k === "arrowright" || k === "right" || k === "d") return "right";
+        return null;
+      }
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeCodeModal();
+          closeLightbox();
+          closeAchievementModal();
+          return;
+        }
+
+        // 開啟任何視窗或勇敢之心飛行中時，鎖定小童軍移動與空白鍵回繩索
+        if (isAnyModalOpen()) {
+          return;
+        }
+
+        // 在輸入框打字時不要讓小童軍移動
+        if (e.target && e.target.closest && e.target.closest("input, textarea, select")) {
+          return;
+        }
+
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+
+        if (e.key === " " || e.key === "Spacebar" || e.code === "Space") {
+          if (mode === "ground" && Math.abs(currentX - ropeCenterX) <= GRAB_RANGE_X) {
+            e.preventDefault();
+            grabRope();
+          }
+          return;
+        }
+
+        var dir = getMoveKey(e);
+        if (!dir) return;
+        e.preventDefault();
+        keys[dir] = true;
+        ensureLoop();
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var dir = getMoveKey(e);
+        if (dir) keys[dir] = false;
+      });
+
+      window.addEventListener("blur", function () {
+        stopClimberMovement();
+      });
+
+      window.addEventListener("resize", function () {
+        buildRope();
+        positionSashBelowProfile();
+        var b = getBounds();
+        currentX = clamp(currentX, b.minX, b.maxX);
+        currentY = mode === "ground" ? b.groundY : clamp(currentY, b.minY, b.groundY);
+        render(false);
+      });
+
+      buildRope();
+      pixelatePhoto("creator-photo-1", 2.5);
+      positionSashBelowProfile();
+      currentX = ropeCenterX;
+      currentY = 240;
+      render(true);
+      applySavedPatrolBadge();
+
+      // 若之前已經把勇敢之心放上石台，重新回到這頁時直接顯示
+      if (hasBraveHeart() && isHeartPlacedSaved()) {
+        heartPlaced = true;
+        if (pedestalHeart) pedestalHeart.classList.add("is-visible");
+      }
+
+      window.addEventListener("load", function () {
+        positionSashBelowProfile();
+      });
+    })();
+  </script>
+</body>
+</html>

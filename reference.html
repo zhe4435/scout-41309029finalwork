@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>參考文獻</title>
+  <link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 徹底消除垂直與水平滾輪，讓頁面剛好塞滿整個視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      background-color: #DCE5F5;
+    }
+
+    /* 2. 導覽列尺寸縮小成 80% 視覺比例（與 ROC.html 一致） */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 主場景：簡潔的展覽室（牆面 + 木頭踢腳板 + 縮短比例的地板） */
+    .reference-stage {
+      position: relative;
+      height: calc(100vh - 45px);
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: #E7EDF7;
+    }
+
+    /* 牆面區 */
+    .gallery-wall {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px 26px;
+      background-color: #E7EDF7;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(31, 45, 74, 0.03) 0px,
+          rgba(31, 45, 74, 0.03) 4px,
+          transparent 4px,
+          transparent 36px
+        );
+      overflow: hidden;
+    }
+
+    /* 上方兩盞簡約像素投射燈 */
+    .wall-spotlights {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(820px, 86vw);
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 12%;
+    }
+
+    .spotlight {
+      position: relative;
+      width: 44px;
+      height: 20px;
+      background-color: #1F2D4A;
+      border-bottom: 4px solid #7E91AB;
+    }
+
+    .spotlight::after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 360px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 248, 214, 0.32) 0%,
+        rgba(255, 248, 214, 0.08) 55%,
+        rgba(255, 248, 214, 0) 100%
+      );
+      clip-path: polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%);
+    }
+
+    /* 牆面踢腳板 */
+    .wall-baseboard {
+      width: 100%;
+      height: 14px;
+      background-color: #76706E;
+      border-top: 4px solid #1F2D4A;
+      border-bottom: 4px solid #1F2D4A;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* 地板區（縮短比例讓整頁不需滾輪） */
+    .gallery-floor {
+      position: relative;
+      height: 15vh;
+      min-height: 82px;
+      max-height: 120px;
+      width: 100%;
+      flex-shrink: 0;
+      background-color: #C9B9A6;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 24px,
+          rgba(31, 45, 74, 0.14) 24px,
+          rgba(31, 45, 74, 0.14) 27px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 110px,
+          rgba(31, 45, 74, 0.08) 110px,
+          rgba(31, 45, 74, 0.08) 113px
+        );
+      z-index: 1;
+    }
+
+    /* 4. 展牆主體容器：文字框 + 繩索圍欄 */
+    .exhibit-zone {
+      position: relative;
+      z-index: 5;
+      width: min(860px, 88vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    /* 上方掛牌：參考文獻 */
+    .wall-plaque {
+      position: relative;
+      background-color: #FDF9EE;
+      border: 4px solid #1F2D4A;
+      box-shadow: 5px 5px 0 rgba(31, 45, 74, 0.22);
+      padding: 5px 26px;
+      margin-bottom: 14px;
+      color: #1F2D4A;
+      font-weight: 800;
+      font-size: clamp(18px, 1.9vw, 24px);
+      letter-spacing: 0.14em;
+    }
+
+    .wall-plaque::before,
+    .wall-plaque::after {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      width: 4px;
+      height: 16px;
+      background-color: #1F2D4A;
+    }
+
+    .wall-plaque::before { left: 20px; }
+    .wall-plaque::after { right: 20px; }
+
+    /* 牆面文字展示框（完整顯示所有項目，不出現滾輪） */
+    .wall-text-frame {
+      position: relative;
+      width: 100%;
+      background-color: #FAF8F2;
+      border: 6px solid #1F2D4A;
+      box-shadow:
+        inset 0 0 0 4px #D5D4D2,
+        8px 8px 0 rgba(31, 45, 74, 0.2);
+      padding: 20px 28px 26px;
+      color: #1F2D4A;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* 兩兩並排的參考文獻連結格狀排版 */
+    .reference-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+    }
+
+    .reference-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-color: #FFFFFF;
+      border: 3px solid #1F2D4A;
+      box-shadow: 4px 4px 0 rgba(31, 45, 74, 0.16);
+      color: #1F2D4A;
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 10px 14px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+    }
+
+    .reference-item:hover {
+      background-color: #DCE5F5;
+      color: #1F2D4A;
+      text-decoration: none;
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 rgba(31, 45, 74, 0.24);
+    }
+
+    .reference-item:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(31, 45, 74, 0.2);
+    }
+
+    /* 5. 圍繞文字區塊的像素風繩索圍欄 */
+    .rope-perimeter {
+      position: absolute;
+      inset: -12px -26px -30px -26px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .stanchion {
+      position: absolute;
+      width: 18px;
+      height: 50px;
+      background-color: #8C5E3C;
+      border: 3px solid #1F2D4A;
+      box-sizing: border-box;
+      transform: translateX(-50%);
+    }
+
+    .stanchion::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 12px;
+      background-color: #E8C36A;
+      border: 3px solid #1F2D4A;
+      box-sizing: border-box;
+    }
+
+    .stanchion::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 10px;
+      background-color: #5E432C;
+      border: 3px solid #1F2D4A;
+      box-sizing: border-box;
+    }
+
+    .stanchion.back-left   { top: 10px; left: 0; }
+    .stanchion.back-right  { top: 10px; left: 100%; }
+    .stanchion.front-left  { bottom: 0; left: 0; }
+    .stanchion.front-mid-1 { bottom: 0; left: 33.33%; }
+    .stanchion.front-mid-2 { bottom: 0; left: 66.66%; }
+    .stanchion.front-right { bottom: 0; left: 100%; }
+
+    .side-rope {
+      position: absolute;
+      top: 12px;
+      bottom: 26px;
+      width: 8px;
+      background-image: repeating-linear-gradient(
+        180deg,
+        #C79A5A 0px,
+        #C79A5A 8px,
+        #A6793D 8px,
+        #A6793D 16px
+      );
+      border-left: 3px solid #1F2D4A;
+      border-right: 3px solid #1F2D4A;
+      box-sizing: border-box;
+    }
+    .side-rope.left  { left: -4px; }
+    .side-rope.right { right: -4px; }
+
+    .top-rope {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #C79A5A 0px,
+        #C79A5A 10px,
+        #A6793D 10px,
+        #A6793D 20px
+      );
+      border-top: 3px solid #1F2D4A;
+      border-bottom: 3px solid #1F2D4A;
+      box-sizing: border-box;
+      z-index: -1;
+    }
+
+    .front-rope-svg {
+      position: absolute;
+      left: 0;
+      bottom: 12px;
+      width: 100%;
+      height: 28px;
+      overflow: visible;
+    }
+
+    /* 6. 可用 WASD／方向鍵移動的童軍小人（含 Shift 加速） */
+    #scout-actor {
+      position: absolute !important;
+      left: 12%;
+      top: 88%;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.8) !important;
+      transform-origin: center center !important;
+      z-index: 20;
+      cursor: default !important;
+      pointer-events: none;
+    }
+
+    #scout-actor.is-walking .arm-left,
+    #scout-actor.is-walking .arm-right,
+    #scout-actor.is-walking .leg-left,
+    #scout-actor.is-walking .leg-right {
+      animation-duration: 0.6s !important;
+    }
+
+    #scout-actor.is-walking.is-running .arm-left,
+    #scout-actor.is-walking.is-running .arm-right,
+    #scout-actor.is-walking.is-running .leg-left,
+    #scout-actor.is-walking.is-running .leg-right {
+      animation-duration: 0.2s !important;
+    }
+
+    /* 手機或窄視窗自動改為單欄 */
+    @media (max-width: 640px) {
+      .reference-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .wall-text-frame {
+        padding: 14px 16px 20px;
+      }
+      .rope-perimeter {
+        inset: -10px -14px -22px -14px;
+      }
+      .wall-spotlights {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 展覽牆主舞台 -->
+  <main id="scout-stage" class="reference-stage">
+    <!-- 牆面 -->
+    <section class="gallery-wall" aria-label="參考文獻展示牆">
+      <!-- 簡約像素投射燈 -->
+      <div class="wall-spotlights" aria-hidden="true">
+        <div class="spotlight"></div>
+        <div class="spotlight"></div>
+      </div>
+
+      <!-- 展牆主體：掛牌 + 文字框 + 四面繩索圍欄 -->
+      <div class="exhibit-zone">
+        <div class="wall-plaque">參考文獻</div>
+
+        <div class="wall-text-frame">
+          <ul class="reference-grid">
+            <li>
+              <a class="reference-item" href="https://zh.wikipedia.org/wiki/%E7%AB%A5%E8%BB%8D%E6%B4%BB%E5%8B%95" target="_blank" rel="noopener noreferrer">童軍活動</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://zh.wikipedia.org/wiki/%E7%BE%85%E4%BC%AF%E7%89%B9%C2%B7%E8%B2%9D%E7%99%BB%E5%A0%A1" target="_blank" rel="noopener noreferrer">羅伯特貝登堡</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://zh.wikipedia.org/wiki/%E7%99%BD%E6%B5%AA%E5%B3%B6%E7%AB%A5%E8%BB%8D%E9%9C%B2%E7%87%9F" target="_blank" rel="noopener noreferrer">白浪島露營</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://www.scout.org.tw/" target="_blank" rel="noopener noreferrer">中華民國童軍總會</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://www.wsj2027taiwan.com/" target="_blank" rel="noopener noreferrer">世界童軍大露營</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://affairs.kh.edu.tw/4682/bulletin/msg_view/5" target="_blank" rel="noopener noreferrer">高雄市教育局童軍歌歌詞</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://web.ghes.ntpc.edu.tw/ghes_data/pricipal/phyteach/wolf/song.htm" target="_blank" rel="noopener noreferrer">光華國民小學童軍歌曲</a>
+            </li>
+            <li>
+              <a class="reference-item" href="https://fcsg220.myds.me/wordpress/" target="_blank" rel="noopener noreferrer">新北市童軍300首</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 圍住文字區塊的四面繩索圍欄 -->
+        <div class="rope-perimeter" aria-hidden="true">
+          <div class="top-rope"></div>
+          <div class="side-rope left"></div>
+          <div class="side-rope right"></div>
+
+          <svg class="front-rope-svg" viewBox="0 0 900 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 0,4 Q 150,28 300,4 Q 450,28 600,4 Q 750,28 900,4"
+                  fill="none" stroke="#1F2D4A" stroke-width="11" stroke-linecap="square"/>
+            <path d="M 0,4 Q 150,28 300,4 Q 450,28 600,4 Q 750,28 900,4"
+                  fill="none" stroke="#C79A5A" stroke-width="6" stroke-linecap="square"/>
+            <path d="M 0,4 Q 150,28 300,4 Q 450,28 600,4 Q 750,28 900,4"
+                  fill="none" stroke="#A6793D" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="butt"/>
+          </svg>
+
+          <div class="stanchion back-left"></div>
+          <div class="stanchion back-right"></div>
+          <div class="stanchion front-left"></div>
+          <div class="stanchion front-mid-1"></div>
+          <div class="stanchion front-mid-2"></div>
+          <div class="stanchion front-right"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 踢腳板與地板 -->
+    <div id="wall-baseboard" class="wall-baseboard" aria-hidden="true"></div>
+    <div id="gallery-floor" class="gallery-floor" aria-hidden="true"></div>
+
+    <!-- 可互動的小童軍（與 ROC.html / 3rule.html 同款，含白浪島小隊徽章） -->
+    <div id="scout-actor" class="scout-actor" role="button" aria-label="像素小童軍">
+      <div class="scout-shadow"></div>
+      <div class="scout-sprite">
+        <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- 寬邊童軍帽 -->
+          <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+          <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+          <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+          <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+          <!-- 頭髮與臉 -->
+          <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+          <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+          <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+          <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+          <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+          <!-- 雙手 -->
+          <g class="arm-left">
+            <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <g class="arm-right">
+            <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+            <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+          </g>
+          <!-- 童軍襯衫與口袋 -->
+          <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+          <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+          <!-- 霧藍領巾與淺藍領巾圈 -->
+          <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+          <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+          <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+          <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+          <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+          <!-- 別在胸口的五瓣小花徽章（與白浪島 whitewave.html 完全一致） -->
+          <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+            <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+              <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+              <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+              <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+              <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+              <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+              <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+            </g>
+          </g>
+          <!-- 腰帶 -->
+          <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+          <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+          <!-- 藍灰短褲與雙腳 -->
+          <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+          <g class="leg-left">
+            <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+          <g class="leg-right">
+            <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+            <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+            <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      // 同步讀取白浪島獲得的小隊徽章（與 ROC.html / 3rule.html 配色一致）
+      var BADGE_PALETTE = {
+        wolf:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        blue:   { color: "#2D6FE8", light: "#85B8FF", dark: "#1A479C", center: "#FFD84D", centerLight: "#FFF4A8" },
+        raven:  { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        red:    { color: "#D9453A", light: "#F5897E", dark: "#91261F", center: "#FFD84D", centerLight: "#FFF4A8" },
+        bull:   { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        green:  { color: "#3FA35C", light: "#85D89B", dark: "#266B3B", center: "#FFD84D", centerLight: "#FFF4A8" },
+        curlew: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" },
+        yellow: { color: "#E6B800", light: "#FFE66D", dark: "#9C7B00", center: "#8C5327", centerLight: "#C27E43" }
+      };
+
+      function applySavedPatrolBadge() {
+        var pin = document.getElementById("scout-badge-pin");
+        var fill = document.getElementById("scout-badge-fill");
+        var shine = document.getElementById("scout-badge-shine");
+        var dark = document.getElementById("scout-badge-dark");
+        var center = document.getElementById("scout-badge-center");
+        var centerLight = document.getElementById("scout-badge-center-light");
+        if (!pin || !fill || !shine || !dark) return;
+
+        var savedKey = null;
+        try {
+          savedKey = localStorage.getItem("whitewave_patrol_badge");
+        } catch (err) {
+          savedKey = null;
+        }
+
+        if (!savedKey && window.PatrolBadge && typeof window.PatrolBadge.get === "function") {
+          savedKey = window.PatrolBadge.get();
+        }
+
+        var p = savedKey ? BADGE_PALETTE[savedKey] : null;
+        if (!p) {
+          pin.style.display = "none";
+          return;
+        }
+
+        pin.style.display = "block";
+        fill.setAttribute("fill", p.color);
+        shine.setAttribute("fill", p.light);
+        dark.setAttribute("fill", p.dark);
+        if (center) center.setAttribute("fill", p.center);
+        if (centerLight) centerLight.setAttribute("fill", p.centerLight);
+      }
+
+      applySavedPatrolBadge();
+
+      // 童軍小人上下左右移動（WASD + 方向鍵，按住 Shift 加速）
+      var stage = document.getElementById("scout-stage");
+      var floor = document.getElementById("gallery-floor");
+      var scout = document.getElementById("scout-actor");
+      if (!stage || !floor || !scout) return;
+
+      var SPEED = 240;
+      var SPRINT_MULTIPLIER = 1.75;
+      var keys = { up: false, down: false, left: false, right: false, shift: false };
+      var lastTime = performance.now();
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function getBounds() {
+        var sRect = stage.getBoundingClientRect();
+        var fRect = floor.getBoundingClientRect();
+        var stageW = sRect.width || window.innerWidth;
+        var stageH = sRect.height || window.innerHeight;
+        var floorTop = fRect.top - sRect.top;
+        var scoutHalfH = (scout.offsetHeight || 80) * 0.4;
+        return {
+          minX: 28,
+          maxX: Math.max(28, stageW - 28),
+          minY: Math.max(28, floorTop - scoutHalfH + 10),
+          maxY: Math.max(28, stageH - scoutHalfH - 4)
+        };
+      }
+
+      var initB = getBounds();
+      var x = clamp((stage.clientWidth || window.innerWidth) * 0.12, initB.minX, initB.maxX);
+      var y = clamp((initB.minY + initB.maxY) / 2, initB.minY, initB.maxY);
+
+      function applyScoutPos() {
+        var b = getBounds();
+        x = clamp(x, b.minX, b.maxX);
+        y = clamp(y, b.minY, b.maxY);
+        scout.style.left = x + "px";
+        scout.style.top = y + "px";
+      }
+
+      function getDir(e) {
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "w" || k === "arrowup" || k === "up") return "up";
+        if (k === "s" || k === "arrowdown" || k === "down") return "down";
+        if (k === "a" || k === "arrowleft" || k === "left") return "left";
+        if (k === "d" || k === "arrowright" || k === "right") return "right";
+        return null;
+      }
+
+      window.addEventListener("keydown", function (e) {
+        keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+        var dir = getDir(e);
+        if (dir) {
+          keys[dir] = true;
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "Shift") keys.shift = false;
+        else keys.shift = Boolean(e.shiftKey);
+        var dir = getDir(e);
+        if (dir) keys[dir] = false;
+      });
+
+      window.addEventListener("blur", function () {
+        keys.up = false;
+        keys.down = false;
+        keys.left = false;
+        keys.right = false;
+        keys.shift = false;
+        scout.classList.remove("is-walking", "is-running");
+      });
+
+      window.addEventListener("resize", applyScoutPos);
+
+      function tick(now) {
+        var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+
+        var dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        var dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+        if (dx !== 0 || dy !== 0) {
+          var len = Math.hypot(dx, dy);
+          x += (dx / len) * activeSpeed * dt;
+          y += (dy / len) * activeSpeed * dt;
+          applyScoutPos();
+
+          if (dx < 0) scout.classList.add("face-left");
+          else if (dx > 0) scout.classList.remove("face-left");
+
+          scout.classList.add("is-walking");
+          scout.classList.toggle("is-running", keys.shift);
+        } else {
+          scout.classList.remove("is-walking", "is-running");
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      applyScoutPos();
+      window.addEventListener("load", applyScoutPos);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

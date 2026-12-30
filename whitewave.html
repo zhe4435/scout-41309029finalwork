@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>白浪島露營</title>
+	<link href="css/bootstrap-4.4.1.css" rel="stylesheet" type="text/css">
+ <link href="style.css" rel="stylesheet" type="text/css">
+  <style>
+    /* 1. 消除垂直與水平滾輪，讓頁面剛好塞滿整個視窗 */
+    html, body {
+      height: 100% !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 導覽列尺寸縮小成與 ROC 相同的 80% 視覺比例 */
+    .scout-navbar {
+      position: relative;
+      z-index: 1030;
+      padding-top: 0.28rem !important;
+      padding-bottom: 0.28rem !important;
+      padding-left: 0.8rem !important;
+      padding-right: 0.8rem !important;
+    }
+
+    .scout-navbar .navbar-brand {
+      font-size: 1rem !important;
+      margin-right: 0.8rem !important;
+    }
+
+    .scout-navbar .nav-link {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+
+    .scout-navbar .dropdown-item {
+      font-size: 0.85rem !important;
+      padding: 0.35rem 0.8rem !important;
+    }
+
+    /* 3. 配合導覽列高度調整白浪島舞台高度 */
+    .island-viewport {
+      height: calc(100vh - 45px) !important;
+      min-height: 0 !important;
+    }
+	  /* 4. 右上角成就解鎖提示框 */
+    .ach-toast {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #1F355E;
+      color: #FFF4A8;
+      border: 4px solid #14161D;
+      box-shadow:
+        inset 0 0 0 2px #F2C91D,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ach-toast.is-show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-toast-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ach-toast-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ach-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ach-toast-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #FFD08A;
+    }
+
+    .ach-toast-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <!-- 全站共用導覽列 -->
+  <div id="site-navbar"></div>
+  <script src="js/navbar.js"></script>
+
+  <!-- 四面環海的白浪島場景 -->
+  <main id="island-viewport" class="island-viewport">
+    <!-- 動態海浪背景層（覆蓋上下左右四面） -->
+    <div class="ocean-waves ocean-waves-back" aria-hidden="true"></div>
+    <div class="ocean-waves ocean-waves-front" aria-hidden="true"></div>
+
+    <!-- 頂部操作提示 -->
+    <div id="island-hint" class="stage-hint">方向鍵 / WASD 或點擊島嶼移動｜按住 Shift 加速｜與動物或卷軸互動</div>
+
+    <!-- 右上角目前佩戴的小隊徽章 HUD -->
+    <div id="patrol-hud" class="patrol-hud" aria-live="polite">
+      <span id="patrol-hud-swatch" class="patrol-hud-swatch is-empty" aria-hidden="true"></span>
+      <span id="patrol-hud-text" class="patrol-hud-text">目前徽章：尚未領取</span>
+    </div>
+
+    <!-- 簡短通知提示 -->
+    <div id="island-toast" class="island-toast" role="status" aria-live="polite"></div>
+
+    <!-- 置中縮放的島嶼舞台（960 × 540） -->
+    <div id="island-stage" class="island-stage">
+      <!-- 像素島嶼地形底圖（由下方內嵌 script 產生） -->
+      <div id="island-base-layer" class="island-base-layer" aria-hidden="true"></div>
+
+      <!-- 左下角返回貝登堡長廊木棧道 -->
+      <a id="island-dock" href="Baden-Powell.html" class="island-dock" aria-label="返回貝登堡長廊">
+        <span class="dock-sign">← 返回長廊</span>
+        <div class="dock-planks"></div>
+      </a>
+
+      <!-- 島上樹、草叢、小草與貝殼裝飾層 -->
+      <div id="island-decor-layer" class="island-decor-layer" aria-hidden="true"></div>
+
+      <!-- 點擊地面標記 -->
+      <div id="click-marker" class="click-marker"></div>
+
+      <!-- 四隻排成一列的互動動物（狼、烏鴉、公牛、鷸） -->
+      <div id="island-animals" class="island-animals"></div>
+
+      <!-- 四隻動物前方的做舊捲起卷軸 -->
+      <div id="floating-scroll" class="floating-scroll" role="button" tabindex="0" aria-label="卷軸">
+        <div class="scroll-shadow"></div>
+        <div class="scroll-body">
+          <svg class="scroll-svg" viewBox="0 0 18 9" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <path fill="#1F2D4A" d="M1,0h14v1h-14z M0,1h1v1h-1z M14,1h2v1h-2z M0,2h1v1h-1z M13,2h1v1h-1z M16,2h1v1h-1z M0,3h1v1h-1z M12,3h1v1h-1z M14,3h1v1h-1z M17,3h1v1h-1z M0,4h1v1h-1z M12,4h1v1h-1z M17,4h1v1h-1z M0,5h1v1h-1z M12,5h1v1h-1z M17,5h1v1h-1z M0,6h1v1h-1z M12,6h1v1h-1z M16,6h1v1h-1z M0,7h1v1h-1z M12,7h1v1h-1z M15,7h1v1h-1z M1,8h14v1h-14z"/>
+            <path fill="#E8D5A7" d="M1,1h2v1h-2z M4,1h3v1h-3z M8,1h5v1h-5z M1,2h1v1h-1z"/>
+            <path fill="#D9C292" d="M7,1h1v1h-1z M2,2h5v1h-5z M8,2h5v1h-5z M1,3h2v1h-2z M4,3h7v1h-7z M13,3h1v1h-1z M1,4h4v1h-4z M6,4h6v1h-6z M13,4h1v1h-1z M7,5h1v1h-1z M13,5h1v1h-1z M13,6h1v1h-1z"/>
+            <path fill="#C4A974" d="M13,1h1v1h-1z M14,2h2v1h-2z M16,3h1v1h-1z M5,4h1v1h-1z M16,4h1v1h-1z M1,5h6v1h-6z M8,5h4v1h-4z M14,5h1v1h-1z M16,5h1v1h-1z M1,6h2v1h-2z M4,6h8v1h-8z M14,6h2v1h-2z M7,7h1v1h-1z M13,7h2v1h-2z"/>
+            <path fill="#A38754" d="M15,4h1v1h-1z M1,7h3v1h-3z M5,7h2v1h-2z M8,7h4v1h-4z"/>
+            <path fill="#82663D" d="M3,1h1v1h-1z M7,2h1v1h-1z M3,3h1v1h-1z M11,3h1v1h-1z M3,6h1v1h-1z M4,7h1v1h-1z"/>
+            <path fill="#4D3822" d="M15,3h1v1h-1z M14,4h1v1h-1z M15,5h1v1h-1z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 小島右側的小船（靠近或點擊後跳出前往發展壯大頁面確認框） -->
+      <div id="island-boat" class="island-boat" role="button" tabindex="0" aria-label="前往發展壯大頁面">
+        <div class="boat-ripple" aria-hidden="true"></div>
+        <div class="boat-body">
+          <svg class="boat-svg" viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <path fill="#1F2D4A" d="M8,0h4v1h-4z M7,1h1v1h-1z M12,1h1v1h-1z M7,2h1v1h-1z M11,2h1v1h-1z M7,3h1v1h-1z M10,3h1v1h-1z M7,4h1v1h-1z M11,4h1v1h-1z M6,5h1v1h-1z M12,5h1v1h-1z M5,6h1v1h-1z M13,6h1v1h-1z M4,7h1v1h-1z M14,7h2v1h-2z M3,8h1v1h-1z M16,8h1v1h-1z M3,9h1v1h-1z M16,9h1v1h-1z M3,10h1v1h-1z M15,10h1v1h-1z M1,11h1v1h-1z M4,11h4v1h-4z M9,11h6v1h-6z M18,11h1v1h-1z M0,12h1v1h-1z M2,12h6v1h-6z M9,12h9v1h-9z M19,12h1v1h-1z M0,13h1v1h-1z M19,13h1v1h-1z M0,14h1v1h-1z M18,14h1v1h-1z M1,15h1v1h-1z M18,15h1v1h-1z M2,16h1v1h-1z M16,16h2v1h-2z M3,17h13v1h-13z"/>
+            <path fill="#6E4A32" d="M8,1h1v1h-1z M8,2h1v1h-1z M8,3h1v1h-1z M8,4h1v1h-1z M8,5h1v1h-1z M8,6h1v1h-1z M8,7h1v1h-1z M8,8h1v1h-1z M8,9h1v1h-1z M8,10h1v1h-1z M8,11h1v1h-1z M8,12h1v1h-1z"/>
+            <path fill="#D9453A" d="M9,1h3v1h-3z M9,2h2v1h-2z"/>
+            <path fill="#FAF8F2" d="M9,3h1v1h-1z M9,4h2v1h-2z M7,5h1v1h-1z M9,5h2v1h-2z M6,6h2v1h-2z M9,6h2v1h-2z M5,7h2v1h-2z M9,7h3v1h-3z M9,8h3v1h-3z M9,9h2v1h-2z"/>
+            <path fill="#E8E4D8" d="M11,5h1v1h-1z M11,6h2v1h-2z M7,7h1v1h-1z M12,7h2v1h-2z M4,8h2v1h-2z M12,8h3v1h-3z M4,9h1v1h-1z M11,9h3v1h-3z M9,10h2v1h-2z"/>
+            <path fill="#CBD8E6" d="M6,8h2v1h-2z M15,8h1v1h-1z M5,9h3v1h-3z M14,9h2v1h-2z M4,10h4v1h-4z M11,10h4v1h-4z"/>
+            <path fill="#A67954" d="M1,12h1v1h-1z M18,12h1v1h-1z M1,13h18v1h-18z"/>
+            <path fill="#7D5940" d="M1,14h16v1h-16z M2,15h13v1h-13z"/>
+            <path fill="#593E2D" d="M17,14h1v1h-1z M15,15h3v1h-3z M3,16h13v1h-13z"/>
+          </svg>
+        </div>
+        <div class="island-tag boat-tag">發展壯大 →</div>
+      </div>
+
+      <!-- 小童軍（與首頁／貝登堡長廊同一隻角色，新增胸口五瓣小花徽章層） -->
+      <div id="scout-actor" class="scout-actor" aria-label="像素小童軍">
+        <div class="scout-shadow"></div>
+        <div class="scout-sprite">
+          <svg class="scout-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="9" y="1" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="7" y="1" width="2" height="1" fill="#76706E"/>
+            <rect x="4" y="2" width="8" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="3" width="8" height="1" fill="#7E91AB"/>
+            <rect x="7" y="3" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="1" y="4" width="14" height="1" fill="#76706E"/>
+            <rect x="4" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="11" y="5" width="1" height="2" fill="#5A5452"/>
+            <rect x="5" y="5" width="6" height="4" fill="#F2D2BC"/>
+            <rect x="4" y="7" width="8" height="1" fill="#F2D2BC"/>
+            <rect x="6" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="9" y="6" width="1" height="1" fill="#1F2D4A"/>
+            <rect x="5" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <rect x="10" y="7" width="1" height="1" fill="#E3ACA6"/>
+            <g class="arm-left">
+              <rect x="2" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="2" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <g class="arm-right">
+              <rect x="12" y="9" width="2" height="3" fill="#D5D4D2"/>
+              <rect x="12" y="12" width="2" height="1" fill="#F2D2BC"/>
+            </g>
+            <rect x="4" y="9" width="8" height="5" fill="#D5D4D2"/>
+            <rect x="4" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="10" y="12" width="2" height="1" fill="#ACA9A6"/>
+            <rect x="4" y="9" width="8" height="1" fill="#82A3D9"/>
+            <rect x="5" y="10" width="6" height="1" fill="#82A3D9"/>
+            <rect x="7" y="10" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="6" y="11" width="4" height="1" fill="#82A3D9"/>
+            <rect x="7" y="12" width="2" height="1" fill="#82A3D9"/>
+            <!-- 別在胸口的五瓣小花徽章（外層負責定位，內層播放彈跳動畫） -->
+            <g transform="translate(9.0, 10.65) scale(0.21)" aria-hidden="true">
+              <g id="scout-badge-pin" class="scout-badge-pin" style="display:none;">
+                <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+                <path id="scout-badge-shine" fill="#85B8FF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+                <path id="scout-badge-fill" fill="#2D6FE8" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+                <path id="scout-badge-dark" fill="#1A479C" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+                <path id="scout-badge-center" fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+                <path id="scout-badge-center-light" fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+              </g>
+            </g>
+            <rect x="4" y="14" width="8" height="1" fill="#76706E"/>
+            <rect x="7" y="14" width="2" height="1" fill="#DCE5F5"/>
+            <rect x="4" y="15" width="8" height="1" fill="#7E91AB"/>
+            <g class="leg-left">
+              <rect x="4" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="5" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="4" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+            <g class="leg-right">
+              <rect x="9" y="16" width="3" height="1" fill="#7E91AB"/>
+              <rect x="9" y="17" width="2" height="1" fill="#F2D2BC"/>
+              <rect x="9" y="18" width="3" height="2" fill="#1F2D4A"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 動物小隊徽章領取／更換彈窗 -->
+    <div id="patrol-modal" class="island-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="patrol-modal-title">
+      <div class="patrol-modal-card">
+        <div class="patrol-modal-head">
+          <h2 id="patrol-modal-title" class="patrol-modal-title">小隊徽章</h2>
+          <button id="patrol-modal-close" type="button" class="island-modal-close" aria-label="關閉">×</button>
+        </div>
+        <div class="patrol-modal-preview">
+          <div id="patrol-modal-animal" class="patrol-modal-animal"></div>
+          <div class="patrol-modal-badge-box">
+            <span id="patrol-modal-swatch" class="patrol-modal-swatch" aria-hidden="true"></span>
+            <span id="patrol-modal-color-label" class="patrol-modal-color-label"></span>
+          </div>
+        </div>
+        <p id="patrol-modal-desc" class="patrol-modal-desc"></p>
+        <div class="patrol-modal-actions">
+          <button id="patrol-claim-btn" type="button" class="patrol-btn patrol-btn-primary">領取徽章</button>
+          <button id="patrol-cancel-btn" type="button" class="patrol-btn patrol-btn-secondary">先不要</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卷軸彈窗（共 3 頁，僅翻頁） -->
+    <div id="scroll-modal" class="island-modal-backdrop" role="dialog" aria-modal="true" aria-label="卷軸">
+      <div class="scroll-modal-wrap">
+        <div class="scroll-roller scroll-roller-top"></div>
+        <div class="scroll-parchment">
+          <button id="scroll-modal-close" type="button" class="island-modal-close scroll-close-btn" aria-label="關閉">×</button>
+          <h3 id="scroll-page-title" class="scroll-page-title"></h3>
+          <div id="scroll-modal-text" class="scroll-modal-text"></div>
+          <div class="scroll-pager">
+            <button id="scroll-prev-btn" type="button" class="scroll-page-btn">上一頁</button>
+            <span id="scroll-page-info" class="scroll-page-info">1 / 3</span>
+            <button id="scroll-next-btn" type="button" class="scroll-page-btn">下一頁</button>
+          </div>
+        </div>
+        <div class="scroll-roller scroll-roller-bottom"></div>
+      </div>
+    </div>
+
+    <!-- 前往發展壯大頁面確認彈窗 -->
+    <div id="boat-modal" class="island-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="boat-modal-title">
+      <div class="patrol-modal-card boat-modal-card">
+        <div class="patrol-modal-head">
+          <h2 id="boat-modal-title" class="patrol-modal-title">前往發展壯大</h2>
+          <button id="boat-modal-close" type="button" class="island-modal-close" aria-label="關閉">×</button>
+        </div>
+        <p class="patrol-modal-desc">搭上小船離開白浪島，前往「發展壯大」頁面？</p>
+        <div class="patrol-modal-actions">
+          <button id="boat-go-btn" type="button" class="patrol-btn patrol-btn-primary boat-go-btn">出發前往</button>
+          <button id="boat-cancel-btn" type="button" class="patrol-btn patrol-btn-secondary">先留這裡</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap-4.4.1.js"></script>
+  <script src="js/patrol-badge.js"></script>
+  <script>
+    (function () {
+      function initIsland() {
+        var viewport = document.getElementById("island-viewport");
+        var stage = document.getElementById("island-stage");
+        var baseLayer = document.getElementById("island-base-layer");
+        var decorLayer = document.getElementById("island-decor-layer");
+        var animalsLayer = document.getElementById("island-animals");
+        var scrollEl = document.getElementById("floating-scroll");
+        var boatEl = document.getElementById("island-boat");
+        var boatModal = document.getElementById("boat-modal");
+        var boatGoBtn = document.getElementById("boat-go-btn");
+        var boatCancelBtn = document.getElementById("boat-cancel-btn");
+        var boatCloseBtn = document.getElementById("boat-modal-close");
+        var dockEl = document.getElementById("island-dock");
+        var scout = document.getElementById("scout-actor");
+        var marker = document.getElementById("click-marker");
+        var hint = document.getElementById("island-hint");
+        var toast = document.getElementById("island-toast");
+
+        // 胸口五瓣小花徽章 SVG 元素
+        var badgePin = document.getElementById("scout-badge-pin");
+        var badgeFill = document.getElementById("scout-badge-fill");
+        var badgeShine = document.getElementById("scout-badge-shine");
+        var badgeDark = document.getElementById("scout-badge-dark");
+        var badgeCenter = document.getElementById("scout-badge-center");
+        var badgeCenterLight = document.getElementById("scout-badge-center-light");
+
+        // 右上角徽章 HUD
+        var hudSwatch = document.getElementById("patrol-hud-swatch");
+        var hudText = document.getElementById("patrol-hud-text");
+
+        // 動物小隊彈窗
+        var patrolModal = document.getElementById("patrol-modal");
+        var patrolTitle = document.getElementById("patrol-modal-title");
+        var patrolAnimalBox = document.getElementById("patrol-modal-animal");
+        var patrolSwatch = document.getElementById("patrol-modal-swatch");
+        var patrolColorLabel = document.getElementById("patrol-modal-color-label");
+        var patrolDesc = document.getElementById("patrol-modal-desc");
+        var patrolClaimBtn = document.getElementById("patrol-claim-btn");
+        var patrolCancelBtn = document.getElementById("patrol-cancel-btn");
+        var patrolCloseBtn = document.getElementById("patrol-modal-close");
+
+        // 卷軸彈窗
+        var scrollModal = document.getElementById("scroll-modal");
+        var scrollCloseBtn = document.getElementById("scroll-modal-close");
+        var scrollPageTitle = document.getElementById("scroll-page-title");
+        var scrollModalText = document.getElementById("scroll-modal-text");
+        var scrollPrevBtn = document.getElementById("scroll-prev-btn");
+        var scrollNextBtn = document.getElementById("scroll-next-btn");
+        var scrollPageInfo = document.getElementById("scroll-page-info");
+
+        if (!viewport || !stage || !scout) return;
+
+        var STAGE_W = 960;
+        var STAGE_H = 540;
+        var SPEED = 220;
+        var SPRINT_MULTIPLIER = 1.75;
+        var STORAGE_KEY = "whitewave_patrol_badge";
+
+        // 可行走範圍（橢圓形，避免人物走入海中）
+        var WALK_CX = 480;
+        var WALK_CY = 305;
+        var WALK_RX = 335;
+        var WALK_RY = 136;
+
+        var DEFAULT_HINT = "方向鍵 / WASD 或點擊島嶼移動｜按住 Shift 加速｜與動物或卷軸互動";
+        var SPRINT_HINT = "⚡ 加速中（放開 Shift 恢復步行）";
+        if (hint) hint.textContent = DEFAULT_HINT;
+
+        // 五瓣小花像素 SVG 路徑（14×14）
+        var FLOWER_OUTLINE = "M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z";
+        var FLOWER_LIGHT = "M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z";
+        var FLOWER_MAIN = "M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z";
+        var FLOWER_DARK = "M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z";
+        var FLOWER_CENTER = "M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z";
+        var FLOWER_CENTER_LIGHT = "M7,6h1v1h-1z";
+
+        function buildFlowerSvg(patrol, size) {
+          var light = patrol ? patrol.light : "#E5E7EB";
+          var main = patrol ? patrol.color : "#D1D5DB";
+          var dark = patrol ? patrol.dark : "#9CA3AF";
+          var center = patrol ? patrol.center : "#E5E7EB";
+          var centerLight = patrol ? patrol.centerLight : "#F3F4F6";
+          var outline = patrol ? "#1F2D4A" : "#6B7280";
+          return (
+            '<svg viewBox="0 0 14 14" width="' + size + '" height="' + size + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+            '<path fill="' + outline + '" d="' + FLOWER_OUTLINE + '"/>' +
+            '<path fill="' + light + '" d="' + FLOWER_LIGHT + '"/>' +
+            '<path fill="' + main + '" d="' + FLOWER_MAIN + '"/>' +
+            '<path fill="' + dark + '" d="' + FLOWER_DARK + '"/>' +
+            '<path fill="' + center + '" d="' + FLOWER_CENTER + '"/>' +
+            '<path fill="' + centerLight + '" d="' + FLOWER_CENTER_LIGHT + '"/>' +
+            "</svg>"
+          );
+        }
+
+        // 卷軸 3 頁內容
+        var SCROLL_PAGES = [
+          {
+            title: "白浪島",
+            text:
+              "覆蓋了2.3平方公里的森林地，和2個空曠地區及2座湖\n" +
+              "它孤立於大陸之外，可以產生一定的生存壓力\n" +
+              "但從市鎮-普爾到此只有一段短短的遊艇路程，以利於後勤補給"
+          },
+          {
+            title: "營隊組織",
+            text:
+              "貝登堡邀請了21位不同背景的男性少年參加營隊\n" +
+              "這些少年被分成4個小隊：狼、烏鴉、公牛和鷸\n" +
+              "參與成員並沒有穿制服，但是他們戴起卡其色的領巾\n" +
+              "並且被贈與黃銅色的百合花徽章，這是童軍徽章第1次被用到\n" +
+              "他們在肩部佩帶裝飾結，以代表他們的小隊\n" +
+              "狼小隊-藍色、烏鴉小隊-紅色、公牛小隊-綠色、鷸小隊-黃色\n" +
+              "(至前方選擇小隊，可獲得對應顏色徽章)"
+          },
+          {
+            title: "流程",
+            text:
+              "每個小隊在露營時使用鐘狀帳篷\n" +
+              "營期的生活開始於早上6時\n" +
+              "隨後是運動、升旗和祈禱，早上8時進行早餐\n" +
+              "接下來是基於每日主題的運動\n" +
+              "如果認為必要的話，還會加上沐浴\n" +
+              "午餐後則是嚴格的午休（不允許講話）\n" +
+              "下午則是基於當日主題的活動\n" +
+              "下午5時，一天結束在遊戲、晚餐、營火談話和祈禱之中度過\n" +
+              "晚上9時一律強制熄燈就寢。"
+          }
+        ];
+        var currentScrollPage = 0;
+
+        // 像素樹與草叢 SVG
+        var TREE_PINE_SVG =
+          '<svg viewBox="0 0 14 17" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<path fill="#1F2D4A" d="M6,0h2v1h-2z M5,1h1v1h-1z M8,1h1v1h-1z M4,2h1v1h-1z M9,2h1v1h-1z M3,3h2v1h-2z M9,3h2v1h-2z M4,4h1v1h-1z M9,4h1v1h-1z M3,5h1v1h-1z M10,5h1v1h-1z M2,6h1v1h-1z M11,6h1v1h-1z M1,7h2v1h-2z M11,7h2v1h-2z M3,8h1v1h-1z M10,8h1v1h-1z M2,9h1v1h-1z M11,9h1v1h-1z M1,10h1v1h-1z M12,10h1v1h-1z M0,11h1v1h-1z M13,11h1v1h-1z M0,12h6v1h-6z M8,12h6v1h-6z M5,13h1v1h-1z M8,13h1v1h-1z M5,14h1v1h-1z M8,14h1v1h-1z M5,15h1v1h-1z M8,15h1v1h-1z M5,16h4v1h-4z"/>' +
+          '<path fill="#8AB870" d="M6,1h2v1h-2z M5,2h2v1h-2z M5,4h1v1h-1z M4,5h2v1h-2z M3,6h1v1h-1z M4,8h1v1h-1z M3,9h2v1h-2z M2,10h1v1h-1z"/>' +
+          '<path fill="#568549" d="M7,2h2v1h-2z M5,3h4v1h-4z M6,4h3v1h-3z M6,5h2v1h-2z M9,5h1v1h-1z M4,6h4v1h-4z M10,6h1v1h-1z M3,7h3v1h-3z M9,7h2v1h-2z M5,8h3v1h-3z M9,8h1v1h-1z M5,9h2v1h-2z M10,9h1v1h-1z M3,10h4v1h-4z M11,10h1v1h-1z M1,11h4v1h-4z M11,11h2v1h-2z"/>' +
+          '<path fill="#2E4D36" d="M8,5h1v1h-1z M8,6h2v1h-2z M6,7h3v1h-3z M8,8h1v1h-1z M7,9h3v1h-3z M7,10h4v1h-4z M5,11h6v1h-6z"/>' +
+          '<path fill="#7D5940" d="M6,12h1v1h-1z M7,13h1v1h-1z M7,14h1v1h-1z M7,15h1v1h-1z"/>' +
+          '<path fill="#593E2D" d="M7,12h1v1h-1z M6,13h1v1h-1z M6,14h1v1h-1z M6,15h1v1h-1z"/>' +
+          "</svg>";
+
+        var TREE_BROAD_SVG =
+          '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<path fill="#1F2D4A" d="M5,0h6v1h-6z M3,1h2v1h-2z M11,1h2v1h-2z M2,2h1v1h-1z M13,2h1v1h-1z M1,3h1v1h-1z M14,3h1v1h-1z M1,4h1v1h-1z M14,4h1v1h-1z M0,5h1v1h-1z M15,5h1v1h-1z M0,6h1v1h-1z M15,6h1v1h-1z M0,7h1v1h-1z M15,7h1v1h-1z M1,8h1v1h-1z M14,8h1v1h-1z M1,9h2v1h-2z M13,9h2v1h-2z M3,10h4v1h-4z M9,10h4v1h-4z M6,11h1v1h-1z M9,11h1v1h-1z M6,12h1v1h-1z M9,12h1v1h-1z M6,13h1v1h-1z M9,13h1v1h-1z M5,14h2v1h-2z M9,14h2v1h-2z M5,15h6v1h-6z"/>' +
+          '<path fill="#96C775" d="M5,1h6v1h-6z M3,2h2v1h-2z M11,2h2v1h-2z M2,3h1v1h-1z M5,3h4v1h-4z M13,3h1v1h-1z M2,4h1v1h-1z M13,4h1v1h-1z M1,5h1v1h-1z M5,5h2v1h-2z"/>' +
+          '<path fill="#679458" d="M5,2h6v1h-6z M3,3h2v1h-2z M9,3h4v1h-4z M3,4h10v1h-10z M2,5h3v1h-3z M7,5h4v1h-4z M14,5h1v1h-1z M1,6h9v1h-9z M13,6h2v1h-2z M1,7h7v1h-7z M13,7h2v1h-2z M2,8h4v1h-4z M12,8h2v1h-2z M11,9h2v1h-2z"/>' +
+          '<path fill="#3F693E" d="M11,5h3v1h-3z M10,6h3v1h-3z M8,7h5v1h-5z M6,8h6v1h-6z M3,9h8v1h-8z"/>' +
+          '<path fill="#7D5940" d="M7,10h1v1h-1z M7,11h1v1h-1z M7,12h1v1h-1z M7,13h1v1h-1z M7,14h1v1h-1z"/>' +
+          '<path fill="#593E2D" d="M8,10h1v1h-1z M8,11h1v1h-1z M8,12h1v1h-1z M8,13h1v1h-1z M8,14h1v1h-1z"/>' +
+          "</svg>";
+
+        var BUSH_SVG =
+          '<svg viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+          '<path fill="#1F2D4A" d="M3,0h6v1h-6z M2,1h1v1h-1z M9,1h1v1h-1z M1,2h1v1h-1z M10,2h1v1h-1z M0,3h1v1h-1z M11,3h1v1h-1z M0,4h1v1h-1z M11,4h1v1h-1z M0,5h1v1h-1z M11,5h1v1h-1z M1,6h2v1h-2z M9,6h2v1h-2z M3,7h6v1h-6z"/>' +
+          '<path fill="#96C775" d="M3,1h2v1h-2z M7,1h2v1h-2z M2,2h1v1h-1z M1,3h1v1h-1z M4,3h1v1h-1z"/>' +
+          '<path fill="#5E8E50" d="M5,1h2v1h-2z M3,2h7v1h-7z M2,3h2v1h-2z M5,3h4v1h-4z M10,3h1v1h-1z M1,4h7v1h-7z M10,4h1v1h-1z M1,5h1v1h-1z M10,5h1v1h-1z"/>' +
+          '<path fill="#365B38" d="M9,3h1v1h-1z M8,4h2v1h-2z M2,5h8v1h-8z M3,6h6v1h-6z"/>' +
+          "</svg>";
+
+        // 四隻動物小隊資料與對應像素 SVG（排成一列）
+        var PATROLS = [
+          {
+            key: "wolf",
+            name: "狼小隊",
+            animal: "狼",
+            colorName: "藍色",
+            color: "#2D6FE8",
+            light: "#85B8FF",
+            dark: "#1A479C",
+            center: "#FFD84D",
+            centerLight: "#FFF4A8",
+            x: 285,
+            y: 255,
+            svg:
+              '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#1F2D4A" d="M1,0h2v1h-2z M9,0h2v1h-2z M0,1h1v1h-1z M3,1h1v1h-1z M8,1h1v1h-1z M11,1h1v1h-1z M0,2h1v1h-1z M4,2h4v1h-4z M11,2h1v1h-1z M0,3h1v1h-1z M11,3h1v1h-1z M0,4h1v1h-1z M11,4h1v1h-1z M14,4h1v1h-1z M0,5h1v1h-1z M4,5h1v1h-1z M7,5h1v1h-1z M11,5h1v1h-1z M13,5h1v1h-1z M15,5h1v1h-1z M0,6h1v1h-1z M11,6h1v1h-1z M13,6h1v1h-1z M15,6h1v1h-1z M1,7h1v1h-1z M5,7h2v1h-2z M10,7h1v1h-1z M12,7h1v1h-1z M15,7h1v1h-1z M2,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M15,8h1v1h-1z M2,9h1v1h-1z M9,9h1v1h-1z M11,9h1v1h-1z M15,9h1v1h-1z M1,10h1v1h-1z M10,10h2v1h-2z M14,10h1v1h-1z M1,11h1v1h-1z M12,11h2v1h-2z M1,12h1v1h-1z M13,12h1v1h-1z M1,13h1v1h-1z M11,13h2v1h-2z M1,14h1v1h-1z M3,14h1v1h-1z M5,14h2v1h-2z M8,14h1v1h-1z M10,14h2v1h-2z M1,15h2v1h-2z M9,15h2v1h-2z"/>' +
+              '<path fill="#7B8794" d="M1,1h2v1h-2z M9,1h2v1h-2z M1,2h1v1h-1z M3,2h1v1h-1z M8,2h1v1h-1z M10,2h1v1h-1z M1,3h10v1h-10z M1,4h10v1h-10z M1,5h3v1h-3z M5,5h2v1h-2z M8,5h3v1h-3z M1,6h2v1h-2z M9,6h2v1h-2z M2,7h1v1h-1z M9,7h1v1h-1z M13,7h2v1h-2z M13,8h2v1h-2z M12,9h3v1h-3z M2,10h2v1h-2z M8,10h2v1h-2z M12,10h2v1h-2z M2,11h2v1h-2z M8,11h4v1h-4z M2,12h2v1h-2z M8,12h5v1h-5z M2,13h2v1h-2z M8,13h3v1h-3z M2,14h1v1h-1z M9,14h1v1h-1z"/>' +
+              '<path fill="#566270" d="M2,2h1v1h-1z M9,2h1v1h-1z"/>' +
+              '<path fill="#FAF8F2" d="M14,5h1v1h-1z M14,6h1v1h-1z M5,10h2v1h-2z M4,11h4v1h-4z M4,12h4v1h-4z M4,13h4v1h-4z"/>' +
+              '<path fill="#CBD2D9" d="M3,6h6v1h-6z M3,7h2v1h-2z M7,7h2v1h-2z M4,8h4v1h-4z"/>' +
+              '<path fill="#2D6FE8" d="M3,9h6v1h-6z M4,10h1v1h-1z M7,10h1v1h-1z"/>' +
+              "</svg>"
+          },
+          {
+            key: "raven",
+            name: "烏鴉小隊",
+            animal: "烏鴉",
+            colorName: "紅色",
+            color: "#D9453A",
+            light: "#F5897E",
+            dark: "#91261F",
+            center: "#FFD84D",
+            centerLight: "#FFF4A8",
+            x: 415,
+            y: 255,
+            svg:
+              '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#1F2D4A" d="M6,1h5v1h-5z M5,2h1v1h-1z M11,2h1v1h-1z M4,3h1v1h-1z M12,3h1v1h-1z M2,4h2v1h-2z M12,4h1v1h-1z M1,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M3,6h2v1h-2z M12,6h1v1h-1z M5,7h1v1h-1z M11,7h1v1h-1z M4,8h2v1h-2z M12,8h1v1h-1z M4,9h1v1h-1z M13,9h1v1h-1z M4,10h1v1h-1z M14,10h1v1h-1z M5,11h1v1h-1z M14,11h1v1h-1z M6,12h1v1h-1z M14,12h1v1h-1z M6,13h1v1h-1z M9,13h1v1h-1z M11,13h1v1h-1z M14,13h1v1h-1z M5,14h2v1h-2z M9,14h2v1h-2z M12,14h2v1h-2z"/>' +
+              '<path fill="#485263" d="M6,2h5v1h-5z M5,3h2v1h-2z M8,3h3v1h-3z M4,4h2v1h-2z M10,4h1v1h-1z M5,5h1v1h-1z M10,5h2v1h-2z M7,6h2v1h-2z M10,6h1v1h-1z M9,8h1v1h-1z M7,9h1v1h-1z M10,9h2v1h-2z M7,10h2v1h-2z M11,10h2v1h-2z M8,11h2v1h-2z"/>' +
+              '<path fill="#2B303A" d="M7,3h1v1h-1z M11,3h1v1h-1z M6,4h1v1h-1z M8,4h2v1h-2z M11,4h1v1h-1z M6,5h4v1h-4z M12,5h1v1h-1z M5,6h2v1h-2z M9,6h1v1h-1z M11,6h1v1h-1z M8,8h1v1h-1z M5,9h2v1h-2z M9,9h1v1h-1z M12,9h1v1h-1z M5,10h2v1h-2z M10,10h1v1h-1z M13,10h1v1h-1z M6,11h2v1h-2z M11,11h3v1h-3z M7,12h7v1h-7z M12,13h2v1h-2z"/>' +
+              '<path fill="#FAF8F2" d="M7,4h1v1h-1z"/>' +
+              '<path fill="#8C939E" d="M2,5h3v1h-3z M1,6h2v1h-2z"/>' +
+              '<path fill="#D9453A" d="M6,7h5v1h-5z M6,8h2v1h-2z M10,8h2v1h-2z"/>' +
+              '<path fill="#6B778D" d="M8,9h1v1h-1z M9,10h1v1h-1z M10,11h1v1h-1z"/>' +
+              "</svg>"
+          },
+          {
+            key: "bull",
+            name: "公牛小隊",
+            animal: "公牛",
+            colorName: "綠色",
+            color: "#3FA35C",
+            light: "#85D89B",
+            dark: "#266B3B",
+            center: "#FFD84D",
+            centerLight: "#FFF4A8",
+            x: 545,
+            y: 255,
+            svg:
+              '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#1F2D4A" d="M0,0h2v1h-2z M14,0h2v1h-2z M0,1h1v1h-1z M2,1h1v1h-1z M13,1h1v1h-1z M15,1h1v1h-1z M1,2h1v1h-1z M3,2h10v1h-10z M14,2h1v1h-1z M2,3h1v1h-1z M13,3h1v1h-1z M1,4h1v1h-1z M14,4h1v1h-1z M1,5h1v1h-1z M4,5h1v1h-1z M11,5h1v1h-1z M14,5h1v1h-1z M1,6h1v1h-1z M14,6h1v1h-1z M2,7h1v1h-1z M13,7h1v1h-1z M2,8h1v1h-1z M4,8h1v1h-1z M11,8h1v1h-1z M13,8h1v1h-1z M2,9h2v1h-2z M12,9h2v1h-2z M2,10h1v1h-1z M13,10h1v1h-1z M2,11h1v1h-1z M13,11h1v1h-1z M2,12h1v1h-1z M13,12h1v1h-1z M2,13h2v1h-2z M6,13h4v1h-4z M12,13h2v1h-2z M2,14h1v1h-1z M4,14h1v1h-1z M11,14h1v1h-1z M13,14h1v1h-1z M2,15h2v1h-2z M12,15h2v1h-2z"/>' +
+              '<path fill="#FAF3DC" d="M1,1h1v1h-1z M14,1h1v1h-1z M2,2h1v1h-1z M13,2h1v1h-1z M3,14h1v1h-1z M12,14h1v1h-1z"/>' +
+              '<path fill="#633B25" d="M3,3h1v1h-1z M7,3h2v1h-2z M12,3h1v1h-1z M7,11h2v1h-2z M7,12h2v1h-2z"/>' +
+              '<path fill="#8C583A" d="M4,3h3v1h-3z M9,3h3v1h-3z M2,4h12v1h-12z M2,5h2v1h-2z M5,5h6v1h-6z M12,5h2v1h-2z M2,6h12v1h-12z M3,10h2v1h-2z M11,10h2v1h-2z M3,11h4v1h-4z M9,11h4v1h-4z M3,12h4v1h-4z M9,12h4v1h-4z M4,13h1v1h-1z M11,13h1v1h-1z"/>' +
+              '<path fill="#E6A89C" d="M3,7h10v1h-10z M3,8h1v1h-1z M5,8h6v1h-6z M12,8h1v1h-1z"/>' +
+              '<path fill="#3FA35C" d="M4,9h3v1h-3z M9,9h3v1h-3z M5,10h6v1h-6z"/>' +
+              '<path fill="#E8C36A" d="M7,9h2v1h-2z"/>' +
+              "</svg>"
+          },
+          {
+            key: "curlew",
+            name: "鷸小隊",
+            animal: "鷸",
+            colorName: "黃色",
+            color: "#E6B800",
+            light: "#FFE66D",
+            dark: "#9C7B00",
+            center: "#8C5327",
+            centerLight: "#C27E43",
+            x: 675,
+            y: 255,
+            svg:
+              '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+              '<path fill="#1F2D4A" d="M5,1h4v1h-4z M4,2h1v1h-1z M9,2h1v1h-1z M3,3h1v1h-1z M6,3h1v1h-1z M11,3h1v1h-1z M3,4h1v1h-1z M9,4h1v1h-1z M12,4h1v1h-1z M4,5h1v1h-1z M10,5h1v1h-1z M13,5h1v1h-1z M4,6h1v1h-1z M12,6h1v1h-1z M14,6h1v1h-1z M3,7h1v1h-1z M10,7h1v1h-1z M13,7h2v1h-2z M2,8h1v1h-1z M10,8h1v1h-1z M1,9h1v1h-1z M11,9h1v1h-1z M1,10h2v1h-2z M11,10h1v1h-1z M2,11h2v1h-2z M10,11h2v1h-2z M4,12h1v1h-1z M8,12h1v1h-1z M4,13h1v1h-1z M8,13h1v1h-1z M3,14h2v1h-2z M8,14h2v1h-2z"/>' +
+              '<path fill="#C8A175" d="M5,2h4v1h-4z M4,3h2v1h-2z M7,3h4v1h-4z M4,4h5v1h-5z M5,5h1v1h-1z M4,7h6v1h-6z M3,8h1v1h-1z M8,8h2v1h-2z M2,9h1v1h-1z M9,9h2v1h-2z M3,10h1v1h-1z M10,10h1v1h-1z M4,11h6v1h-6z"/>' +
+              '<path fill="#594A42" d="M10,4h2v1h-2z M11,5h2v1h-2z M13,6h1v1h-1z"/>' +
+              '<path fill="#E6B800" d="M6,5h4v1h-4z M5,6h5v1h-5z"/>' +
+              '<path fill="#8F6A46" d="M4,8h1v1h-1z M6,8h2v1h-2z M3,9h2v1h-2z M6,9h3v1h-3z M4,10h2v1h-2z M8,10h2v1h-2z"/>' +
+              '<path fill="#FAF8F2" d="M5,8h1v1h-1z M5,9h1v1h-1z M6,10h2v1h-2z"/>' +
+              '<path fill="#A68C6B" d="M5,12h1v1h-1z M9,12h1v1h-1z M5,13h1v1h-1z M9,13h1v1h-1z M5,14h1v1h-1z M10,14h1v1h-1z"/>' +
+              "</svg>"
+          }
+        ];
+
+        var SCROLL_POS = { x: 480, y: 342 };
+        var DOCK_WALK = { x: 202, y: 376 };
+
+        var BOAT_POS = { x: 876, y: 324 };
+        var BOAT_WALK = { x: 800, y: 324 };
+        var BOAT_TRIGGER_DIST = 52;
+        var BOAT_RESET_DIST = 74;
+        var boatInZone = false;
+        var currentBadgeKey = null;
+        var activeModalPatrol = null;
+        var toastTimer = null;
+
+        function getPatrol(key) {
+          for (var i = 0; i < PATROLS.length; i++) {
+            if (PATROLS[i].key === key) return PATROLS[i];
+          }
+          return null;
+        }
+
+        function loadSavedBadge() {
+          try {
+            var saved = localStorage.getItem(STORAGE_KEY);
+            if (saved && getPatrol(saved)) {
+              currentBadgeKey = saved;
+            }
+          } catch (err) {
+            // 忽略本機檔案環境可能的存取限制
+          }
+        }
+
+        var WORN_KEY = "whitewave_worn_patrols";
+        var achToast = document.getElementById("ach-toast");
+        var achToastTimer = null;
+
+        function getAchievements() {
+          try {
+            var raw = localStorage.getItem("achievements");
+            var list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+          } catch (err) {
+            return [];
+          }
+        }
+
+        function showAchievementToast() {
+          if (!achToast) return;
+          achToast.classList.add("is-show");
+          if (achToastTimer) clearTimeout(achToastTimer);
+          achToastTimer = setTimeout(function () {
+            achToast.classList.remove("is-show");
+          }, 3600);
+        }
+
+        function recordWornAndCheckAchievement(key) {
+          try {
+            var raw = localStorage.getItem(WORN_KEY);
+            var worn = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(worn)) worn = [];
+            if (worn.indexOf(key) === -1) {
+              worn.push(key);
+              localStorage.setItem(WORN_KEY, JSON.stringify(worn));
+            }
+            var allKeys = ["wolf", "raven", "bull", "curlew"];
+            var hasAll = allKeys.every(function (k) { return worn.indexOf(k) !== -1; });
+            if (hasAll) {
+              var achs = getAchievements();
+              if (achs.indexOf("all_patrols") === -1) {
+                achs.push("all_patrols");
+                localStorage.setItem("achievements", JSON.stringify(achs));
+                showAchievementToast();
+              }
+            }
+          } catch (err) {
+            // 忽略
+          }
+        }
+
+        function saveBadge(key) {
+          try {
+            localStorage.setItem(STORAGE_KEY, key);
+          } catch (err) {
+            // 忽略
+          }
+          recordWornAndCheckAchievement(key);
+        }
+
+        // 1. 產生階梯像素風荒島地形（淺水浪花、白沫、濕沙、乾沙與草地）
+        function buildIslandBase() {
+          if (!baseLayer) return;
+          var W = 120, H = 68, cx = 60, cy = 36.5;
+          var grid = [];
+
+          function wobble(ang) {
+            return (
+              0.032 * Math.sin(ang * 3 + 0.4) +
+              0.020 * Math.cos(ang * 5 - 0.8) +
+              0.012 * Math.sin(ang * 7 + 1.2)
+            );
+          }
+
+          for (var y = 0; y < H; y++) {
+            var row = [];
+            for (var x = 0; x < W; x++) {
+              var dx = x + 0.5 - cx;
+              var dy = y + 0.5 - cy;
+              var w = wobble(Math.atan2(dy, dx));
+              var dShallow = Math.hypot(dx / 52.0, dy / 25.0) + w * 0.9;
+              var dFoam    = Math.hypot(dx / 49.0, dy / 23.0) + w * 0.95;
+              var dSandDk  = Math.hypot(dx / 47.0, dy / 21.6) + w;
+              var dSand    = Math.hypot(dx / 45.8, dy / 20.6) + w;
+              var dGrassE  = Math.hypot(dx / 42.0, dy / 18.2) + w * 0.85;
+              var dGrass   = Math.hypot(dx / 40.5, dy / 17.0) + w * 0.85;
+              var dMeadow  = Math.hypot(dx / 30.0, dy / 11.8) + w * 0.7;
+
+              if (dMeadow <= 1.0) row.push("M");
+              else if (dGrass <= 1.0) row.push("G");
+              else if (dGrassE <= 1.0) row.push("E");
+              else if (dSand <= 1.0) row.push("S");
+              else if (dSandDk <= 1.0) row.push("D");
+              else if (dFoam <= 1.0) row.push("F");
+              else if (dShallow <= 1.0) row.push("T");
+              else row.push(".");
+            }
+            grid.push(row);
+          }
+
+          for (var yy = H - 1; yy > 0; yy--) {
+            for (var xx = 0; xx < W; xx++) {
+              if (grid[yy][xx] === "S" && (grid[yy - 1][xx] === "G" || grid[yy - 1][xx] === "E" || grid[yy - 1][xx] === "M")) {
+                grid[yy][xx] = "E";
+              }
+            }
+          }
+
+          var colors = {
+            T: "#56A5CC",
+            F: "#CFEBF5",
+            D: "#C9A86C",
+            S: "#EBD4A2",
+            E: "#4C7A42",
+            G: "#679458",
+            M: "#7FA964"
+          };
+          var buckets = { T: [], F: [], D: [], S: [], E: [], G: [], M: [] };
+
+          for (var ry = 0; ry < H; ry++) {
+            var rx = 0;
+            while (rx < W) {
+              var ch = grid[ry][rx];
+              if (ch === ".") {
+                rx++;
+                continue;
+              }
+              var rx2 = rx + 1;
+              while (rx2 < W && grid[ry][rx2] === ch) rx2++;
+              buckets[ch].push("M" + rx + "," + ry + "h" + (rx2 - rx) + "v1h-" + (rx2 - rx) + "z");
+              rx = rx2;
+            }
+          }
+
+          baseLayer.innerHTML =
+            '<svg class="island-base-svg" viewBox="0 0 120 68" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+            '<g class="island-surf-ring">' +
+            '<path fill="' + colors.T + '" d="' + buckets.T.join(" ") + '"/>' +
+            '<path fill="' + colors.F + '" d="' + buckets.F.join(" ") + '"/>' +
+            "</g>" +
+            '<path fill="' + colors.D + '" d="' + buckets.D.join(" ") + '"/>' +
+            '<path fill="' + colors.S + '" d="' + buckets.S.join(" ") + '"/>' +
+            '<path fill="' + colors.E + '" d="' + buckets.E.join(" ") + '"/>' +
+            '<path fill="' + colors.G + '" d="' + buckets.G.join(" ") + '"/>' +
+            '<path fill="' + colors.M + '" d="' + buckets.M.join(" ") + '"/>' +
+            "</svg>";
+        }
+
+        // 2. 放置島上樹木、草叢、小草與沙灘貝殼裝飾
+        function buildDecorations() {
+          if (!decorLayer) return;
+          decorLayer.innerHTML = "";
+
+          var trees = [
+            { type: "pine",  x: 195, y: 232, w: 66, h: 80 },
+            { type: "broad", x: 272, y: 198, w: 74, h: 74 },
+            { type: "broad", x: 480, y: 174, w: 78, h: 78 },
+            { type: "pine",  x: 688, y: 198, w: 68, h: 82 },
+            { type: "broad", x: 762, y: 240, w: 72, h: 72 }
+          ];
+
+          trees.forEach(function (t) {
+            var el = document.createElement("div");
+            el.className = "island-tree";
+            el.style.left = t.x + "px";
+            el.style.top = t.y + "px";
+            el.style.width = t.w + "px";
+            el.style.height = t.h + "px";
+            el.style.zIndex = Math.round(t.y);
+            el.innerHTML =
+              '<div class="decor-shadow"></div>' +
+              (t.type === "pine" ? TREE_PINE_SVG : TREE_BROAD_SVG);
+            decorLayer.appendChild(el);
+          });
+
+          var bushes = [
+            { x: 172, y: 294, s: 1.0 },
+            { x: 224, y: 266, s: 0.9 },
+            { x: 348, y: 192, s: 0.92 },
+            { x: 612, y: 192, s: 0.95 },
+            { x: 738, y: 296, s: 1.05 },
+            { x: 764, y: 346, s: 0.9 },
+            { x: 690, y: 398, s: 1.0 },
+            { x: 318, y: 408, s: 0.96 }
+          ];
+
+          bushes.forEach(function (b) {
+            var el = document.createElement("div");
+            el.className = "island-bush";
+            el.style.left = b.x + "px";
+            el.style.top = b.y + "px";
+            el.style.width = Math.round(44 * b.s) + "px";
+            el.style.height = Math.round(29 * b.s) + "px";
+            el.style.zIndex = Math.round(b.y);
+            el.innerHTML = '<div class="decor-shadow"></div>' + BUSH_SVG;
+            decorLayer.appendChild(el);
+          });
+
+          // 草地小草叢點綴
+          [
+            [242, 318], [352, 326], [392, 386], [568, 388],
+            [612, 328], [712, 356], [480, 412], [292, 366]
+          ].forEach(function (pt) {
+            var tuft = document.createElement("div");
+            tuft.className = "island-tuft";
+            tuft.style.left = pt[0] + "px";
+            tuft.style.top = pt[1] + "px";
+            decorLayer.appendChild(tuft);
+          });
+
+          // 沙灘貝殼／小石子點綴
+          [
+            [176, 336], [248, 422], [588, 444], [776, 312], [750, 382]
+          ].forEach(function (pt) {
+            var shell = document.createElement("div");
+            shell.className = "island-shell";
+            shell.style.left = pt[0] + "px";
+            shell.style.top = pt[1] + "px";
+            decorLayer.appendChild(shell);
+          });
+        }
+
+        // 3. 建立排成一列的四隻互動動物
+        function buildAnimals() {
+          if (!animalsLayer) return;
+          animalsLayer.innerHTML = "";
+
+          PATROLS.forEach(function (p, idx) {
+            var el = document.createElement("div");
+            el.className = "island-animal";
+            el.dataset.patrolKey = p.key;
+            el.style.left = p.x + "px";
+            el.style.top = p.y + "px";
+            el.style.zIndex = Math.round(p.y);
+            el.style.setProperty("--patrol-color", p.color);
+            el.style.setProperty("--bob-delay", (idx * 0.28) + "s");
+            el.setAttribute("role", "button");
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("aria-label", p.name + "（" + p.colorName + "徽章）");
+
+            el.innerHTML =
+              '<div class="animal-shadow"></div>' +
+              '<div class="animal-sprite">' + p.svg + "</div>" +
+              '<div class="island-tag animal-tag">' +
+              '<span class="tag-dot">' + buildFlowerSvg(p, 13) + "</span>" +
+              "<span>" + p.animal + "</span>" +
+              '<span class="equipped-mark">✓</span>' +
+              "</div>";
+
+            el.addEventListener("click", function (e) {
+              e.stopPropagation();
+              walkTo(p.x, p.y + 44, function () {
+                openPatrolModal(p.key);
+              }, false);
+            });
+
+            animalsLayer.appendChild(el);
+          });
+        }
+
+        // 4. 更新角色胸口徽章、HUD 與動物標記
+        function applyBadge(patrolKey, showFeedback) {
+          var p = getPatrol(patrolKey);
+          var prevKey = currentBadgeKey;
+
+          if (!p) {
+            if (badgePin) badgePin.style.display = "none";
+            if (hudSwatch) {
+              hudSwatch.classList.add("is-empty");
+              hudSwatch.innerHTML = buildFlowerSvg(null, 16);
+            }
+            if (hudText) hudText.textContent = "目前徽章：尚未領取";
+            document.querySelectorAll(".island-animal").forEach(function (el) {
+              el.classList.remove("is-equipped");
+            });
+            return;
+          }
+
+          currentBadgeKey = p.key;
+          saveBadge(p.key);
+
+          if (badgePin && badgeFill && badgeShine && badgeDark) {
+            badgePin.style.display = "block";
+            badgeFill.setAttribute("fill", p.color);
+            badgeShine.setAttribute("fill", p.light);
+            badgeDark.setAttribute("fill", p.dark);
+            if (badgeCenter) badgeCenter.setAttribute("fill", p.center);
+            if (badgeCenterLight) badgeCenterLight.setAttribute("fill", p.centerLight);
+            if (showFeedback) {
+              badgePin.classList.remove("is-badge-pop");
+              void badgePin.offsetWidth; // 強制重啟動畫
+              badgePin.classList.add("is-badge-pop");
+            }
+          }
+
+          if (hudSwatch) {
+            hudSwatch.classList.remove("is-empty");
+            hudSwatch.innerHTML = buildFlowerSvg(p, 16);
+          }
+          if (hudText) {
+            hudText.textContent = "目前徽章：" + p.name + "（" + p.colorName + "）";
+          }
+
+          document.querySelectorAll(".island-animal").forEach(function (el) {
+            el.classList.toggle("is-equipped", el.dataset.patrolKey === p.key);
+          });
+
+          if (showFeedback) {
+            var msg = prevKey && prevKey !== p.key
+              ? "已更換為【" + p.name + "】" + p.colorName + "徽章！"
+              : "已別上【" + p.name + "】" + p.colorName + "徽章！";
+            showToast(msg, p.color);
+          }
+        }
+
+        function showToast(text, accentColor) {
+          if (!toast) return;
+          toast.textContent = text;
+          toast.style.borderColor = accentColor || "#1F2D4A";
+          toast.classList.add("visible");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.remove("visible");
+          }, 2400);
+        }
+
+        // 5. 動物互動彈窗與卷軸彈窗（翻頁）
+        function openPatrolModal(patrolKey) {
+          var p = getPatrol(patrolKey);
+          if (!p || !patrolModal) return;
+          activeModalPatrol = p;
+
+          patrolTitle.textContent = p.name;
+          patrolAnimalBox.innerHTML = p.svg;
+          patrolSwatch.innerHTML = buildFlowerSvg(p, 42);
+          patrolColorLabel.textContent = p.colorName + "小隊徽章";
+
+          if (currentBadgeKey === p.key) {
+            patrolDesc.textContent = "你目前已經別著【" + p.name + "】的" + p.colorName + "徽章囉！若想更換，可以再去找其他動物互動。";
+            patrolClaimBtn.textContent = "已別在身上";
+            patrolClaimBtn.disabled = true;
+            patrolClaimBtn.style.background = "#9CA3AF";
+          } else if (currentBadgeKey) {
+            var cur = getPatrol(currentBadgeKey);
+            patrolDesc.textContent = "你目前佩戴的是【" + cur.name + "】" + cur.colorName + "徽章，要更換成【" + p.name + "】的" + p.colorName + "徽章嗎？";
+            patrolClaimBtn.textContent = "更換為" + p.colorName + "徽章";
+            patrolClaimBtn.disabled = false;
+            patrolClaimBtn.style.background = p.color;
+          } else {
+            patrolDesc.textContent = "想要領取代表【" + p.name + "】的" + p.colorName + "徽章，別在你的制服上嗎？";
+            patrolClaimBtn.textContent = "領取" + p.colorName + "徽章";
+            patrolClaimBtn.disabled = false;
+            patrolClaimBtn.style.background = p.color;
+          }
+
+          patrolModal.classList.add("visible");
+        }
+
+        function closePatrolModal() {
+          if (patrolModal) patrolModal.classList.remove("visible");
+          activeModalPatrol = null;
+        }
+
+        function renderScrollPage() {
+          var page = SCROLL_PAGES[currentScrollPage];
+          if (!page) return;
+          if (scrollPageTitle) scrollPageTitle.textContent = page.title;
+          if (scrollModalText) scrollModalText.textContent = page.text;
+          if (scrollPageInfo) scrollPageInfo.textContent = (currentScrollPage + 1) + " / " + SCROLL_PAGES.length;
+          if (scrollPrevBtn) scrollPrevBtn.disabled = currentScrollPage === 0;
+          if (scrollNextBtn) scrollNextBtn.disabled = currentScrollPage === SCROLL_PAGES.length - 1;
+        }
+
+        function openScrollModal() {
+          currentScrollPage = 0;
+          renderScrollPage();
+          if (scrollModal) scrollModal.classList.add("visible");
+        }
+
+        function closeScrollModal() {
+          if (scrollModal) scrollModal.classList.remove("visible");
+        }
+
+        function openBoatModal() {
+          if (!boatModal) return;
+          boatInZone = true;
+          keys.up = false;
+          keys.down = false;
+          keys.left = false;
+          keys.right = false;
+          keys.shift = false;
+          scout.classList.remove("is-walking");
+          updateSprintUI(false);
+          if (!boatModal.classList.contains("visible")) {
+            boatModal.classList.add("visible");
+          }
+        }
+
+        function closeBoatModal() {
+          if (boatModal) boatModal.classList.remove("visible");
+        }
+
+        function isAnyModalOpen() {
+          return Boolean(
+            (patrolModal && patrolModal.classList.contains("visible")) ||
+            (scrollModal && scrollModal.classList.contains("visible")) ||
+            (boatModal && boatModal.classList.contains("visible"))
+          );
+        }
+
+        if (boatGoBtn) {
+          boatGoBtn.addEventListener("click", function () {
+            window.location.href = "strong.html";
+          });
+        }
+        if (boatCancelBtn) boatCancelBtn.addEventListener("click", closeBoatModal);
+        if (boatCloseBtn) boatCloseBtn.addEventListener("click", closeBoatModal);
+        if (boatModal) {
+          boatModal.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (e.target === boatModal) closeBoatModal();
+          });
+        }
+
+        if (boatEl) {
+          boatEl.style.left = BOAT_POS.x + "px";
+          boatEl.style.top = BOAT_POS.y + "px";
+          boatEl.style.zIndex = Math.round(BOAT_POS.y);
+          boatEl.addEventListener("click", function (e) {
+            e.stopPropagation();
+            walkTo(BOAT_WALK.x, BOAT_WALK.y, function () {
+              openBoatModal();
+            }, false);
+          });
+        }
+
+        if (patrolClaimBtn) {
+          patrolClaimBtn.addEventListener("click", function () {
+            if (!activeModalPatrol || currentBadgeKey === activeModalPatrol.key) {
+              closePatrolModal();
+              return;
+            }
+            var chosenKey = activeModalPatrol.key;
+            closePatrolModal();
+            applyBadge(chosenKey, true);
+          });
+        }
+        if (patrolCancelBtn) patrolCancelBtn.addEventListener("click", closePatrolModal);
+        if (patrolCloseBtn) patrolCloseBtn.addEventListener("click", closePatrolModal);
+        if (patrolModal) {
+          patrolModal.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (e.target === patrolModal) closePatrolModal();
+          });
+        }
+
+        if (scrollPrevBtn) {
+          scrollPrevBtn.addEventListener("click", function () {
+            if (currentScrollPage > 0) {
+              currentScrollPage--;
+              renderScrollPage();
+            }
+          });
+        }
+        if (scrollNextBtn) {
+          scrollNextBtn.addEventListener("click", function () {
+            if (currentScrollPage < SCROLL_PAGES.length - 1) {
+              currentScrollPage++;
+              renderScrollPage();
+            }
+          });
+        }
+        if (scrollCloseBtn) scrollCloseBtn.addEventListener("click", closeScrollModal);
+        if (scrollModal) {
+          scrollModal.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (e.target === scrollModal) closeScrollModal();
+          });
+        }
+
+        if (scrollEl) {
+          scrollEl.style.left = SCROLL_POS.x + "px";
+          scrollEl.style.top = SCROLL_POS.y + "px";
+          scrollEl.style.zIndex = Math.round(SCROLL_POS.y);
+          scrollEl.addEventListener("click", function (e) {
+            e.stopPropagation();
+            walkTo(SCROLL_POS.x, SCROLL_POS.y + 42, function () {
+              openScrollModal();
+            }, false);
+          });
+        }
+
+        if (dockEl) {
+          dockEl.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            walkTo(DOCK_WALK.x, DOCK_WALK.y, function () {
+              window.location.href = "Baden-Powell.html";
+            }, false);
+          });
+        }
+
+        // 6. 舞台等比例縮放（小螢幕不裁切，四周仍保持海水）
+        var stageScale = 1;
+        function updateStageScale() {
+          var vw = viewport.clientWidth || window.innerWidth;
+          var vh = viewport.clientHeight || 560;
+          stageScale = Math.min(1, (vw - 24) / STAGE_W, (vh - 24) / STAGE_H);
+          stageScale = Math.max(0.35, stageScale);
+          stage.style.transform = "translate(-50%, -50%) scale(" + stageScale + ")";
+        }
+
+        // 7. 角色移動與島嶼橢圓邊界限制
+        var currentX = 225;
+        var currentY = 372;
+        var targetX = currentX;
+        var targetY = currentY;
+        var moving = false;
+        var lastTime = 0;
+        var rafId = null;
+        var pendingAction = null;
+        var keys = { up: false, down: false, left: false, right: false, shift: false };
+
+        function clampToIsland(x, y) {
+          var dx = x - WALK_CX;
+          var dy = y - WALK_CY;
+          var norm = Math.hypot(dx / WALK_RX, dy / WALK_RY);
+          if (norm <= 1) return { x: x, y: y };
+          return {
+            x: WALK_CX + dx / norm,
+            y: WALK_CY + dy / norm
+          };
+        }
+
+        function updateProximityHighlight() {
+          var bestType = null;
+          var bestKey = null;
+          var bestDist = Infinity;
+
+          PATROLS.forEach(function (p) {
+            var d = Math.hypot(currentX - p.x, currentY - (p.y + 34));
+            if (d < bestDist && d <= 68) {
+              bestDist = d;
+              bestType = "animal";
+              bestKey = p.key;
+            }
+          });
+
+          var dScroll = Math.hypot(currentX - SCROLL_POS.x, currentY - (SCROLL_POS.y + 32));
+          if (dScroll < bestDist && dScroll <= 64) {
+            bestDist = dScroll;
+            bestType = "scroll";
+            bestKey = null;
+          }
+
+          var dBoat = Math.hypot(currentX - BOAT_WALK.x, currentY - BOAT_WALK.y);
+          if (dBoat < bestDist && dBoat <= BOAT_TRIGGER_DIST) {
+            bestDist = dBoat;
+            bestType = "boat";
+            bestKey = null;
+          }
+
+          document.querySelectorAll(".island-animal").forEach(function (el) {
+            el.classList.toggle("is-active", bestType === "animal" && el.dataset.patrolKey === bestKey);
+          });
+          if (scrollEl) {
+            scrollEl.classList.toggle("is-active", bestType === "scroll");
+          }
+          if (boatEl) {
+            boatEl.classList.toggle("is-active", bestType === "boat");
+          }
+
+          // 靠近右側小船時自動跳出前往發展壯大頁面確認框（避免重複連跳）
+          if (dBoat >= BOAT_RESET_DIST) {
+            boatInZone = false;
+          } else if (dBoat <= BOAT_TRIGGER_DIST && !boatInZone && !isAnyModalOpen() && !moving) {
+            openBoatModal();
+          }
+        }
+
+        function updateSprintUI(isMovingNow) {
+          var sprinting = isMovingNow && keys.shift;
+          scout.classList.toggle("is-running", sprinting);
+          if (hint) {
+            hint.textContent = sprinting ? SPRINT_HINT : DEFAULT_HINT;
+            hint.classList.toggle("is-sprinting", sprinting);
+          }
+        }
+
+        function render() {
+          scout.style.left = Math.round(currentX) + "px";
+          scout.style.top = Math.round(currentY) + "px";
+          scout.style.zIndex = Math.round(currentY);
+          updateProximityHighlight();
+        }
+
+        function ensureLoop() {
+          if (rafId !== null) return;
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+          var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+          lastTime = now;
+          var activeSpeed = keys.shift ? SPEED * SPRINT_MULTIPLIER : SPEED;
+
+          var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+
+          if (kx !== 0 || ky !== 0) {
+            if (moving) {
+              moving = false;
+              pendingAction = null;
+              if (marker) marker.classList.remove("visible");
+            }
+            var len = Math.hypot(kx, ky);
+            var nextPos = clampToIsland(
+              currentX + (kx / len) * activeSpeed * dt,
+              currentY + (ky / len) * activeSpeed * dt
+            );
+            currentX = nextPos.x;
+            currentY = nextPos.y;
+
+            if (kx < 0) scout.classList.add("face-left");
+            else if (kx > 0) scout.classList.remove("face-left");
+
+            scout.classList.add("is-walking");
+            updateSprintUI(true);
+            render();
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          if (moving) {
+            var dx = targetX - currentX;
+            var dy = targetY - currentY;
+            var dist = Math.hypot(dx, dy);
+            var maxMove = activeSpeed * dt;
+
+            if (dist <= maxMove) {
+              currentX = targetX;
+              currentY = targetY;
+              moving = false;
+              scout.classList.remove("is-walking");
+              updateSprintUI(false);
+              if (marker) marker.classList.remove("visible");
+              render();
+              if (typeof pendingAction === "function") {
+                var act = pendingAction;
+                pendingAction = null;
+                act();
+              }
+              rafId = null;
+              return;
+            }
+
+            var step = clampToIsland(
+              currentX + (dx / dist) * maxMove,
+              currentY + (dy / dist) * maxMove
+            );
+            currentX = step.x;
+            currentY = step.y;
+            scout.classList.add("is-walking");
+            updateSprintUI(true);
+            render();
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          scout.classList.remove("is-walking");
+          updateSprintUI(false);
+          rafId = null;
+        }
+
+        function walkTo(rawX, rawY, onArrive, showMarker) {
+          var clamped = clampToIsland(rawX, rawY);
+          targetX = clamped.x;
+          targetY = clamped.y;
+          pendingAction = onArrive || null;
+
+          if (targetX < currentX - 2) scout.classList.add("face-left");
+          else if (targetX > currentX + 2) scout.classList.remove("face-left");
+
+          if (Math.hypot(targetX - currentX, targetY - currentY) <= 8) {
+            moving = false;
+            scout.classList.remove("is-walking");
+            updateSprintUI(false);
+            if (marker) marker.classList.remove("visible");
+            if (typeof pendingAction === "function") {
+              var act = pendingAction;
+              pendingAction = null;
+              act();
+            }
+            return;
+          }
+
+          if (marker && showMarker) {
+            marker.style.left = Math.round(targetX) + "px";
+            marker.style.top = Math.round(targetY) + "px";
+            marker.classList.add("visible");
+          } else if (marker) {
+            marker.classList.remove("visible");
+          }
+
+          moving = true;
+          scout.classList.add("is-walking");
+          ensureLoop();
+        }
+
+        function interactNearest() {
+          var bestType = null;
+          var bestKey = null;
+          var bestDist = Infinity;
+
+          PATROLS.forEach(function (p) {
+            var d = Math.hypot(currentX - p.x, currentY - (p.y + 34));
+            if (d < bestDist && d <= 82) {
+              bestDist = d;
+              bestType = "animal";
+              bestKey = p.key;
+            }
+          });
+
+          var dScroll = Math.hypot(currentX - SCROLL_POS.x, currentY - (SCROLL_POS.y + 32));
+          if (dScroll < bestDist && dScroll <= 76) {
+            bestDist = dScroll;
+            bestType = "scroll";
+            bestKey = null;
+          }
+
+          var dBoat = Math.hypot(currentX - BOAT_WALK.x, currentY - BOAT_WALK.y);
+          if (dBoat < bestDist && dBoat <= BOAT_RESET_DIST) {
+            bestDist = dBoat;
+            bestType = "boat";
+            bestKey = null;
+          }
+
+          var dDock = Math.hypot(currentX - DOCK_WALK.x, currentY - DOCK_WALK.y);
+          if (dDock < bestDist && dDock <= 56) {
+            window.location.href = "Baden-Powell.html";
+            return;
+          }
+
+          if (bestType === "animal" && bestKey) openPatrolModal(bestKey);
+          else if (bestType === "scroll") openScrollModal();
+          else if (bestType === "boat") openBoatModal();
+        }
+
+        function getDirectionKey(e) {
+          var k = e.key ? e.key.toLowerCase() : "";
+          if (k === "arrowup" || k === "up" || k === "w") return "up";
+          if (k === "arrowdown" || k === "down" || k === "s") return "down";
+          if (k === "arrowleft" || k === "left" || k === "a") return "left";
+          if (k === "arrowright" || k === "right" || k === "d") return "right";
+          return null;
+        }
+
+        function isInUI(target) {
+          if (!target || !target.closest) return false;
+          return Boolean(target.closest("input, textarea, select, [contenteditable='true'], #site-navbar"));
+        }
+
+        window.addEventListener("keydown", function (e) {
+          keys.shift = Boolean(e.shiftKey || e.key === "Shift");
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (isInUI(e.target)) return;
+
+          if (e.key === "Escape") {
+            closePatrolModal();
+            closeScrollModal();
+            closeBoatModal();
+            return;
+          }
+          var dir = getDirectionKey(e);
+          if (dir) {
+            e.preventDefault();
+            keys[dir] = true;
+            ensureLoop();
+            return;
+          }
+          if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") {
+            if (e.repeat) return;
+            if (e.target && e.target.closest && e.target.closest("a, button")) return;
+            e.preventDefault();
+            interactNearest();
+          }
+        });
+
+        window.addEventListener("keyup", function (e) {
+          if (e.key === "Shift") keys.shift = false;
+          else keys.shift = Boolean(e.shiftKey);
+          var dir = getDirectionKey(e);
+          if (dir) keys[dir] = false;
+          if (!keys.shift) updateSprintUI(moving || keys.up || keys.down || keys.left || keys.right);
+        });
+
+        window.addEventListener("blur", function () {
+          keys.up = false;
+          keys.down = false;
+          keys.left = false;
+          keys.right = false;
+          keys.shift = false;
+          updateSprintUI(false);
+        });
+
+        viewport.addEventListener("click", function (e) {
+          if (isAnyModalOpen()) return;
+          var rect = stage.getBoundingClientRect();
+          var sx = (e.clientX - rect.left) / stageScale;
+          var sy = (e.clientY - rect.top) / stageScale;
+          walkTo(sx, sy, null, true);
+        });
+
+        window.addEventListener("resize", updateStageScale);
+
+        // 初始化
+        buildIslandBase();
+        buildDecorations();
+        buildAnimals();
+        loadSavedBadge();
+        applyBadge(currentBadgeKey, false);
+        renderScrollPage();
+        updateStageScale();
+        render();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initIsland);
+      } else {
+        initIsland();
+      }
+    })();
+  </script>
+  <script>
+    // 將白浪島領取的徽章同步寫入 PatrolBadge（localStorage）
+    // 讓 baby / kid / normal 等所有頁面都能一致顯示目前小隊與顏色
+    (function () {
+      var claimBtn = document.getElementById("patrol-claim-btn");
+      if (!claimBtn) return;
+
+      function detectColorKey() {
+        var fillEl = document.getElementById("scout-badge-fill");
+        var fill = fillEl ? (fillEl.getAttribute("fill") || "").toUpperCase() : "";
+        var colorMap = {
+          "#D9453A": "red",
+          "#E6B800": "yellow",
+          "#2D6FE8": "blue",
+          "#389E56": "green"
+        };
+        if (colorMap[fill]) return colorMap[fill];
+
+        var textEl = document.getElementById("patrol-hud-text");
+        var labelEl = document.getElementById("patrol-modal-color-label");
+        var txt = ((textEl && textEl.textContent) || "") + " " + ((labelEl && labelEl.textContent) || "");
+        if (txt.indexOf("紅") !== -1) return "red";
+        if (txt.indexOf("黃") !== -1) return "yellow";
+        if (txt.indexOf("藍") !== -1) return "blue";
+        if (txt.indexOf("綠") !== -1) return "green";
+        return null;
+      }
+
+      claimBtn.addEventListener("click", function () {
+        // 等上方白浪島邏輯更新完畫面上的徽章顏色後再寫入 PatrolBadge
+        setTimeout(function () {
+          var key = detectColorKey();
+          if (key && window.PatrolBadge) {
+            window.PatrolBadge.set(key);
+          }
+        }, 60);
+      });
+    })();
+  </script>
+	<div id="ach-toast" class="ach-toast" role="status" aria-live="polite">
+    <div class="ach-toast-icon" aria-hidden="true">
+      <svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <path fill="#1F2D4A" d="M5,0h4v1h-4z M4,1h1v1h-1z M9,1h1v1h-1z M3,2h1v1h-1z M10,2h1v1h-1z M1,3h3v1h-3z M10,3h3v1h-3z M0,4h1v1h-1z M3,4h2v1h-2z M9,4h2v1h-2z M13,4h1v1h-1z M0,5h1v1h-1z M5,5h1v1h-1z M8,5h1v1h-1z M13,5h1v1h-1z M0,6h1v1h-1z M13,6h1v1h-1z M0,7h1v1h-1z M13,7h1v1h-1z M1,8h1v1h-1z M4,8h2v1h-2z M8,8h2v1h-2z M12,8h1v1h-1z M2,9h1v1h-1z M6,9h2v1h-2z M11,9h1v1h-1z M2,10h1v1h-1z M7,10h1v1h-1z M12,10h1v1h-1z M2,11h1v1h-1z M7,11h1v1h-1z M12,11h1v1h-1z M3,12h1v1h-1z M6,12h1v1h-1z M8,12h1v1h-1z M11,12h1v1h-1z M4,13h2v1h-2z M9,13h2v1h-2z"/>
+        <path fill="#FFFFFF" d="M5,1h2v1h-2z M4,2h2v1h-2z M4,3h2v1h-2z M1,4h2v1h-2z M5,4h1v1h-1z M1,5h2v1h-2z M1,6h1v1h-1z M3,9h1v1h-1z M3,10h1v1h-1z"/>
+        <path fill="#EEF2F7" d="M7,1h2v1h-2z M6,2h3v1h-3z M6,3h3v1h-3z M6,4h2v1h-2z M11,4h2v1h-2z M3,5h2v1h-2z M9,5h3v1h-3z M2,6h3v1h-3z M9,6h3v1h-3z M1,7h4v1h-4z M9,7h2v1h-2z M2,8h2v1h-2z M4,9h2v1h-2z M8,9h2v1h-2z M4,10h3v1h-3z M8,10h2v1h-2z M3,11h2v1h-2z M8,11h1v1h-1z"/>
+        <path fill="#C5D0DF" d="M9,2h1v1h-1z M9,3h1v1h-1z M8,4h1v1h-1z M12,5h1v1h-1z M12,6h1v1h-1z M11,7h2v1h-2z M10,8h2v1h-2z M10,9h1v1h-1z M10,10h2v1h-2z M5,11h2v1h-2z M9,11h3v1h-3z M4,12h2v1h-2z M9,12h2v1h-2z"/>
+        <path fill="#FFD84D" d="M6,5h2v1h-2z M5,6h2v1h-2z M8,6h1v1h-1z M5,7h4v1h-4z M6,8h2v1h-2z"/>
+        <path fill="#FFF4A8" d="M7,6h1v1h-1z"/>
+      </svg>
+    </div>
+    <div class="ach-toast-text">
+      <span class="ach-toast-label">獲得成就</span>
+      <span class="ach-toast-name">我全都要</span>
+    </div>
+  </div>
+</body>
+</html>
