@@ -1518,6 +1518,18 @@
       }, currentHideDelay);
     }
 
+    function blurActiveSlider() {
+      var active = document.activeElement;
+      if (
+        active &&
+        active.tagName === "INPUT" &&
+        active.type === "range" &&
+        typeof active.blur === "function"
+      ) {
+        active.blur();
+      }
+    }
+
     function bindToastEventsOnce() {
       if (!toastEl || toastEl.dataset.volBound === "1") return;
       toastEl.dataset.volBound = "1";
@@ -1552,7 +1564,10 @@
           }
           changed = true;
         }
-        if (changed) scheduleToastHide(currentHideDelay);
+        if (changed) {
+          blurActiveSlider();
+          scheduleToastHide(currentHideDelay);
+        }
       }
       window.addEventListener("pointerup", endDrag);
       window.addEventListener("pointercancel", endDrag);
@@ -1637,6 +1652,7 @@
           var targetSec = Number(seekSlider.value);
           pendingSeekTime = null;
           seekTo(targetSec);
+          seekSlider.blur();
         });
 
         var seekDurEl = document.createElement("span");
@@ -1662,6 +1678,7 @@
           } else {
             applyVolume(lastNonZeroVolume > 0 ? lastNonZeroVolume : DEFAULT_VOLUME);
           }
+          muteBtn.blur();
           scheduleToastHide(currentHideDelay);
         });
 
@@ -1680,6 +1697,7 @@
 
         volSlider.addEventListener("change", function () {
           applyVolume(volSlider.value);
+          volSlider.blur();
         });
 
         var percentEl = document.createElement("span");
@@ -1693,6 +1711,7 @@
           e.stopPropagation();
           isLyricsOpen = !isLyricsOpen;
           syncLyricsPanelUI(currentSong);
+          lyricsBtn.blur();
           scheduleToastHide(currentHideDelay);
         });
 
@@ -2008,14 +2027,6 @@
         el.classList.toggle("is-nearby", isNear);
         el.style.zIndex = isNear ? 1200 : Math.round(song.y);
       });
-		activeDeviceId = bestId;
-      SONGS.forEach(function (song) {
-        var el = deviceEls[song.id];
-        if (!el) return;
-        var isNear = song.id === bestId;
-        el.classList.toggle("is-nearby", isNear);
-        el.style.zIndex = isNear ? 1200 : Math.round(song.y);
-      });
 
       // 遠離正在播放的播放器時，自動關閉音樂
       if (playingSongId) {
@@ -2137,18 +2148,25 @@
       return null;
     }
 
+    function isTextInputEl(el) {
+      if (!el || !el.closest) return false;
+      var formEl = el.closest("input, textarea, select");
+      if (!formEl) return false;
+      if (formEl.tagName === "INPUT" && formEl.type === "range") return false;
+      return true;
+    }
+
     window.addEventListener("keydown", function (e) {
-      var isFormEl = e.target && e.target.closest && e.target.closest("input, textarea, select");
-      if (isFormEl) return;
+      if (isTextInputEl(e.target)) return;
 
       if (e.key === "Shift") keys.shift = true;
       var dir = getDirectionKey(e);
       if (dir) {
         e.preventDefault();
+        walkingToPlayingDevice = false;
         keys[dir] = true;
         ensureLoop();
         return;
-		  walkingToPlayingDevice = false;
       }
       if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") {
         if (e.repeat) return;
@@ -2189,7 +2207,7 @@
       var zoomFactor = 0.8;
       var sx = (e.clientX - rect.left) / (stageScale * zoomFactor);
       var sy = (e.clientY - rect.top) / (stageScale * zoomFactor);
-		walkingToPlayingDevice = false;
+      walkingToPlayingDevice = false;
       walkTo(sx, sy, true);
     });
 
@@ -2213,4 +2231,3 @@
   </script>
 </body>
 </html>
-```[cite: 20]
